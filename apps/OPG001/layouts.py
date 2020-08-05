@@ -11,12 +11,12 @@ import dash_core_components as dcc
 import dash_html_components as html
 
 # Internal Modules
-from apps.app0003.data import GRAPH_OPTIONS, DATA_OPTIONS, MEASURE_TYPE_OPTIONS, CLR, DATA_CONTENT_HIDE, VIEW_CONTENT_SHOW, \
+from apps.OPG001.data import GRAPH_OPTIONS, DATA_OPTIONS, MEASURE_TYPE_OPTIONS, CLR, DATA_CONTENT_HIDE, VIEW_CONTENT_SHOW, \
     CUSTOMIZE_CONTENT_HIDE, X_AXIS_OPTIONS, get_label, LANGUAGE, LAYOUT_CONTENT_HIDE, LAYOUT_CONTENT_SHOW
-from apps.app0003.hierarchy_filter import get_hierarchy_layout
-from apps.app0003.datepicker import get_date_picker
+from apps.OPG001.hierarchy_filter import get_hierarchy_layout
+from apps.OPG001.datepicker import get_date_picker
 
-from apps.app0003.saving_functions import saved_layouts
+from apps.OPG001.saving_functions import saved_layouts
 
 # Contents:
 #   HELPER FUNCTION(S)

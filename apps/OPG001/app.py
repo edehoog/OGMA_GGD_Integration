@@ -9,8 +9,8 @@ initializes the app's: server, metadata and external stylesheets
 # External Packages
 # import dash
 import app
-# from apps.app0003.data import LANGUAGE
-from apps.app0003.layouts import get_layout
+# from apps.OPG001.data import LANGUAGE
+from apps.OPG001.layouts import get_layout
 
 # ***********************************************APP INITIATION*******************************************************
 
@@ -21,12 +21,12 @@ external_scripts = ["https://cdn.plot.ly/plotly-locale-fr-latest.js"]
 #                 external_stylesheets=external_stylesheets, external_scripts=external_scripts,
 #                 assets_ignore='French Details.css' if LANGUAGE == 'en' else '')
 # server = app.server
-app = app.get_app('0003/')
+app = app.get_app('OPG001/')
 app.layout = get_layout()
 
 # We import callbacks after setting the layout to avoid callback exception errors w/o suppressing
-import apps.app0003.user_interface_callbacks
-import apps.app0003.functionality_callbacks
+import apps.OPG001.user_interface_callbacks
+import apps.OPG001.functionality_callbacks
 
 # ****************************************************CHECKLIST*******************************************************
 

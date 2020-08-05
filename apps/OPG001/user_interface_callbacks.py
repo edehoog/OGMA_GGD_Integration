@@ -18,14 +18,14 @@ from re import search
 from dash import no_update
 
 # Internal Packages
-from apps.app0003.layouts import get_line_graph_menu, get_bar_graph_menu, get_scatter_graph_menu, get_table_graph_menu, \
+from apps.OPG001.layouts import get_line_graph_menu, get_bar_graph_menu, get_scatter_graph_menu, get_table_graph_menu, \
     get_tile_layout, change_index, get_data_menu, get_box_plot_menu
-from apps.app0003.app import app
-from apps.app0003.data import VIEW_CONTENT_HIDE, VIEW_CONTENT_SHOW, CUSTOMIZE_CONTENT_HIDE, CUSTOMIZE_CONTENT_SHOW, \
+from apps.OPG001.app import app
+from apps.OPG001.data import VIEW_CONTENT_HIDE, VIEW_CONTENT_SHOW, CUSTOMIZE_CONTENT_HIDE, CUSTOMIZE_CONTENT_SHOW, \
     DATA_CONTENT_HIDE, DATA_CONTENT_SHOW, get_label, LAYOUT_CONTENT_SHOW, \
     LAYOUT_CONTENT_HIDE, X_AXIS_OPTIONS, DATA_OPTIONS, MEASURE_TYPE_OPTIONS
 
-from apps.app0003.saving_functions import saved_layouts, delete_layout, save_graph_state, save_layout_to_file, \
+from apps.OPG001.saving_functions import saved_layouts, delete_layout, save_graph_state, save_layout_to_file, \
     save_layout_to_db
 
 

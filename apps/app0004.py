@@ -32,7 +32,7 @@ def create_categories(dff, hierarchy_columns):
     return dff
 
 
-df = pd.read_csv('apps/app0003/test_data/Graphics 1 example dataset V4.csv')
+df = pd.read_csv('apps/OPG001/test_data/Graphics 1 example dataset V4.csv')
 
 # replaces all strings that are just spaces with NaN
 df.replace(to_replace=r'^\s*$', value=np.NaN, regex=True, inplace=True)

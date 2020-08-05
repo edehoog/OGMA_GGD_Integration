@@ -32,8 +32,8 @@ def load_saved_graphs():
     """
     loads the saved layouts into the saved_layouts dictionary upon dashboard startup
     """
-    if os.stat('apps/app0003/saved_layouts.json').st_size != 0:
-        with open('apps/app0003/saved_layouts.json') as json_file:
+    if os.stat('apps/OPG001/saved_layouts.json').st_size != 0:
+        with open('apps/OPG001/saved_layouts.json') as json_file:
             saved_graphs_temp = json.load(json_file)
             for key in saved_graphs_temp:
                 save_graph_state(key, saved_graphs_temp[key])
@@ -50,7 +50,7 @@ def save_layout_to_file(layouts):
     :param layouts: the dictionary containing all of the saved layouts
     """
     j = json.dumps(layouts, sort_keys=True)
-    with open('apps/app0003/saved_layouts.json', 'w') as file:
+    with open('apps/OPG001/saved_layouts.json', 'w') as file:
         file.write(j)
         file.close()
 
@@ -125,13 +125,13 @@ def delete_layout(key, layouts):
     :param key: the title of the graph, this is the key in the dictionary of saved layouts
     :param layouts: the dictionary containing all of the saved layouts
     """
-    if os.stat('apps/app0003/saved_layouts.json').st_size != 0:
-        with open('apps/app0003/saved_layouts.json', 'r') as file:
+    if os.stat('apps/OPG001/saved_layouts.json').st_size != 0:
+        with open('apps/OPG001/saved_layouts.json', 'r') as file:
             saved_graphs_temp = json.load(file)
             del saved_graphs_temp[key]
             del layouts[key]
             file.close()
-        with open('apps/app0003/saved_layouts.json', 'w') as file:
+        with open('apps/OPG001/saved_layouts.json', 'w') as file:
             j = json.dumps(saved_graphs_temp, sort_keys=True)
             file.write(j)
             file.close()

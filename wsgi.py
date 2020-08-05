@@ -1,9 +1,9 @@
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
 from werkzeug.serving import run_simple
 from server import server
+from apps.OPG001.app import app as opg001
 from apps.app0001 import app as app0001
 from apps.app0002 import app as app0002
-from apps.app0003.app import app as app0003
 from apps.app0004 import app as app0004
 from apps.app0005 import app as app0005
 
@@ -13,9 +13,9 @@ from apps.app0005 import app as app0005
 # https://pypi.org/project/wfastcgi/
 
 app = DispatcherMiddleware(server, {
+    '/OPG001': opg001.server,
     '/0001': app0001.server,
     '/0002': app0002.server,
-    '/0003': app0003.server,
     '/0004': app0004.server,
     '/0005': app0005.server
 })

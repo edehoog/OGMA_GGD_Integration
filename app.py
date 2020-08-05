@@ -1,5 +1,5 @@
 from server import server
-from apps.app0003.data import LANGUAGE
+from apps.OPG001.data import LANGUAGE
 import config
 import dash
 

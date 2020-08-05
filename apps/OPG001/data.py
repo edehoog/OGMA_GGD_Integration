@@ -15,7 +15,7 @@ from dateutil.relativedelta import relativedelta
 
 # *******************************************DATAFRAME INITIALIZATION************************************************
 
-DF = pd.read_csv('apps/app0003/test_data/Graphics 1 example dataset V4.csv')
+DF = pd.read_csv('apps/OPG001/test_data/Graphics 1 example dataset V4.csv')
 
 # ***********************************************ARBITRARY CONSTANTS*************************************************
 
@@ -325,7 +325,7 @@ def get_label(key):
     return key_row.iloc[0]['Displayed Text']
 
 
-language_data = pd.read_csv('apps/app0003/test_data/Language Data.csv')
+language_data = pd.read_csv('apps/OPG001/test_data/Language Data.csv')
 # Apparently will be passed in via the server (en/fr)
 LANGUAGE = 'en'
 

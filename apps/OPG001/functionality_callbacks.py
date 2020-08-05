@@ -18,16 +18,16 @@ from re import search
 import locale
 
 # Internal Packages
-from apps.app0003.graphs import get_line_figure, get_scatter_figure, get_bar_figure, get_table_figure, get_box_figure
-from apps.app0003.hierarchy_filter import generate_history_button, generate_dropdown
-from apps.app0003.app import app
-from apps.app0003.data import TREE, data_filter, CLR, GREGORIAN_MIN_YEAR, FISCAL_MIN_YEAR, GREGORIAN_YEAR_MAX, \
+from apps.OPG001.graphs import get_line_figure, get_scatter_figure, get_bar_figure, get_table_figure, get_box_figure
+from apps.OPG001.hierarchy_filter import generate_history_button, generate_dropdown
+from apps.OPG001.app import app
+from apps.OPG001.data import TREE, data_filter, CLR, GREGORIAN_MIN_YEAR, FISCAL_MIN_YEAR, GREGORIAN_YEAR_MAX, \
     FISCAL_YEAR_MAX, LANGUAGE, get_label
-from apps.app0003.datepicker import get_date_box, update_date_columns, get_secondary_data
+from apps.OPG001.datepicker import get_date_box, update_date_columns, get_secondary_data
 
 # --------------------------------------------------------------
 # added for loading functionality
-from apps.app0003.saving_functions import saved_layouts
+from apps.OPG001.saving_functions import saved_layouts
 
 
 # --------------------------------------------------------------

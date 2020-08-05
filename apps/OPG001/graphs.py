@@ -13,7 +13,7 @@ import dash_table
 import dash_html_components as html
 
 # Internal Modules
-from apps.app0003.data import HIERARCHY_LEVELS, get_label, LANGUAGE, customize_menu_filter
+from apps.OPG001.data import HIERARCHY_LEVELS, get_label, LANGUAGE, customize_menu_filter
 
 
 # helper functions

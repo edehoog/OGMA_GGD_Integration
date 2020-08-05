@@ -7,7 +7,7 @@ from dash.dependencies import Input, Output
 import pyodbc
 import json
 import plotly.express as px
-from apps.app0003.functionality_callbacks import __update_graph
+from apps.OPG001.functionality_callbacks import __update_graph
 
 df = pd.read_csv('https://raw.githubusercontent.com/plotly/datasets/master/gapminderDataFiveYear.csv')
 
