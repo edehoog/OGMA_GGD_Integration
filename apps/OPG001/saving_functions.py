@@ -2,7 +2,7 @@
 """
 saving_functions.py
 
-stores all functions used for saving graph layouts
+stores all functions used for saving graph meta data and dashboard meta data
 """
 ######################################################################################################################
 # External Packages
@@ -16,15 +16,59 @@ import config
 # dict to save all of the saved graphs
 saved_layouts = {}
 
+# dict to save all of the saved dashboards
+saved_dashboards = {}
 
 # maps the name of the graph to the attributes you want to store
-def save_graph_state(name, attributes):
+def save_layout_state(name, attributes):
+    """
+    :param attributes: meta data that defines the unique layout to be saved
+    :param name: the title of the layout (graph title)
+    """
+    saved_layouts[name] = attributes
+
+
+# maps the name of the dashboard to the dashboard attributes you want to store
+def save_dashboard_state(name, attributes):
     """
     :param attributes: list of all of the attributes that defines the unique layout to be saved
     :param name: the title of the layout (graph title)
     """
-    saved_layouts[name] = attributes
-    # print(saved_graphs)  # delete when done testing
+    saved_dashboards[name] = attributes
+
+
+# maps the tile with its attributes
+def get_dashboard_attributes(elements_to_save):
+    """
+    :param elements_to_save: list storing all of the meta data for each tile in the dashboard
+    :return: returns a dictionary with the meta data for each tile in the dashboard
+    """
+    if len(elements_to_save) == 1:
+        attributes = {'tile-0': elements_to_save[0],
+                      'tile-1': None,
+                      'tile-2': None,
+                      'tile-3': None
+                      }
+    elif len(elements_to_save) == 2:
+        attributes = {'tile-0': elements_to_save[0],
+                      'tile-1': elements_to_save[1],
+                      'tile-2': None,
+                      'tile-3': None
+                      }
+    elif len(elements_to_save) == 3:
+        attributes = {'tile-0': elements_to_save[0],
+                      'tile-1': elements_to_save[1],
+                      'tile-2': elements_to_save[2],
+                      'tile-3': None
+                      }
+    else:
+        attributes = {'tile-0': elements_to_save[0],
+                      'tile-1': elements_to_save[1],
+                      'tile-2': elements_to_save[2],
+                      'tile-3': elements_to_save[3]
+                      }
+
+    return attributes
 
 
 # loads the saved graphs into a dictionary
@@ -36,14 +80,30 @@ def load_saved_graphs():
         with open('apps/OPG001/saved_layouts.json') as json_file:
             saved_graphs_temp = json.load(json_file)
             for key in saved_graphs_temp:
-                save_graph_state(key, saved_graphs_temp[key])
+                save_layout_state(key, saved_graphs_temp[key])
         json_file.close()
 
 
 load_saved_graphs()
 
 
-# saves the graph layout to the saved layouts file
+# loads the saved graphs into a dictionary
+def load_saved_dashboards():
+    """
+    loads the saved dashboards into the saved_dashboards dictionary upon dashboard startup
+    """
+    if os.stat('apps/OPG001/saved_dashboards.json').st_size != 0:
+        with open('apps/OPG001/saved_dashboards.json') as json_file:
+            saved_dashboards_temp = json.load(json_file)
+            for key in saved_dashboards_temp:
+                save_dashboard_state(key, saved_dashboards_temp[key])
+        json_file.close()
+
+
+load_saved_dashboards()
+
+
+# saves the tiles meta data to the saved layouts file
 def save_layout_to_file(layouts):
     """
     saves the layouts to the json file
@@ -118,6 +178,18 @@ def save_layout_to_db(graph_title):
     del cursor
 
 
+# saves the dashboards meta data to the saved layouts file
+def save_dashboard_to_file(dashboard):
+    """
+    saves the dashboards to the json file
+    :param dashboard: the dictionary containing all of the saved dashboards
+    """
+    j = json.dumps(dashboard, sort_keys=True)
+    with open('apps/OPG001/saved_dashboards.json', 'w') as file:
+        file.write(j)
+        file.close()
+
+
 #  function for deleting line from text file
 def delete_layout(key, layouts):
     """
@@ -133,5 +205,24 @@ def delete_layout(key, layouts):
             file.close()
         with open('apps/OPG001/saved_layouts.json', 'w') as file:
             j = json.dumps(saved_graphs_temp, sort_keys=True)
+            file.write(j)
+            file.close()
+
+
+#  function for deleting line from text file
+def delete_dashboard(key, dashboards):
+    """
+    removes selected dashboard from the json file
+    :param key: the title of the dashboard, this is the key in the dictionary of saved dashboards
+    :param dashboards: the dictionary containing all of the saved dashboards
+    """
+    if os.stat('apps/OPG001/saved_dashboards.json').st_size != 0:
+        with open('apps/OPG001/saved_dashboards.json', 'r') as file:
+            saved_dashboards_temp = json.load(file)
+            del saved_dashboards_temp[key]
+            del dashboards[key]
+            file.close()
+        with open('apps/OPG001/saved_dashboards.json', 'w') as file:
+            j = json.dumps(saved_dashboards_temp, sort_keys=True)
             file.write(j)
             file.close()

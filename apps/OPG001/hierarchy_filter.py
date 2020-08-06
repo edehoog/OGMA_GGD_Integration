@@ -9,13 +9,12 @@ contains helper functions for, and layout of, the hierarchy filter
 # External Packages
 import dash_core_components as dcc
 import dash_html_components as html
-import dash_daq as daq
 
 # Internal Modules
-from apps.OPG001.data import TREE, HIERARCHY_LEVELS, get_label
+from apps.OPG001.data import get_label, LOADED_DFS
 
 
-def generate_dropdown(tile, state_of_display=None, dropdown_value=None):
+def generate_dropdown(tile, df_name, state_of_display=None, dropdown_value=None):
     # create a comma delimited string for tree navigation
     if state_of_display is None:
         state_of_display = []
@@ -25,10 +24,7 @@ def generate_dropdown(tile, state_of_display=None, dropdown_value=None):
     if dropdown_value:
         string_of_names += (', {}'.format(dropdown_value))
     # tree navigation logic
-    if TREE.get_node(string_of_names).is_leaf():
-        options = TREE.parent(TREE.get_node(string_of_names).identifier).data
-    else:
-        options = TREE.get_node(string_of_names).data
+    options = LOADED_DFS[df_name].TREE.get_node(string_of_names).data
     return dcc.Dropdown(
         id={'type': 'hierarchy_specific_dropdown', 'index': tile},
         options=options,
@@ -45,32 +41,26 @@ def generate_history_button(name, index, tile):
                'cursor': 'pointer', 'text-align': 'center', 'text-decoration': 'underline', 'display': 'inline-block'})
 
 
-def get_hierarchy_layout(tile):
+def get_hierarchy_layout(tile, df_name):
     return html.Div(
         # Hierarchy Filter Div - Wrapper
         style={'textAlign': 'center', 'height': 'auto'},
         children=[
             # Hierarchy level filter vs specific node toggle switch
-            html.Div([
-                html.P(
-                    get_label("Level Filter"),
-                    style={'display': 'inline-block', 'position': 'relative', 'bottom': '7px'}),
-                daq.BooleanSwitch(
-                    id={'type': 'hierarchy-toggle', 'index': tile},
-                    on=False,
-                    color='#1f77b4',
-                    style={'transform': 'scale(0.7)', 'display': 'inline-block'}),
-                html.P(
-                    get_label("Specific Item"),
-                    style={'margin-left': '5px', 'display': 'inline-block', 'position': 'relative', 'bottom': '6px'})],
-                style={'margin-left': '15px', 'text-align': 'left'}),
+            dcc.Tabs([
+                dcc.Tab(label="{}".format(get_label("Level Filter")), value='Level Filter'),
+                dcc.Tab(label="{}".format(get_label("Specific Item")), value='Specific Item')],
+                id={'type': 'hierarchy-toggle', 'index': tile},
+                className='toggle-tabs-wrapper',
+                value='Level Filter',
+                style={'display': 'block'}),
             # Hierarchy Level Filter
             html.Div([
                 dcc.Dropdown(
                     id={'type': 'hierarchy_level_dropdown', 'index': tile},
-                    options=[{'label': get_label(x), 'value': x} for x in HIERARCHY_LEVELS],
+                    options=[{'label': get_label(x), 'value': x} for x in LOADED_DFS[df_name].HIERARCHY_LEVELS],
                     multi=False,
-                    style={'color': 'black', 'width': '100%', 'textAlign': 'center'},
+                    style={'color': 'black', 'width': '100%', 'textAlign': 'center', 'margin-top': '10px'},
                     placeholder='{}...'.format('Select'))],
                 id={'type': 'hierarchy_level_filter', 'index': tile}),
             # Hierarchy Filter
@@ -99,9 +89,10 @@ def get_hierarchy_layout(tile):
                             style={'min-width': '45px', 'display': 'inline-block', 'padding': '0 0 0 0'})],
                         style={'height': '0px', 'display': 'inline-block'}),
                     html.Div(
-                        children=generate_dropdown(tile),
+                        children=generate_dropdown(tile, df_name),
                         id={'type': 'hierarchy_specific_dropdown_container', 'index': tile},
-                        style={'color': 'black', 'flex-grow': '1', 'textAlign': 'center', 'display': 'inline-block'})], style={'display': 'flex'})],
+                        style={'color': 'black', 'flex-grow': '1', 'textAlign': 'center', 'display': 'inline-block'})],
+                    style={'display': 'flex'})],
                 id={'type': 'hierarchy_specific_filter', 'index': tile},
                 style={'display': 'none'})
         ])

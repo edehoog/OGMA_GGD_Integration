@@ -482,7 +482,7 @@ there.
     border: 0;
     margin: 0 0 0 20px;
     padding: 0;
-    min-width: 50px;
+    width: 70px;
     height: 30px;
     font-size: 10px;
     border-radius: 0;
@@ -501,7 +501,7 @@ tile-nav {
     border: 0;
     margin: 0 0 0 20px;
     padding: 0;
-    min-width: 50px;
+    width: 60px;
     height: 30px;
     border-radius: 0;
     font-size: 10px;
@@ -571,7 +571,7 @@ save-nav-selected:hover {
     border: 0;
     margin: 0 0 0 20px;
     padding: 0;
-    min-width: 50px;
+    width: 60px;
     height: 30px;
     font-weight: 600;
     color: #555;
@@ -726,6 +726,23 @@ tile-nav-selected:hover {
   margin-top: 35px;
 }
 
+
+.toggle-tabs-wrapper .tab--selected {
+    background-color: #e6e6e6 !important;
+    border-top: 1px solid #d6d6d6 !important;
+    border-bottom: 1px solid #d6d6d6 !important;
+}
+
+.toggle-tabs-wrapper .tab {
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    width: 130px !important;
+    display: inline-block !important;
+    border-bottom: 1px solid #d6d6d6 !important;
+    border-top: 1px solid #d6d6d6 !important;
+}
+
 /* grid
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
 
@@ -833,4 +850,55 @@ num-periods:disabled {
 #period-type-wrapper .Select-value-label {
     font-size: 15px;
     color: #333;
+}
+
+/* Tabs
+–––––––––––––––––––––––––––––––––––––––––––––––––– */
+
+.boxadd{
+    float:right;
+    cursor:pointer;
+    color: #555;
+    font-size: 31px;
+    font-weight: normal;
+    display: inline-block;
+    line-height: 0px;
+    padding: 11px 3px;
+}
+.boxadd:before {
+    content: "+";
+}
+.boxadd:hover {
+    background-color: #ffffff;
+    color: #333;
+}
+
+.tab-main--selected {
+    background-color: #e6e6e6 !important;
+    border-top: 1px solid #d6d6d6 !important;
+    border-bottom: 1px solid #d6d6d6 !important;
+}
+
+.tab-main {
+    padding: 0 !important;
+    margin: 0 !important;
+    height: 30px !important;
+    width: 130px !important;
+    display: inline-block !important;
+    border-bottom: 1px solid #d6d6d6 !important;
+    border-top: 1px solid #d6d6d6 !important;
+    border-right: none !important;
+}
+
+.tab-main-close {
+    padding: 0 !important;
+    margin: 0 !important;
+    height: 30px !important;
+    width: 20px !important;
+    margin-left: -20px !important;
+    background: none !important;
+    display: inline-block !important;
+    border-bottom: 1px solid #d6d6d6 !important;
+    border-top: 1px solid #d6d6d6 !important;
+    border-left: none !important;
 }

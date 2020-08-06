@@ -13,13 +13,9 @@ from treelib import Tree
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 
-# *******************************************DATAFRAME INITIALIZATION************************************************
-
-DF = pd.read_csv('apps/OPG001/test_data/Graphics 1 example dataset V4.csv')
-
 # ***********************************************ARBITRARY CONSTANTS*************************************************
 
-GRAPH_OPTIONS = ['Line', 'Bar', 'Scatter', 'Table', 'Box Plot']
+GRAPH_OPTIONS = ['Line', 'Bar', 'Scatter', 'Box Plot', 'Table']
 
 X_AXIS_OPTIONS = ['Time']
 
@@ -55,53 +51,178 @@ DATA_CONTENT_HIDE = {'flex-grow': '0', 'background-color': CLR['sidebar-initial'
                      'border-right': '1px solid {}'.format(CLR['lightgray']),
                      'display': 'none'}
 
-# ********************************************DATE-PICKER CONSTANTS**************************************************
+# ********************************************DATASET CLASS************************************************************
 
-GREGORIAN_MIN_YEAR = int(DF['Year of Event'].min())
-GREGORIAN_YEAR_MAX = int(DF['Year of Event'][DF['Calendar Entry Type'] == 'Year'].max())
-GREGORIAN_QUARTER_MAX_YEAR = int(DF['Year of Event'][DF['Calendar Entry Type'] == 'Quarter'].max())
-GREGORIAN_QUARTER_FRINGE_MIN = int(DF['Quarter'][DF['Year of Event'] == GREGORIAN_MIN_YEAR].min())
-GREGORIAN_QUARTER_FRINGE_MAX = int(DF['Quarter'][DF['Year of Event'] == GREGORIAN_QUARTER_MAX_YEAR].max())
-GREGORIAN_MONTH_MAX_YEAR = int(DF['Year of Event'][DF['Calendar Entry Type'] == 'Month'].max())
-GREGORIAN_MONTH_FRINGE_MIN = int(DF['Month of Event'][DF['Year of Event'] == GREGORIAN_MIN_YEAR].min())
-GREGORIAN_MONTH_FRINGE_MAX = int(DF['Month of Event'][DF['Year of Event'] == GREGORIAN_MONTH_MAX_YEAR].max())
-GREGORIAN_WEEK_MAX_YEAR = 2020  # int(DF['Year of Event'][DF['Calendar Entry Type'] == 'Week'].max())
-GREGORIAN_WEEK_FRINGE_MIN = 12  # int(DF['Week of Event'][DF['Year of Event'] == GREGORIAN_MIN_YEAR].min())
-GREGORIAN_WEEK_FRINGE_MAX = 42  # int(DF['Week of Event'][DF['Year of Event'] == GREGORIAN_WEEK_MAX_YEAR].max())
 
-FISCAL_MIN_YEAR = int(DF['Fiscal Year of Event'].min())
-FISCAL_YEAR_MAX = int(DF['Fiscal Year of Event'][DF['Calendar Entry Type'] == 'Fiscal Year'].max())
-FISCAL_QUARTER_MAX_YEAR = int(DF['Fiscal Year of Event'][DF['Calendar Entry Type'] == 'Quarter'].max())
-FISCAL_QUARTER_FRINGE_MIN = int(DF['Fiscal Quarter'][DF['Fiscal Year of Event'] == FISCAL_MIN_YEAR].min())
-FISCAL_QUARTER_FRINGE_MAX = int(DF['Fiscal Quarter'][DF['Fiscal Year of Event'] == FISCAL_QUARTER_MAX_YEAR].max())
-FISCAL_MONTH_MAX_YEAR = int(DF['Fiscal Year of Event'][DF['Calendar Entry Type'] == 'Month'].max())
-FISCAL_MONTH_FRINGE_MIN = int(DF['Fiscal Month of Event'][DF['Fiscal Year of Event'] == FISCAL_MIN_YEAR].min())
-FISCAL_MONTH_FRINGE_MAX = int(DF['Fiscal Month of Event'][DF['Fiscal Year of Event'] == FISCAL_MONTH_MAX_YEAR].max())
-FISCAL_WEEK_MAX_YEAR = 2021  # int(DF['Fiscal Year of Event'][DF['Calendar Entry Type'] == 'Week'].max())
-FISCAL_WEEK_FRINGE_MIN = 37  # int(DF['Fiscal Week of Event'][DF['Fiscal Year of Event'] == FISCAL_MIN_YEAR].min())
-FISCAL_WEEK_FRINGE_MAX = 8  # int(DF['Fiscal Week of Event'][DF['Fiscal Year of Event'] == FISCAL_WEEK_MAX_YEAR].max())
+class DataSet:
+    def __init__(self, df_name):
+        df = pd.read_csv('apps/OPG001/test_data/{}.csv'.format(df_name))
 
-MIN_DATE_UNF = datetime.strptime(str(DF.loc[DF['Date of Event'].idxmin(), 'Date of Event']), '%Y%m%d')
-MAX_DATE_UNF = datetime.strptime(str(DF.loc[DF['Date of Event'].idxmax(), 'Date of Event']), '%Y%m%d')
+        self.HIERARCHY_LEVELS = ['H{}'.format(i + 1) for i in range(6)]
 
+        # If we are dealing with links in the future we must format them as follows and edit the table drawer
+        # dataframe_table.Link = list(map(lambda x: '[Link]({})'.format(x), dataframe_table.Link))
+
+        # list of column names
+        self.COLUMN_NAMES = df.columns.values
+
+        # Used in defining the graph menu items
+        self.DATA_OPTIONS = df['Variable Name'].unique().tolist()
+
+        self.MEASURE_TYPE_OPTIONS = df['Measure Type'].dropna().unique().tolist()
+
+        # New date picker values
+
+        self.GREGORIAN_MIN_YEAR = int(df['Year of Event'].min())
+        self.GREGORIAN_YEAR_MAX = int(df['Year of Event'][df['Calendar Entry Type'] == 'Year'].max())
+        self.GREGORIAN_QUARTER_MAX_YEAR = int(df['Year of Event'][df['Calendar Entry Type'] == 'Quarter'].max())
+        self.GREGORIAN_QUARTER_FRINGE_MIN = int(df['Quarter'][df['Year of Event'] == self.GREGORIAN_MIN_YEAR].min())
+        self.GREGORIAN_QUARTER_FRINGE_MAX = \
+            int(df['Quarter'][df['Year of Event'] == self.GREGORIAN_QUARTER_MAX_YEAR].max())
+        self.GREGORIAN_MONTH_MAX_YEAR = int(df['Year of Event'][df['Calendar Entry Type'] == 'Month'].max())
+        self.GREGORIAN_MONTH_FRINGE_MIN = \
+            int(df['Month of Event'][df['Year of Event'] == self.GREGORIAN_MIN_YEAR].min())
+        self.GREGORIAN_MONTH_FRINGE_MAX = \
+            int(df['Month of Event'][df['Year of Event'] == self.GREGORIAN_MONTH_MAX_YEAR].max())
+        self.GREGORIAN_WEEK_MAX_YEAR = 2020  # int(df['Year of Event'][df['Calendar Entry Type'] == 'Week'].max())
+        self.GREGORIAN_WEEK_FRINGE_MIN = 12  # int(df['Week of Event'][df['Year of Event'] == GREGORIAN_MIN_YEAR].min())
+        self.GREGORIAN_WEEK_FRINGE_MAX = 42
+        # int(df['Week of Event'][df['Year of Event'] == GREGORIAN_WEEK_MAX_YEAR].max())
+
+        self.FISCAL_MIN_YEAR = int(df['Fiscal Year of Event'].min())
+        self.FISCAL_YEAR_MAX = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Fiscal Year'].max())
+        self.FISCAL_QUARTER_MAX_YEAR = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Quarter'].max())
+        self.FISCAL_QUARTER_FRINGE_MIN = \
+            int(df['Fiscal Quarter'][df['Fiscal Year of Event'] == self.FISCAL_MIN_YEAR].min())
+        self.FISCAL_QUARTER_FRINGE_MAX = int(
+            df['Fiscal Quarter'][df['Fiscal Year of Event'] == self.FISCAL_QUARTER_MAX_YEAR].max())
+        self.FISCAL_MONTH_MAX_YEAR = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Month'].max())
+        self.FISCAL_MONTH_FRINGE_MIN = \
+            int(df['Fiscal Month of Event'][df['Fiscal Year of Event'] == self.FISCAL_MIN_YEAR].min())
+        self.FISCAL_MONTH_FRINGE_MAX = int(
+            df['Fiscal Month of Event'][df['Fiscal Year of Event'] == self.FISCAL_MONTH_MAX_YEAR].max())
+        self.FISCAL_WEEK_MAX_YEAR = 2021  # int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Week'].max())
+        self.FISCAL_WEEK_FRINGE_MIN = 37
+        # int(df['Fiscal Week of Event'][df['Fiscal Year of Event'] == FISCAL_MIN_YEAR].min())
+        self.FISCAL_WEEK_FRINGE_MAX = 8
+        # int(df['Fiscal Week of Event'][df['Fiscal Year of Event'] == FISCAL_WEEK_MAX_YEAR].max())
+
+        self.MIN_DATE_UNF = datetime.strptime(str(df.loc[df['Date of Event'].idxmin(), 'Date of Event']), '%Y%m%d')
+        self.MAX_DATE_UNF = datetime.strptime(str(df.loc[df['Date of Event'].idxmax(), 'Date of Event']), '%Y%m%d')
+
+        # replaces all strings that are just spaces with NaN
+        df.replace(to_replace=r'^\s*$', value=np.NaN, regex=True, inplace=True)
+
+        # replaces all Y in Partial Period with True & False
+        df['Partial Period'] = df['Partial Period'].transform(lambda x: x == 'Y')
+
+        # Sets the Date of Event in the df to be in the correct format for Plotly
+        df['Date of Event'] = df['Date of Event'].transform(
+            lambda x: pd.to_datetime(x, format='%Y%m%d', errors='ignore'))
+
+        # Can be redone to exclude hierarchy one name and to include more levels
+        df = df.rename(columns={'Hierarchy One Top': 'H1',
+                                'Hierarchy One -1': 'H2',
+                                'Hierarchy One -2': 'H3',
+                                'Hierarchy One -3': 'H4',
+                                'Hierarchy One -4': 'H5',
+                                'Hierarchy One Leaf': 'H6'})
+
+        # Shrinks Data Size
+        df = create_categories(df, self.HIERARCHY_LEVELS)
+
+        self.DF = df
+
+        self.TREE = None
+
+    # Helper function for the tree generator
+    def filter_list(self, hierarchy_path):
+        # Filters out all rows that don't include path member at specific level
+        filtered_df = self.DF
+        for i in range(len(hierarchy_path)):
+            filtered_df = filtered_df[filtered_df[self.HIERARCHY_LEVELS[i]] == hierarchy_path[i]]
+        return filtered_df
+
+    # Takes in a dataframe with the hierarchy structure and returns a tree
+    def generate_tree(self, hierarchy_levels_tree, df_name):
+        # This line assumes the hierarchy is the beginning columns
+        hierarchy_names = list(self.DF)[2:hierarchy_levels_tree]  # Holds the headers of each of the hierarchy levels
+
+        generated_tree = Tree()
+
+        # Creates root node and its children
+        first_level = self.DF[hierarchy_names[0]].unique()
+        first_level_data = [{'label': i, 'value': i} for i in first_level]
+        generated_tree.create_node('ROOT', 'root', data=first_level_data)
+
+        # Stores full ids for each level
+        all_level_ids = [['root']]
+
+        # Iterate through each hierarchy column
+        for i in range(1, hierarchy_levels_tree):
+            # List of ids for new level
+            next_level_ids = []
+            for parent_id in all_level_ids[i - 1]:
+                # Grabs node and its children
+                parent_node = generated_tree.get_node(parent_id)
+                members = parent_node.data
+                if members is not None:
+                    for this_member in members:
+                        # Uses parent id to make id
+                        new_node = this_member['value']
+                        new_id = '{}, {}'.format(parent_id, new_node)
+                        next_level_ids.append(new_id)
+                        if i != len(hierarchy_names):
+                            if i != 1:
+                                # Turns hierarchy path into list, uses that to get children
+                                hierarchy_path = new_id.split(", ")
+                                hierarchy_path.remove('root')
+                                filtered_df = self.filter_list(hierarchy_path)
+                                children = filtered_df[hierarchy_names[i]].dropna().unique()
+                            else:
+                                # For the first level no filtering is required
+                                children = self.DF[hierarchy_names[i]].dropna().unique()
+                            children_data = [{'label': j, 'value': j} for j in children]
+                            generated_tree.create_node(
+                                tag=new_node,
+                                identifier=new_id,
+                                parent=parent_id,
+                                data=children_data)
+                        else:
+                            # If leaf level, no children exist
+                            generated_tree.create_node(
+                                tag=new_node,
+                                identifier=new_id,
+                                parent=parent_id)
+            all_level_ids.append(next_level_ids)
+        for x in generated_tree.all_nodes_itr():
+            options = [{'label': i.tag, 'value': i.tag} for i in generated_tree.children(x.identifier)]
+            x.data = options
+        self.TREE = generated_tree
+
+
+# **************************************DATA MANIPULATION FUNCTIONS****************************************************
 
 # **********************************************DATA MANIPULATION FUNCTIONS*******************************************
 
-def data_filter(hierarchy_path, dropdown_value, secondary_type, end_secondary, end_year, start_secondary, start_year,
+def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_secondary, start_year,
                 timeframe, fiscal_toggle, num_periods, period_type, hierarchy_toggle, hierarchy_level_dropdown,
-                hierarchy_graph_children, arg_value):
+                hierarchy_graph_children, arg_value, df_name):
     # NOTE: This assumes hierarchy path is a list of all previously selected levels
 
-    if not hierarchy_toggle or (arg_value and (hierarchy_toggle and hierarchy_graph_children == ['graph_children'])):
-        filtered_df = DF.copy()
+    if hierarchy_toggle == 'Level Filter' or (arg_value and
+                                              (hierarchy_toggle == 'Specific Item' and
+                                               hierarchy_graph_children == ['graph_children'])):
+        filtered_df = LOADED_DFS[df_name].DF.copy()
 
-        if not hierarchy_toggle:
+        if hierarchy_toggle == 'Level Filter':
             # If anything is in the drop down
             if hierarchy_level_dropdown:
                 # Filter based on hierarchy level
                 filtered_df.dropna(subset=[hierarchy_level_dropdown], inplace=True)
-                for i in range(len(HIERARCHY_LEVELS) - int(hierarchy_level_dropdown[1])):
-                    bool_series = pd.isnull(filtered_df[HIERARCHY_LEVELS[len(HIERARCHY_LEVELS) - 1 - i]])
+                for i in range(len(LOADED_DFS[df_name].HIERARCHY_LEVELS) - int(hierarchy_level_dropdown[1])):
+                    bool_series = pd.isnull(filtered_df[LOADED_DFS[df_name].HIERARCHY_LEVELS[
+                        len(LOADED_DFS[df_name].HIERARCHY_LEVELS) - 1 - i]])
                     filtered_df = filtered_df[bool_series]
             else:
                 # Returns empty data frame with column names
@@ -109,26 +230,26 @@ def data_filter(hierarchy_path, dropdown_value, secondary_type, end_secondary, e
         else:
             # Filters out all rows that are less specific than given path length
             for i in range(len(hierarchy_path)):
-                filtered_df = filtered_df[filtered_df[HIERARCHY_LEVELS[i]] == hierarchy_path[i]]
+                filtered_df = filtered_df[filtered_df[LOADED_DFS[df_name].HIERARCHY_LEVELS[i]] == hierarchy_path[i]]
             # Filters out all rows that are more specific than given path length plus one to preserve the child column
-            for i in range(len(HIERARCHY_LEVELS) - (len(hierarchy_path) + 1)):
-                bool_series = pd.isnull(filtered_df[HIERARCHY_LEVELS[len(HIERARCHY_LEVELS) - 1 - i]])
+            for i in range(len(LOADED_DFS[df_name].HIERARCHY_LEVELS) - (len(hierarchy_path) + 1)):
+                bool_series = pd.isnull(filtered_df[LOADED_DFS[df_name].HIERARCHY_LEVELS[
+                    len(LOADED_DFS[df_name].HIERARCHY_LEVELS) - 1 - i]])
                 filtered_df = filtered_df[bool_series]
-            filtered_df.dropna(subset=[HIERARCHY_LEVELS[len(hierarchy_path)]], inplace=True)
+            filtered_df.dropna(subset=[LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]], inplace=True)
     else:
-        filtered_df = DF.copy()
-        if dropdown_value:
-            hierarchy_path.append(dropdown_value)
+        filtered_df = LOADED_DFS[df_name].DF
         # Filters out all rows that don't include path member at specific level
         for i in range(len(hierarchy_path)):
-            filtered_df = filtered_df[filtered_df[HIERARCHY_LEVELS[i]] == hierarchy_path[i]]
+            filtered_df = filtered_df[filtered_df[LOADED_DFS[df_name].HIERARCHY_LEVELS[i]] == hierarchy_path[i]]
         # Filters out all rows that are more specific than given path
-        for i in range(len(HIERARCHY_LEVELS) - len(hierarchy_path)):
-            bool_series = pd.isnull(filtered_df[HIERARCHY_LEVELS[len(HIERARCHY_LEVELS) - 1 - i]])
+        for i in range(len(LOADED_DFS[df_name].HIERARCHY_LEVELS) - len(hierarchy_path)):
+            bool_series = pd.isnull(filtered_df[LOADED_DFS[df_name].HIERARCHY_LEVELS[
+                len(LOADED_DFS[df_name].HIERARCHY_LEVELS) - 1 - i]])
             filtered_df = filtered_df[bool_series]
 
     # account for date type (Gregorian vs Fiscal)
-    if fiscal_toggle:
+    if fiscal_toggle == 'Fiscal':
         year_prefix = 'Fiscal '
     else:  # year_type is 'gregorian-dates'
         year_prefix = ''
@@ -136,16 +257,16 @@ def data_filter(hierarchy_path, dropdown_value, secondary_type, end_secondary, e
     # account for special timeframe case 'all-time'
     if timeframe == 'all-time':
         secondary_type = 'Month'
-        if fiscal_toggle:
-            start_year = FISCAL_MIN_YEAR
-            end_year = FISCAL_MONTH_MAX_YEAR
-            start_secondary = FISCAL_MONTH_FRINGE_MIN
-            end_secondary = FISCAL_MONTH_FRINGE_MAX + 1
+        if fiscal_toggle == 'Fiscal':
+            start_year = LOADED_DFS[df_name].FISCAL_MIN_YEAR
+            end_year = LOADED_DFS[df_name].FISCAL_MONTH_MAX_YEAR
+            start_secondary = LOADED_DFS[df_name].FISCAL_MONTH_FRINGE_MIN
+            end_secondary = LOADED_DFS[df_name].FISCAL_MONTH_FRINGE_MAX + 1
         else:  # year_type == 'Gregorian'
-            start_year = GREGORIAN_MIN_YEAR
-            end_year = GREGORIAN_MONTH_MAX_YEAR
-            start_secondary = GREGORIAN_MONTH_FRINGE_MIN
-            end_secondary = GREGORIAN_MONTH_FRINGE_MAX + 1
+            start_year = LOADED_DFS[df_name].GREGORIAN_MIN_YEAR
+            end_year = LOADED_DFS[df_name].GREGORIAN_MONTH_MAX_YEAR
+            start_secondary = LOADED_DFS[df_name].GREGORIAN_MONTH_FRINGE_MIN
+            end_secondary = LOADED_DFS[df_name].GREGORIAN_MONTH_FRINGE_MAX + 1
 
     # account for special timeframe case 'to-current'
     if timeframe == 'to-current':
@@ -174,7 +295,7 @@ def data_filter(hierarchy_path, dropdown_value, secondary_type, end_secondary, e
     # if not in year tab, filter using secondary selections
     elif not secondary_type == 'Year':
         # Data frame filtered to be in inputted year range
-        time_df = filtered_df[filtered_df['{}Year of Event'.format(year_prefix)] >= start_year]
+        time_df = filtered_df[filtered_df['{}Year of Event'.format(year_prefix)] >= int(start_year)]
         time_df = time_df[time_df['{}Year of Event'.format(year_prefix)] <= end_year]
 
         # Filters out unused calender values
@@ -231,73 +352,6 @@ def customize_menu_filter(dff, measure_type, variable_names):
     return filtered_df
 
 
-# Helper function for the tree generator
-def filter_list(hierarchy_path):
-    # Filters out all rows that don't include path member at specific level
-    filtered_df = DF
-    for i in range(len(hierarchy_path)):
-        filtered_df = filtered_df[filtered_df[HIERARCHY_LEVELS[i]] == hierarchy_path[i]]
-    return filtered_df
-
-
-# Takes in a dataframe with the hierarchy structure and returns a tree
-def generate_tree(hierarchy_levels_tree):
-    # This line assumes the hierarchy is the beginning columns
-    hierarchy_names = list(DF)[2:hierarchy_levels_tree]  # Holds the headers of each of the hierarchy levels
-
-    generated_tree = Tree()
-
-    # Creates root node and its children
-    first_level = DF[hierarchy_names[0]].unique()
-    first_level_data = [{'label': i, 'value': i} for i in first_level]
-    generated_tree.create_node('ROOT', 'root', data=first_level_data)
-
-    # Stores full ids for each level
-    all_level_ids = [['root']]
-
-    # Iterate through each hierarchy column
-    for i in range(1, hierarchy_levels_tree):
-        # List of ids for new level
-        next_level_ids = []
-        for parent_id in all_level_ids[i - 1]:
-            # Grabs node and its children
-            parent_node = generated_tree.get_node(parent_id)
-            members = parent_node.data
-            if members is not None:
-                for this_member in members:
-                    # Uses parent id to make id
-                    new_node = this_member['value']
-                    new_id = '{}, {}'.format(parent_id, new_node)
-                    next_level_ids.append(new_id)
-                    if i != len(hierarchy_names):
-                        if i != 1:
-                            # Turns hierarchy path into list, uses that to get children
-                            hierarchy_path = new_id.split(", ")
-                            hierarchy_path.remove('root')
-                            filtered_df = filter_list(hierarchy_path)
-                            children = filtered_df[hierarchy_names[i]].dropna().unique()
-                        else:
-                            # For the first level no filtering is required
-                            children = DF[hierarchy_names[i]].dropna().unique()
-                        children_data = [{'label': j, 'value': j} for j in children]
-                        generated_tree.create_node(
-                            tag=new_node,
-                            identifier=new_id,
-                            parent=parent_id,
-                            data=children_data)
-                    else:
-                        # If leaf level, no children exist
-                        generated_tree.create_node(
-                            tag=new_node,
-                            identifier=new_id,
-                            parent=parent_id)
-        all_level_ids.append(next_level_ids)
-    for x in generated_tree.all_nodes_itr():
-        options = [{'label': i.tag, 'value': i.tag} for i in generated_tree.children(x.identifier)]
-        x.data = options
-    return generated_tree
-
-
 # This uses pandas categories to shrink the data
 def create_categories(dff, hierarchy_columns):
     to_category = ['Variable Name', 'Calendar Entry Type', 'Measure Type', 'OPG 001 Time Series Measures']
@@ -318,51 +372,27 @@ def get_table_columns(dff):
 # *********************************************LANGUAGE DATA***********************************************************
 
 def get_label(key):
-    key_row = language_data[language_data['Key'] == key]
+    key_row = LANGUAGE_DF[LANGUAGE_DF['Key'] == key]
     key_row = key_row[key_row['Language'] == LANGUAGE]
     if len(key_row) != 1:
         return 'Key Error: {}'.format(key)
     return key_row.iloc[0]['Displayed Text']
 
 
-language_data = pd.read_csv('apps/OPG001/test_data/Language Data.csv')
-# Apparently will be passed in via the server (en/fr)
+LANGUAGE_DF = pd.read_csv('apps/OPG001/test_data/Language Data.csv')
+# Apparently will be passed in via the server
+# 'en' = English
+# 'fr' = French
 LANGUAGE = 'en'
-
 
 # *********************************************DATAFRAME OPERATIONS***************************************************
 
-# replaces all strings that are just spaces with NaN
-DF.replace(to_replace=r'^\s*$', value=np.NaN, regex=True, inplace=True)
+DATA_SETS = ['Graphics 1 example dataset V4', 'Other DF Test (V1)']
 
-# replaces all Y in Partial Period with True & False
-DF['Partial Period'] = DF['Partial Period'].transform(lambda x: x == 'Y')
+LOADED_DFS = {}
 
-# Sets the Date of Event in the df to be in the correct format for Plotly
-DF['Date of Event'] = DF['Date of Event'].transform(lambda x: pd.to_datetime(x, format='%Y%m%d', errors='ignore'))
-
-# Can be redone to exclude hierarchy one name and to include more levels
-DF = DF.rename(columns={'Hierarchy One Top': 'H1',
-                        'Hierarchy One -1': 'H2',
-                        'Hierarchy One -2': 'H3',
-                        'Hierarchy One -3': 'H4',
-                        'Hierarchy One -4': 'H5',
-                        'Hierarchy One Leaf': 'H6'})
-HIERARCHY_LEVELS = ['H{}'.format(i + 1) for i in range(6)]
-
-# If we are dealing with links in the future we must format them as follows and edit the table drawer
-# dataframe_table.Link = list(map(lambda x: '[Link]({})'.format(x), dataframe_table.Link))
-
-
-# Shrinks Data Size
-DF = create_categories(DF, HIERARCHY_LEVELS)
-
-# list of column names
-COLUMN_NAMES = DF.columns.values
-
-# Generate Tree for hierarchy filter to use
-TREE = generate_tree(len(HIERARCHY_LEVELS) + 2)
-
-# Used in defining the graph menu items
-DATA_OPTIONS = DF['Variable Name'].unique().tolist()
-MEASURE_TYPE_OPTIONS = DF['Measure Type'].dropna().unique().tolist()
+for i in DATA_SETS:
+    # Load data frame and extract data
+    LOADED_DFS[i] = DataSet(i)
+    # Build hierarchy tree
+    LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS) + 2, i)

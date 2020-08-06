@@ -8,8 +8,8 @@ initializes the app's: server, metadata and external stylesheets
 
 # External Packages
 # import dash
+# from data import LANGUAGE
 import app
-# from apps.OPG001.data import LANGUAGE
 from apps.OPG001.layouts import get_layout
 
 # ***********************************************APP INITIATION*******************************************************
@@ -24,10 +24,6 @@ external_scripts = ["https://cdn.plot.ly/plotly-locale-fr-latest.js"]
 app = app.get_app('OPG001/')
 app.layout = get_layout()
 
-# We import callbacks after setting the layout to avoid callback exception errors w/o suppressing
-import apps.OPG001.user_interface_callbacks
-import apps.OPG001.functionality_callbacks
-
 # ****************************************************CHECKLIST*******************************************************
 
 # TODO 3: implement new hierarchy
@@ -35,7 +31,6 @@ import apps.OPG001.functionality_callbacks
 # TODO 5A: clean, comment, reformat and compress code
 # TODO 5B: document all spotless functions/modules
 # TODO 6: test UI callbacks for unhandled cases, double firing, unneeded inputs, excess outputs, improvable efficiency..
-# TODO 7: begin work on data filtering functionality and additional graph types - back end development begins
 # TODO ...: clean all functionality callbacks once functionality components (functions/behaviour/capabilities)
 #  are developed further
 

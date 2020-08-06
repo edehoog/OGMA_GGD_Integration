@@ -11,12 +11,13 @@ import dash_core_components as dcc
 import dash_html_components as html
 
 # Internal Modules
-from apps.OPG001.data import GRAPH_OPTIONS, DATA_OPTIONS, MEASURE_TYPE_OPTIONS, CLR, DATA_CONTENT_HIDE, VIEW_CONTENT_SHOW, \
-    CUSTOMIZE_CONTENT_HIDE, X_AXIS_OPTIONS, get_label, LANGUAGE, LAYOUT_CONTENT_HIDE, LAYOUT_CONTENT_SHOW
+from apps.OPG001.data import GRAPH_OPTIONS, CLR, DATA_CONTENT_HIDE, VIEW_CONTENT_SHOW, \
+    CUSTOMIZE_CONTENT_HIDE, X_AXIS_OPTIONS, get_label, LANGUAGE, LAYOUT_CONTENT_HIDE, LOADED_DFS, DATA_SETS
 from apps.OPG001.hierarchy_filter import get_hierarchy_layout
 from apps.OPG001.datepicker import get_date_picker
 
-from apps.OPG001.saving_functions import saved_layouts
+from apps.OPG001.saving_functions import saved_layouts, saved_dashboards
+
 
 # Contents:
 #   HELPER FUNCTION(S)
@@ -68,32 +69,106 @@ def change_index(document, new_index):
     return _change_index(document=document, new_index=new_index)
 
 
+# shift index numbers of all values within tab toggle down one
+def shift_value_down(document):
+    """
+    :param document: An array of an unknown combination of nested lists/dictionaries.
+    :return: Pointer to the modified document.
+    """
+
+    def _change_value(document):
+        if isinstance(document, list):
+            for list_items in document:
+                _change_value(document=list_items)
+        elif isinstance(document, dict):
+            for dict_key, dict_value in document.items():
+                if dict_key == 'value':
+                    temp = document['value']
+                    if 'x' in temp:
+                        temp = int(temp.replace('x', ''))
+                        document['value'] = '{}x'.format(temp - 1)
+                    else:
+                        document['value'] = str(int(temp) - 1)
+                _change_value(document=dict_value)
+        return document
+
+    return _change_value(document=document)
+
+
 # ************************************************DATA SIDE MENU******************************************************
 
+
+# get Data set picker for side menu
+def get_data_set_picker(tile):
+    """
+        :param tile: Index of the created data side-menu.
+        :return: Drop down of the possible data sets.
+        """
+    children = [
+        html.H6(
+            "Data Set:",
+            style={'color': CLR['text1'], 'margin': '0', 'display': 'inline-block'}),
+        dcc.Dropdown(
+            id={'type': 'data-set', 'index': tile},
+            options=[{'label': i, 'value': i} for i in DATA_SETS],
+            value=DATA_SETS[0],
+            clearable=False
+        )]
+    return children
+
+
 # get DATA side-menu
-def get_data_menu(tile):
+def get_data_menu(tile, df_name):
     """
     :param tile: Index of the created data side-menu.
+    :param df_name: Name of the data set being used.
     :return: Default layout of a data side-menu with index values matching the specified tile index.
     """
     children = [
         html.Div([
             html.H6(
-                "{}:".format('Hierarchy'),
+                "{}:".format(get_label('Hierarchy')),
                 style={'color': CLR['text1'], 'margin-top': '5px', 'display': 'inline-block'}),
             html.A(
                 className='boxclose',
-                style={'position': 'relative', 'left': '20px'},
+                style={'position': 'relative', 'left': '3px'},
                 id={'type': 'data-menu-close', 'index': tile}),
-            get_hierarchy_layout(tile),
-            get_date_picker(tile)
-        ], style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})
+            html.Div(get_data_set_picker(tile)),
+            html.H6(
+                "{}:".format('Hierarchy'),
+                style={'color': CLR['text1'], 'margin-top': '5px', 'display': 'inline-block'}),
+            get_hierarchy_layout(tile, df_name),
+            get_date_picker(tile, df_name)
+        ], style={'width': '260px', 'height': '640px', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})
     ]
     return children
 
 
 # ********************************************************LAYOUT*****************************************************
 
+# default tab layout
+def get_default_tab_content():
+    return [
+        # data side menu divs
+        html.Div(get_data_menu(0, DATA_SETS[0]), id={'type': 'data-tile', 'index': 0}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(1, DATA_SETS[0]), id={'type': 'data-tile', 'index': 1}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(2, DATA_SETS[0]), id={'type': 'data-tile', 'index': 2}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(3, DATA_SETS[0]), id={'type': 'data-tile', 'index': 3}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(4, DATA_SETS[0]), id={'type': 'data-tile', 'index': 4}, style=DATA_CONTENT_HIDE),
+        # div wrapper for body content
+        html.Div([
+            # body div
+            html.Div(
+                [],
+                id='div-body',
+                style={'overflow-x': 'hidden', 'overflow-y': 'hidden'},
+                className='graph-container')],
+            id='div-body-wrapper',
+            className='div-body-wrapper flex-div-body-wrapper')
+    ]
+
+
+# Page layout for UI
 # Page layout for UI
 def get_layout():
     """
@@ -105,8 +180,26 @@ def get_layout():
             style={'background-color': CLR['background1'], 'height': '5px', 'position': 'fixed', 'width': '100%',
                    'z-index': '99', 'top': '0'}
         ),
-        # grid
+        # flex
         html.Div([
+            # tabs
+            html.Div([
+                html.Div([
+                    dcc.Tabs([
+                        dcc.Tab(label="{}".format("Tab"), value='0', className='tab-main',
+                                id={'type': 'tab', 'index': 0}),
+                        dcc.Tab(label='x', value='0x', className='tab-main-close', id={'type': 'tab', 'index': 1})],
+                        id='tab-toggle',
+                        value='0',
+                        style={'display': 'inline-block', 'height': '30xp'}),
+                ], id='tab-toggle-wrapper', style={'flex-grow': '1'}),
+                html.A(
+                    className='boxadd',
+                    id='tab-add',
+                )
+            ],
+                style={'border-bottom': '1px solid {}'.format(CLR['lightgray']), 'margin-top': '5px',
+                       'z-index': '99', 'width': '100%', 'background-color': CLR['white'], 'display': 'flex'}),
             # master nav bar
             html.Div([
                 html.Button(
@@ -115,45 +208,71 @@ def get_layout():
                     children=get_label('New'),
                     id='button-new',
                     disabled=True)
-            ], style={'border-bottom': '1px solid {}'.format(CLR['lightgray']), 'margin-top': '5px',
+            ], style={'border-bottom': '1px solid {}'.format(CLR['lightgray']),
                       'z-index': '99', 'width': '100%', 'top': '0',
                       'background-color': CLR['white']},
                 id='button-new-wrapper'),
+            html.Header([
+                dcc.Input(
+                    id='dashboard-title',
+                    placeholder=get_label('Enter Dashboard Title'),
+                    value='',
+                    style={'height': '30px', 'display': 'inline-block', 'margin': '0 0 0 10px',
+                           'border': '0', 'border-bottom': '1px solid #bbb', 'border-radius': '0', 'font-size': '13px',
+                           'text-align': 'center', 'background-color': 'transparent', 'padding': '0'}),
+                html.Button(
+                    className='master-nav',
+                    n_clicks=1,
+                    children=get_label('Save Dashboard'),
+                    style={'display': 'inline-block'},
+                    id='button-save-dashboard'
+                ),
+                html.Div(id='delete-dashboard-div',
+                         children=[
+                             dcc.Dropdown(id='delete-dashboard',
+                                          options=[{
+                                              'label': key, 'value': key} for key in saved_dashboards
+                                          ],
+                                          clearable=False,
+                                          style={'width': '300px', 'font-size': '13px'},
+                                          value='',
+                                          placeholder=get_label('Delete a dashboard layout...'),
+                                          )
+                         ], style={'display': 'inline-block', 'padding': '0px 0px 0px 75px',
+                                   'vertical-align': 'bottom'}),
+                html.Div(id='save-message-dashboard', style={'display': 'inline-block', 'padding-left': '25px'}),
+            ], style={'border-bottom': '1px solid {}'.format(CLR['lightgray']),
+                      'z-index': '99', 'width': '100%', 'top': '0',
+                      'background-color': CLR['white']},
+                id='button-save-dashboard-wrapper'),
             html.Div([
+                # tab content
                 html.Div([
-                    # data side menu divs
-                    html.Div(get_data_menu(0), id={'type': 'data-tile', 'index': 0}, style=DATA_CONTENT_HIDE),
-                    html.Div(get_data_menu(1), id={'type': 'data-tile', 'index': 1}, style=DATA_CONTENT_HIDE),
-                    html.Div(get_data_menu(2), id={'type': 'data-tile', 'index': 2}, style=DATA_CONTENT_HIDE),
-                    html.Div(get_data_menu(3), id={'type': 'data-tile', 'index': 3}, style=DATA_CONTENT_HIDE),
-                    html.Div(get_data_menu(4), id={'type': 'data-tile', 'index': 4}, style=DATA_CONTENT_HIDE),
-                    # div wrapper for body content
-                    html.Div([
-                        # body div
-                        html.Div(
-                            [],
-                            id='div-body',
-                            style={'overflow-x': 'hidden', 'overflow-y': 'hidden'},
-                            className='graph-container')],
-                        id='div-body-wrapper',
-                        className='div-body-wrapper flex-div-body-wrapper')
-                ], className='flex-container graph-container',
+                    html.Div(
+                        get_default_tab_content(),
+                        className='flex-container graph-container',
+                        id='tab-content')],
+                    className='flex-container graph-container',
+                    id='tab-content-wrapper',
+                    **{'data-active-tab': 0},
                     # To show footer: calc(100vh - 56px)
                     # To hide footer: calc(100vh - 41px)
-                    style={'max-height': 'calc(100vh - 41px)'})
+                    style={'max-height': 'calc(100vh - 71px)'})
             ], style={'flex-grow': '1'})
             # To show footer: calc(100vh - 15px)
             # To hide footer: calc(100vh)
-        ], style={'display': 'flex', 'flex-direction': 'column', 'height': 'calc(100vh)', 'overflow': 'hidden'}),
-        # footer
-        html.Footer(
-            style={'border-top': '1px solid {}'.format(CLR['lightgray']), 'height': '15px', 'position': 'fixed',
-                   'z-index': '99', 'width': '100%', 'background-color': CLR['white']}),
+        ], style={'display': 'flex', 'flex-direction': 'column', 'height': 'calc(100vh - 15px)', 'overflow': 'hidden',
+                  'border-bottom': '1px solid {}'.format(CLR['lightgray'])}),
         # hidden components to trigger callbacks:
         # tile-closed-trigger stores index of deleted tile
         html.Div(
             id='tile-closed-trigger',
             style={'display': 'none'}),
+        # memory locations for tabs
+        dcc.Store(
+            id='tab-storage',
+            storage_type='memory',
+            data=[get_default_tab_content()])
     ], style={'background-color': CLR['lightpink']})
 
 
@@ -166,8 +285,12 @@ def get_tile(tile):
     :return: New tile with index values matching the specified tile index.
     """
     children = [html.Div([
-        # flex
+        # flex container
         html.Div([
+            html.Div(
+                id={'type': 'tile-index', 'index': tile},
+                **{'data-tile-index': tile},
+            ),
             html.Header([
                 dcc.Input(
                     id={'type': 'tile-title', 'index': tile},
@@ -203,8 +326,9 @@ def get_tile(tile):
                     style={'position': 'relative'}),
                 html.A(
                     className='boxclose',
-                    id={'type': 'tile-close', 'index': tile})
-            ], style={'width': '100%', 'display': 'inline-block', 'height': 'auto', 'z-index': '1'}),
+                    style={'display': 'inline-block'},
+                    id={'type': 'tile-close', 'index': tile}),
+            ]),
             html.Div(
                 style=VIEW_CONTENT_SHOW,
                 id={'type': 'tile-view-content', 'index': tile},
@@ -216,7 +340,7 @@ def get_tile(tile):
                         className='fill-container')]),
             html.Div([
                 html.P(
-                    "{}:".format('Graph Type'),
+                    "{}:".format(get_label('Graph Type')),
                     style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
                 html.Div([
                     dcc.Dropdown(
@@ -231,13 +355,14 @@ def get_tile(tile):
                 id={'type': 'tile-customize-content', 'index': tile},
                 className='customize-content'),
             html.Div([
-                html.P(get_label('Save a layout'), style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
+                html.P(get_label('Save a layout'),
+                       style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
                 html.Div(
                     id={'type': 'save-div', 'index': tile},
                     children=[
                         html.Button(id={'type': 'save-button', 'index': tile},
                                     n_clicks=0,
-                                    children='Save Selection',
+                                    children=get_label('Save Selection'),
                                     style={'display': 'center'}),
 
                     ], style={'width': '400px'}),
@@ -250,26 +375,31 @@ def get_tile(tile):
                     children=[
                         dcc.Dropdown(id={'type': 'select-layout-dropdown', 'index': tile},
                                      options=[{
-                                         'label': key, 'value': key} for key in saved_layouts
-                                     ],
-                                     clearable=False,
+                                         'label': key, 'value': key} for key in saved_layouts],
                                      style={'width': '400px', 'font-size': '13px'},
+                                     clearable=True,
                                      value='',
                                      )
                     ], style={'width': '400px'}),
                 html.P(get_label('Delete a saved layout'),
                        style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
-                html.Div(
-                    id={'type': 'delete-layout-dropdown-div', 'index': tile},
-                    children=[
-                        dcc.Dropdown(id={'type': 'delete-layout-dropdown', 'index': tile},
-                                     options=[{
-                                         'label': key, 'value': key} for key in saved_layouts
-                                     ],
-                                     style={'width': '400px', 'font-size': '13px'},
-                                     value='',
-                                     )
-                    ], style={'width': '400px'}),
+                html.Div([
+                    html.Div(
+                        id={'type': 'delete-layout-dropdown-div', 'index': tile},
+                        children=[
+                            dcc.Dropdown(id={'type': 'delete-layout-dropdown', 'index': tile},
+                                         options=[{
+                                             'label': key, 'value': key} for key in saved_layouts
+                                         ],
+                                         style={'width': '400px', 'font-size': '13px'},
+                                         value='',
+                                         )
+                        ], style={'width': '400px'}),
+                    html.Button(
+                        id={'type': 'confirm-delete-button', 'index': tile},
+                        children=get_label('Confirm Delete')
+                    )
+                ], style={'display': 'inline-block'})
             ], style=LAYOUT_CONTENT_HIDE, id={'type': 'tile-layouts-content', 'index': tile},
                 className='customize-content')
         ], style={'flex-direction': 'column'},
@@ -409,7 +539,7 @@ def get_tile_layout(num_tiles, input_tiles):
                        '-ms-grid-rows': '50% 50%', '-ms-grid-columns': '50% 50%'})]
 
     else:
-        raise IndexError("The number of displayed tiles cannot exceed 4")
+        raise IndexError("The number of displayed tiles cannot exceed 4, " + str(num_tiles) + " tiles were requested")
 
     return children
 
@@ -417,12 +547,13 @@ def get_tile_layout(num_tiles, input_tiles):
 # ***************************************************GRAPH MENUS*****************************************************
 
 # line graph menu layout
-def get_line_graph_menu(tile, x, y, measure_type):
+def get_line_graph_menu(tile, x, y, measure_type, df_name):
     """
     :param measure_type: the measure type value
     :param y: the y-axis value
     :param x: the x-axis value
     :param tile: Index of the tile the line graph menu corresponds to.
+    :param df_name: Name of the data set being used.
     :return: Menu with options to modify a line graph.
     """
     # (args-value: {})[0] = x-axis
@@ -457,9 +588,10 @@ def get_line_graph_menu(tile, x, y, measure_type):
                     style={'display': 'inline-block', 'width': '50px', 'position': 'relative', 'top': '-15px',
                            'margin-right': '5px'}),
                 html.Div([
-                    dcc.RadioItems(
+                    dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 1},
-                        options=[{'label': i, 'value': i} for i in MEASURE_TYPE_OPTIONS],
+                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS],
+                        clearable=False,
                         value=measure_type,
                         style={'font-size': '13px'})],
                     style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})]),
@@ -473,7 +605,7 @@ def get_line_graph_menu(tile, x, y, measure_type):
                 html.Div([
                     dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
-                        options=[{'label': i, 'value': i} for i in DATA_OPTIONS],
+                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].DATA_OPTIONS],
                         value=y,
                         multi=True,
                         clearable=False,
@@ -485,12 +617,13 @@ def get_line_graph_menu(tile, x, y, measure_type):
 
 
 # bar graph menu layout
-def get_bar_graph_menu(tile, x, y, measure_type):
+def get_bar_graph_menu(tile, x, y, measure_type, df_name):
     """
     :param measure_type: the measure type value
     :param y: the y-axis value
     :param x: the x-axis value
     :param tile: Index of the tile the bar graph menu corresponds to.
+    :param df_name: Name of the data set being used.
     :return: Menu with options to modify a bar graph.
     """
     # (args-value: {})[0] = x-axis
@@ -510,7 +643,7 @@ def get_bar_graph_menu(tile, x, y, measure_type):
                     html.P(
                         "{}:".format(get_label('Group By')),
                         style={'color': CLR['text1'], 'font-size': '13px'})],
-                    style={'display': 'inline-block', 'width': '50px', 'position': 'relative', 'top': '-15px',
+                    style={'display': 'inline-block', 'width': '50px', 'position': 'relative', 'top': '-3px',
                            'margin-right': '5px'}),
                 html.Div([
                     dcc.Dropdown(
@@ -528,10 +661,11 @@ def get_bar_graph_menu(tile, x, y, measure_type):
                     style={'display': 'inline-block', 'width': '50px', 'position': 'relative', 'top': '-15px',
                            'margin-right': '5px'}),
                 html.Div([
-                    dcc.RadioItems(
+                    dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 1},
-                        options=[{'label': i, 'value': i} for i in MEASURE_TYPE_OPTIONS],
+                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS],
                         value=measure_type,
+                        clearable=False,
                         style={'font-size': '13px'})],
                     style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})]),
             html.Div([
@@ -544,7 +678,7 @@ def get_bar_graph_menu(tile, x, y, measure_type):
                 html.Div([
                     dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
-                        options=[{'label': i, 'value': i} for i in DATA_OPTIONS],
+                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].DATA_OPTIONS],
                         value=y,
                         multi=True,
                         clearable=False,
@@ -556,12 +690,13 @@ def get_bar_graph_menu(tile, x, y, measure_type):
 
 
 # scatter graph menu layout
-def get_scatter_graph_menu(tile, x, y, measure_type):
+def get_scatter_graph_menu(tile, x, y, measure_type, df_name):
     """
     :param measure_type: the measure type value
     :param y: the y-axis value
     :param x: the x-axis value
     :param tile: Index of the tile the scatter graph menu corresponds to.
+    :param df_name: Name of the data set being used.
     :return: Menu with options to modify a scatter graph.
     """
     # (args-value: {})[0] = x-axis
@@ -596,10 +731,11 @@ def get_scatter_graph_menu(tile, x, y, measure_type):
                     style={'display': 'inline-block', 'width': '50px', 'position': 'relative', 'top': '-15px',
                            'margin-right': '5px'}),
                 html.Div([
-                    dcc.RadioItems(
+                    dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 1},
-                        options=[{'label': i, 'value': i} for i in MEASURE_TYPE_OPTIONS],
+                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS],
                         value=measure_type,
+                        clearable=False,
                         style={'font-size': '13px'})],
                     style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})]),
             html.Div([
@@ -612,7 +748,7 @@ def get_scatter_graph_menu(tile, x, y, measure_type):
                 html.Div([
                     dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
-                        options=[{'label': i, 'value': i} for i in DATA_OPTIONS],
+                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].DATA_OPTIONS],
                         value=y,
                         multi=True,
                         clearable=False,
@@ -624,7 +760,7 @@ def get_scatter_graph_menu(tile, x, y, measure_type):
 
 
 # box plot menu layout
-def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation):
+def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation, df_name):
     # (args-value: {})[0] = graphed variables
     # (args-value: {})[1] = measure type
     # (args-value: {})[2] = points toggle
@@ -643,10 +779,11 @@ def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation):
                     style={'display': 'inline-block', 'width': '70px', 'position': 'relative', 'top': '-3px',
                            'margin-right': '5px'}),
                 html.Div([
-                    dcc.RadioItems(
+                    dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 0},
-                        options=[{'label': i, 'value': i} for i in MEASURE_TYPE_OPTIONS],
+                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS],
                         value=axis_measure,
+                        clearable=False,
                         style={'font-size': '13px'})],
                     style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})]),
             html.Div([
@@ -659,7 +796,7 @@ def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation):
                 html.Div([
                     dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 1},
-                        options=[{'label': i, 'value': i} for i in DATA_OPTIONS],
+                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].DATA_OPTIONS],
                         value=graphed_variables,
                         multi=True,
                         clearable=False,

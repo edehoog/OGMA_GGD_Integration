@@ -9,47 +9,35 @@ stores the layout and helper functions for datepicker
 # External Packages
 import dash_core_components as dcc
 import dash_html_components as html
-import dash_daq as daq
 
 # Internal Modules
-from apps.OPG001.data import GREGORIAN_QUARTER_MAX_YEAR, GREGORIAN_QUARTER_FRINGE_MIN, \
-    GREGORIAN_QUARTER_FRINGE_MAX, GREGORIAN_MONTH_MAX_YEAR, GREGORIAN_MONTH_FRINGE_MIN, GREGORIAN_MONTH_FRINGE_MAX, \
-    GREGORIAN_WEEK_MAX_YEAR, GREGORIAN_WEEK_FRINGE_MIN, GREGORIAN_WEEK_FRINGE_MAX,\
-    FISCAL_QUARTER_MAX_YEAR, FISCAL_QUARTER_FRINGE_MIN, FISCAL_QUARTER_FRINGE_MAX, FISCAL_MONTH_MAX_YEAR,\
-    FISCAL_MONTH_FRINGE_MIN, FISCAL_MONTH_FRINGE_MAX, FISCAL_WEEK_MAX_YEAR, FISCAL_WEEK_FRINGE_MIN, \
-    FISCAL_WEEK_FRINGE_MAX, MIN_DATE_UNF, MAX_DATE_UNF, CLR, get_label, LANGUAGE
+from apps.OPG001.data import CLR, get_label, LANGUAGE, LOADED_DFS
 
 
 # ********************************************DATE-PICKER LAYOUT**************************************************
 
 # datepicker layout
-def get_date_picker(tile):
+def get_date_picker(tile, df_name):
     children = html.Div([
         html.H6(
             '{}:'.format(get_label("Calendar Type")),
             style={'margin-top': '20px', 'color': CLR['text1']}),
-        html.Div([
-            html.P(
-                get_label("Gregorian"),
-                style={'display': 'inline-block', 'position': 'relative', 'bottom': '7px'}),
-            daq.BooleanSwitch(
-                id={'type': 'fiscal-year-toggle', 'index': tile},
-                on=False,
-                color='#1f77b4',
-                style={'transform': 'scale(0.7)', 'display': 'inline-block'}),
-            html.P(
-                get_label("Fiscal"),
-                style={'margin-left': '5px', 'display': 'inline-block', 'position': 'relative', 'bottom': '6px'})],
-        style={'margin-left': '15px'}),
+        dcc.Tabs([
+            dcc.Tab(label="{}".format(get_label("Gregorian")), value='Gregorian'),
+            dcc.Tab(label="{}".format(get_label("Fiscal")), value='Fiscal')],
+            id={'type': 'fiscal-year-toggle', 'index': tile},
+            className='toggle-tabs-wrapper',
+            value='Gregorian',
+            style={'display': 'block', 'text-align': 'center'}),
         html.H6(
             '{}:'.format(get_label("Timeframe")),
-            style={'margin-top': '5px', 'color': CLR['text1']}),
+            style={'margin-top': '25px', 'color': CLR['text1']}),
         dcc.RadioItems(
             id={'type': 'radio-timeframe', 'index': tile},
             options=[
                 {'label': get_label('All-Time (Monthly)'),
                  'value': 'all-time'},
-                {'label': get_label('Last') if LANGUAGE == 'en' else '',
+                {'label': '{}'.format(get_label('Last') if LANGUAGE == 'EN' else '........... ' + get_label('Last')),
                  'value': 'to-current'},
                 {'label': get_label('Select Range'),
                  'value': 'select-range'}],
@@ -64,15 +52,11 @@ def get_date_picker(tile):
                 type='number',
                 required=True,
                 min=1,
-                max=999,
+                max=100,
                 style={'width': '45px', 'height': '27px', 'margin': '0', 'padding': '0', 'font-size': '15px',
-                       'text-align': 'right', 'padding-top': '7px', 'border-radius': '0', 'color': '#333'})
+                       'text-align': 'center', 'padding-top': '7px', 'border-radius': '0', 'color': '#333'})
         ], style={'width': '0', 'height': '0', 'position': 'relative', 'bottom': '55px',
-                  'left': '73px' if LANGUAGE == 'en' else '40px'}),
-        html.Div([
-            html.P(get_label('Last'))
-        ], style={'width': '0', 'height': '0', 'position': 'relative', 'bottom': '55px', 'left': '87px',
-                  'display': 'none' if LANGUAGE == 'en' else ''}),
+                  'left': '73px' if LANGUAGE == 'EN' else '36px'}),
         html.Div([
             dcc.Dropdown(
                 id={'type': 'period-type', 'index': tile},
@@ -92,8 +76,8 @@ def get_date_picker(tile):
         ], style={'width': '0', 'height': '0', 'position': 'relative', 'bottom': '55px',
                   'left': '125px' if LANGUAGE == 'en' else '150px'}),
         html.P(
-            "{}: {} - {}".format(get_label('Available'), MIN_DATE_UNF.strftime('%m/%d/%Y'),
-                                 MAX_DATE_UNF.strftime('%m/%d/%Y')),
+            "{}: {} - {}".format(get_label('Available'), LOADED_DFS[df_name].MIN_DATE_UNF.strftime('%m/%d/%Y'),
+                                 LOADED_DFS[df_name].MAX_DATE_UNF.strftime('%m/%d/%Y')),
             style={'margin-top': '10px', 'text-align': 'center', 'font-size': '85%', 'color': CLR['text1']}),
         html.Div([
             # placeholders for datepicker inputs to avoid callback errors. Inputs are initialized to 1 so that they are
@@ -142,7 +126,7 @@ def get_date_box(id, value, min, max, name=None):
 
 
 # define variables necessary for having secondary input boxes
-def get_secondary_data(conditions, fiscal_toggle):
+def get_secondary_data(conditions, fiscal_toggle, df_name):
     # all tabs are enabled initially but the button for the tab the user is inside is disabled later
     quarter_disabled = month_disabled = week_disabled = False
     # all tabs are initially unselected
@@ -153,14 +137,14 @@ def get_secondary_data(conditions, fiscal_toggle):
         quarter_className = 'date-picker-nav-selected'
         quarter_disabled = True
         default_max = 4
-        if not fiscal_toggle:
-            fringe_min = GREGORIAN_QUARTER_FRINGE_MIN
-            fringe_max = GREGORIAN_QUARTER_FRINGE_MAX
-            max_year = GREGORIAN_QUARTER_MAX_YEAR
+        if fiscal_toggle == 'Gregorian':
+            fringe_min = LOADED_DFS[df_name].GREGORIAN_QUARTER_FRINGE_MIN
+            fringe_max = LOADED_DFS[df_name].GREGORIAN_QUARTER_FRINGE_MAX
+            max_year = LOADED_DFS[df_name].GREGORIAN_QUARTER_MAX_YEAR
         else:
-            fringe_min = FISCAL_QUARTER_FRINGE_MIN
-            fringe_max = FISCAL_QUARTER_FRINGE_MAX
-            max_year = FISCAL_QUARTER_MAX_YEAR
+            fringe_min = LOADED_DFS[df_name].FISCAL_QUARTER_FRINGE_MIN
+            fringe_max = LOADED_DFS[df_name].FISCAL_QUARTER_FRINGE_MAX
+            max_year = LOADED_DFS[df_name].FISCAL_QUARTER_MAX_YEAR
         if fringe_max == 4:
             max_year += 1
             fringe_max = 1
@@ -172,14 +156,14 @@ def get_secondary_data(conditions, fiscal_toggle):
         month_className = 'date-picker-nav-selected'
         month_disabled = True
         default_max = 12
-        if not fiscal_toggle:
-            fringe_min = GREGORIAN_MONTH_FRINGE_MIN
-            fringe_max = GREGORIAN_MONTH_FRINGE_MAX
-            max_year = GREGORIAN_MONTH_MAX_YEAR
+        if fiscal_toggle == 'Gregorian':
+            fringe_min = LOADED_DFS[df_name].GREGORIAN_MONTH_FRINGE_MIN
+            fringe_max = LOADED_DFS[df_name].GREGORIAN_MONTH_FRINGE_MAX
+            max_year = LOADED_DFS[df_name].GREGORIAN_MONTH_MAX_YEAR
         else:
-            fringe_min = FISCAL_MONTH_FRINGE_MIN
-            fringe_max = FISCAL_MONTH_FRINGE_MAX
-            max_year = FISCAL_MONTH_MAX_YEAR
+            fringe_min = LOADED_DFS[df_name].FISCAL_MONTH_FRINGE_MIN
+            fringe_max = LOADED_DFS[df_name].FISCAL_MONTH_FRINGE_MAX
+            max_year = LOADED_DFS[df_name].FISCAL_MONTH_MAX_YEAR
         if fringe_max == 12:
             max_year += 1
             fringe_max = 1
@@ -191,20 +175,20 @@ def get_secondary_data(conditions, fiscal_toggle):
         week_className = 'date-picker-nav-selected'
         week_disabled = True
         default_max = 52
-        if not fiscal_toggle:
-            fringe_min = GREGORIAN_WEEK_FRINGE_MIN
-            fringe_max = GREGORIAN_WEEK_FRINGE_MAX
-            max_year = GREGORIAN_WEEK_MAX_YEAR
+        if fiscal_toggle == 'Gregorian':
+            fringe_min = LOADED_DFS[df_name].GREGORIAN_WEEK_FRINGE_MIN
+            fringe_max = LOADED_DFS[df_name].GREGORIAN_WEEK_FRINGE_MAX
+            max_year = LOADED_DFS[df_name].GREGORIAN_WEEK_MAX_YEAR
         else:
-            fringe_min = FISCAL_WEEK_FRINGE_MIN
-            fringe_max = FISCAL_WEEK_FRINGE_MAX
-            max_year = FISCAL_WEEK_MAX_YEAR
+            fringe_min = LOADED_DFS[df_name].FISCAL_WEEK_FRINGE_MIN
+            fringe_max = LOADED_DFS[df_name].FISCAL_WEEK_FRINGE_MAX
+            max_year = LOADED_DFS[df_name].FISCAL_WEEK_MAX_YEAR
         if fringe_max == 52:
             max_year += 1
             fringe_max = 1
         else:
             fringe_max += 1
-    return quarter_className, quarter_disabled, month_className, month_disabled, week_className, week_disabled,\
+    return quarter_className, quarter_disabled, month_className, month_disabled, week_className, week_disabled, \
            fringe_min, fringe_max, default_max, max_year, new_tab
 
 
@@ -317,5 +301,3 @@ def update_date_columns(changed_id, selected_min_year, min_year, fringe_min, sel
                                        min=max_min,
                                        max=max_max - 1)
     return [year_input_min, secondary_input_min], [year_input_max, secondary_input_max]
-
-

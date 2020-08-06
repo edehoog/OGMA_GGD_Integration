@@ -13,7 +13,7 @@ import dash_table
 import dash_html_components as html
 
 # Internal Modules
-from apps.OPG001.data import HIERARCHY_LEVELS, get_label, LANGUAGE, customize_menu_filter
+from apps.OPG001.data import get_label, LANGUAGE, customize_menu_filter, LOADED_DFS
 
 
 # helper functions
@@ -72,14 +72,15 @@ def set_partial_periods(fig, dataframe, graph_type):
 
 # line graph layout
 def get_line_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_dropdown, hierarchy_path,
-                    hierarchy_type, hierarchy_graph_children, tile_title):
+                    hierarchy_type, hierarchy_graph_children, tile_title, df_name):
     # arg_value[0] = xaxis selector
     # arg_value[1] = measure type selector
     # arg_value[2] = variable names selector
 
-    if not hierarchy_type or (hierarchy_type and hierarchy_graph_children == ['graph_children']):
+    if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
+                                            hierarchy_graph_children == ['graph_children']):
         return get_line_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type,
-                                     tile_title)
+                                     tile_title, df_name)
     else:
         return get_line_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy_path, tile_title)
 
@@ -141,7 +142,8 @@ def get_line_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierar
     return graph
 
 
-def get_line_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type, tile_title):
+def get_line_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type, tile_title,
+                          df_name):
     # arg_value[0] = xaxis selector
     # arg_value[1] = measure type selector
     # arg_value[2] = variable names selector
@@ -155,7 +157,7 @@ def get_line_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pa
             title = tile_title
         else:
             # Generate title if there is no user entered title
-            if not hierarchy_type:
+            if hierarchy_type == 'Level Filter':
                 # Whole level graph title
                 title = '{}: {} vs {}'.format(get_label(hierarchy_level_dropdown), arg_value[1], get_label('Time'))
             elif len(hierarchy_path) != 0:
@@ -174,15 +176,15 @@ def get_line_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pa
             data_frame=filtered_df,
             x='Date of Event',
             y='Measure Value',
-            color=filtered_df[hierarchy_level_dropdown] if not hierarchy_type else
-            filtered_df[HIERARCHY_LEVELS[len(hierarchy_path)]],
+            color=filtered_df[hierarchy_level_dropdown] if hierarchy_type == 'Level Filter' else
+            filtered_df[LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]],
             line_group='Variable Name',
             hover_name='Variable Name')
         fig.update_layout(
             xaxis={'title': get_label('Time')},
             yaxis={'title': arg_value[1]},
-            legend_title_text=get_label(hierarchy_level_dropdown) if not hierarchy_type else
-            get_label(HIERARCHY_LEVELS[len(hierarchy_path)]),
+            legend_title_text=get_label(hierarchy_level_dropdown) if hierarchy_type == 'Level Filter' else
+            get_label(LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]),
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
@@ -213,13 +215,14 @@ def get_line_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pa
 
 # scatter graph layout
 def get_scatter_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_dropdown, hierarchy_path,
-                       hierarchy_type, hierarchy_graph_children, tile_title):
+                       hierarchy_type, hierarchy_graph_children, tile_title, df_name):
     # arg_value[0] = xaxis selector
     # arg_value[1] = measure type selector
     # arg_value[2] = variable names selector
-    if not hierarchy_type or (hierarchy_type and hierarchy_graph_children == ['graph_children']):
+    if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
+                                            hierarchy_graph_children == ['graph_children']):
         return get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type,
-                                        tile_title)
+                                        tile_title, df_name)
     else:
         return get_scatter_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy_path, tile_title)
 
@@ -280,7 +283,8 @@ def get_scatter_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hie
     return graph
 
 
-def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type, tile_title):
+def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type, tile_title,
+                             df_name):
     # arg_value[0] = xaxis selector
     # arg_value[1] = measure type selector
     # arg_value[2] = variable names selector
@@ -294,7 +298,7 @@ def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy
             title = tile_title
         else:
             # Generate title if there is no user entered title
-            if not hierarchy_type:
+            if hierarchy_type == 'Level Filter':
                 # Whole level graph title
                 title = '{}: {} vs {}'.format(get_label(hierarchy_level_dropdown), arg_value[1], get_label('Time'))
             elif len(hierarchy_path) != 0:
@@ -314,14 +318,14 @@ def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy
             data_frame=filtered_df,
             x='Date of Event',
             y='Measure Value',
-            color=filtered_df[hierarchy_level_dropdown] if not hierarchy_type else
-            filtered_df[HIERARCHY_LEVELS[len(hierarchy_path)]],
+            color=filtered_df[hierarchy_level_dropdown] if hierarchy_type == 'Level Filter' else
+            filtered_df[LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]],
             hover_name='Variable Name')
         fig.update_layout(
             xaxis={'title': get_label('Time')},
             yaxis={'title': arg_value[1]},
-            legend_title_text=get_label(hierarchy_level_dropdown) if not hierarchy_type else
-            get_label(HIERARCHY_LEVELS[len(hierarchy_path)]),
+            legend_title_text=get_label(hierarchy_level_dropdown) if hierarchy_type == 'Level Filter' else
+            get_label(LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]),
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)'
@@ -352,13 +356,14 @@ def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy
 
 # bar graph layout
 def get_bar_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_dropdown, hierarchy_path,
-                   hierarchy_type, hierarchy_graph_children, tile_title):
+                   hierarchy_type, hierarchy_graph_children, tile_title, df_name):
     # arg_value[0] = group by (x axis)
     # arg_value[1] = measure type selector
     # arg_value[2] = variable names selector
-    if not hierarchy_type or (hierarchy_type and hierarchy_graph_children == ['graph_children']):
+    if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
+                                            hierarchy_graph_children == ['graph_children']):
         return get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type,
-                                    tile_title)
+                                    tile_title, df_name)
     else:
         return get_bar_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy_path, tile_title)
 
@@ -421,10 +426,10 @@ def get_bar_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierarc
     return graph
 
 
-def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type, tile_title):
-    # arg_value[0] = group by (x axis)
-    # arg_value[1] = measure type selector
-    # arg_value[2] = variable names selector
+def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type, tile_title, df_name):
+    # arg_value[0] = xaxis_selector
+    # arg_value[1] = yaxis_selector
+    # arg_value[2] = measure type selector
 
     # Specialty filtering
     filtered_df = customize_menu_filter(dff, arg_value[1], arg_value[2])
@@ -436,7 +441,7 @@ def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pat
         if tile_title:
             title = tile_title
         else:
-            if not hierarchy_type:
+            if hierarchy_type == 'Level Filter':
                 # Whole level graph title
                 title = '{0}: {1} vs {0}'.format(get_label(hierarchy_level_dropdown), arg_value[1])
             elif len(hierarchy_path) != 0:
@@ -453,15 +458,15 @@ def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pat
         # Axis and color logic
         if not group_by_item:
             x_axis = 'Variable Name'
-            if not hierarchy_type:
+            if hierarchy_type == 'Level Filter':
                 color = hierarchy_level_dropdown
             else:
-                color = HIERARCHY_LEVELS[len(hierarchy_path)]
-        elif not hierarchy_type:
+                color = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
+        elif hierarchy_type == 'Level Filter':
             x_axis = hierarchy_level_dropdown
             color = 'Variable Name'
         else:
-            x_axis = HIERARCHY_LEVELS[len(hierarchy_path)]
+            x_axis = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
             color = 'Variable Name'
 
         fig = px.bar(
@@ -504,13 +509,15 @@ def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pat
 
 
 def get_box_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_dropdown, hierarchy_path,
-                   hierarchy_type, hierarchy_graph_children, tile_title):
+                   hierarchy_type, hierarchy_graph_children, tile_title, df_name):
     # arg_value[0] = measure type selector
     # arg_value[1] = variable selector
     # arg_value[2] = orientation toggle
     # arg_value[3] = data points toggle
-    if not hierarchy_type or (hierarchy_type and hierarchy_graph_children == ['graph_children']):
-        return get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type, tile_title)
+    if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
+                                            hierarchy_graph_children == ['graph_children']):
+        return get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type, tile_title,
+                                  df_name)
     else:
         return get_box_plot_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy_path, tile_title)
 
@@ -572,7 +579,7 @@ def get_box_plot_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy
     return graph
 
 
-def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type, tile_title):
+def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type, tile_title, df_name):
     # arg_value[0] = measure type selector
     # arg_value[1] = variable selector
     # arg_value[2] = orientation toggle
@@ -583,15 +590,15 @@ def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path,
 
     if arg_value[2] == 'Horizontal':
         x_axis = 'Measure Value'
-        if not hierarchy_type:
+        if hierarchy_type == 'Level Filter':
             y_axis = hierarchy_level_dropdown
         else:
-            y_axis = HIERARCHY_LEVELS[len(hierarchy_path)]
+            y_axis = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
     else:
-        if not hierarchy_type:
+        if hierarchy_type == 'Level Filter':
             x_axis = hierarchy_level_dropdown
         else:
-            x_axis = HIERARCHY_LEVELS[len(hierarchy_path)]
+            x_axis = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
         y_axis = 'Measure Value'
 
     if not filtered_df.empty:
@@ -599,7 +606,7 @@ def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path,
         if tile_title:
             title = tile_title
         else:
-            if not hierarchy_type:
+            if hierarchy_type == 'Level Filter':
                 # Whole level graph title
                 title = '{}: {} {}'.format(get_label(hierarchy_level_dropdown), arg_value[0], get_label('Distribution'))
             elif len(hierarchy_path) != 0:
