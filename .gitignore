@@ -5,3 +5,4 @@ __pycache__
 .env
 web.config
 saved_layouts.json
+saved_dashbords.json
