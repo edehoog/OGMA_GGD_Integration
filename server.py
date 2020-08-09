@@ -78,7 +78,7 @@ def before_request_func():
     # print('before request')
 
     if config.CONNECTION_STRING is None:
-        return
+        return None
 
     conn = get_conn()
 

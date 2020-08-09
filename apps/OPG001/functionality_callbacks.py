@@ -201,7 +201,7 @@ for x in range(4):
                 (not num_periods and timeframe == 'to-current') or df_name is None:
             raise PreventUpdate
 
-        graph = __update_graph(arg_value, graph_type, tile_title,
+        graph = __update_graph(df_name, arg_value, graph_type, tile_title,
                                num_periods,
                                period_type,
                                hierarchy_toggle, hierarchy_level_dropdown,
