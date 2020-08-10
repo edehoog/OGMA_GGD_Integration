@@ -15,10 +15,12 @@ from dash.dependencies import Input, Output, State, ALL, MATCH
 from dash.exceptions import PreventUpdate
 from re import search
 from dash import no_update
+from urllib.parse import parse_qsl
 
 # Internal Packages
 from apps.OPG001.layouts import get_line_graph_menu, get_bar_graph_menu, get_scatter_graph_menu, get_table_graph_menu, \
-    get_tile_layout, change_index, get_data_menu, get_box_plot_menu, get_default_tab_content, shift_value_down
+    get_tile_layout, change_index, get_data_menu, get_box_plot_menu, get_default_tab_content, shift_value_down, \
+    get_layout_dashboard, get_layout_graph
 from apps.OPG001.app import app
 from apps.OPG001.data import VIEW_CONTENT_HIDE, VIEW_CONTENT_SHOW, CUSTOMIZE_CONTENT_HIDE, CUSTOMIZE_CONTENT_SHOW, \
     DATA_CONTENT_HIDE, DATA_CONTENT_SHOW, get_label, LAYOUT_CONTENT_SHOW, \
@@ -45,6 +47,27 @@ from apps.OPG001.saving_functions import saved_layouts, delete_layout, save_layo
 
 
 # *************************************************MAIN LAYOUT********************************************************
+
+# determine layout on callback
+# https://community.plotly.com/t/dash-on-multi-page-site-app-route-flask-to-dash/4582/11
+@app.callback(Output('page-content', 'children'),
+              [Input('url', 'href')],
+              [State('url', 'pathname'), State('url', 'search')])
+def generate_layout(href, pathname, query_string):
+    # print('HREF:', href)
+    # print('PATHAME:', pathname)
+    # print('SEARCH:', query_string)
+
+    if not query_string:
+        query_string = '?'
+
+    query_params = dict(parse_qsl(query_string.strip('?')))
+
+    if 'rdID' in query_params and query_params['rdID']:
+        return[get_layout_graph()]
+    else:
+        return [get_layout_dashboard()]
+
 
 # NEW and DELETE button functionality
 @app.callback(

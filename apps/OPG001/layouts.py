@@ -9,12 +9,15 @@ stores all layouts excluding hierarchy filter layout
 # External Packages
 import dash_core_components as dcc
 import dash_html_components as html
+from dash.exceptions import PreventUpdate
 
 # Internal Modules
+from apps.OPG001.app import app
 from apps.OPG001.data import GRAPH_OPTIONS, CLR, DATA_CONTENT_HIDE, VIEW_CONTENT_SHOW, \
     CUSTOMIZE_CONTENT_HIDE, X_AXIS_OPTIONS, get_label, LANGUAGE, LAYOUT_CONTENT_HIDE, LOADED_DFS, DATA_SETS
 from apps.OPG001.hierarchy_filter import get_hierarchy_layout
 from apps.OPG001.datepicker import get_date_picker
+from apps.OPG001.graphs import __update_graph
 
 from apps.OPG001.saving_functions import saved_layouts, saved_dashboards
 
@@ -163,8 +166,41 @@ def get_default_tab_content():
 
 
 # Page layout for UI
-# Page layout for UI
+# https://community.plotly.com/t/dash-on-multi-page-site-app-route-flask-to-dash/4582/11
 def get_layout():
+    return html.Div([dcc.Location(id='url', refresh=False),
+                     html.Div(id='page-content')])
+
+
+def get_layout_graph():
+    graph = __update_graph('Other DF Test (V1)',
+                           ['Time', 'Count', ['Other Test', 'Test', 'Stuff']],
+                           'Line',
+                           'Test 1',
+                           '5',
+                           'last-years',
+                           'Level Filter',
+                           'H2',
+                           [],  # hierarchy_graph_children,
+                           [],  # state_of_display,
+                           None,  # secondary_type,
+                           'all-time',
+                           'Gregorian',
+                           '1',
+                           '1',
+                           '1',
+                           '1')
+
+    if graph is None:
+        raise PreventUpdate
+
+    # return html.Div([
+    #     dcc.Graph(figure=graph)
+    # ])
+    return html.Div([graph])
+
+
+def get_layout_dashboard():
     """
     :return: Layout of app's UI.
     """
