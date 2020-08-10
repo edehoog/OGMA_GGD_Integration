@@ -163,7 +163,6 @@ def get_default_tab_content():
 
 
 # Page layout for UI
-# Page layout for UI
 def get_layout():
     """
     :return: Layout of app's UI.

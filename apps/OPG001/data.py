@@ -32,7 +32,6 @@ CLR = {'text1': 'black',
        'sidebar-final': '#fffafa',
        'sidebar-initial': '#9B6072'}
 
-
 # ******************************************STYLE RETURNS FOR CALLBACKS***********************************************
 
 VIEW_CONTENT_SHOW = {'min-height': '0', 'overflow': 'hidden'}
@@ -50,6 +49,7 @@ DATA_CONTENT_SHOW = {'max-width': '300px', 'min-width': '300px', 'background-col
 DATA_CONTENT_HIDE = {'flex-grow': '0', 'background-color': CLR['sidebar-initial'],
                      'border-right': '1px solid {}'.format(CLR['lightgray']),
                      'display': 'none'}
+
 
 # ********************************************DATASET CLASS************************************************************
 
@@ -207,12 +207,11 @@ class DataSet:
 
 def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_secondary, start_year,
                 timeframe, fiscal_toggle, num_periods, period_type, hierarchy_toggle, hierarchy_level_dropdown,
-                hierarchy_graph_children, arg_value, df_name):
+                hierarchy_graph_children, df_name):
     # NOTE: This assumes hierarchy path is a list of all previously selected levels
 
-    if hierarchy_toggle == 'Level Filter' or (arg_value and
-                                              (hierarchy_toggle == 'Specific Item' and
-                                               hierarchy_graph_children == ['graph_children'])):
+    if hierarchy_toggle == 'Level Filter' or (
+            (hierarchy_toggle == 'Specific Item' and hierarchy_graph_children == ['graph_children'])):
         filtered_df = LOADED_DFS[df_name].DF.copy()
 
         if hierarchy_toggle == 'Level Filter':

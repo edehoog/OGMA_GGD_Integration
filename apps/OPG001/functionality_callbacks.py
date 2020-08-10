@@ -83,8 +83,7 @@ def __update_graph(df_name, graph_options, graph_type, graph_title,  num_periods
     else:
         filtered_df = data_filter(list_of_names, secondary_type, end_secondary, end_year,
                                   start_secondary, start_year, timeframe, fiscal_toggle, num_periods, period_type,
-                                  hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children, graph_title,
-                                  df_name)
+                                  hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children, df_name)
 
     # line graph creation
     if graph_type == 'Line':
@@ -282,8 +281,7 @@ for x in range(4):
         elif 'hierarchy_specific_dropdown' in changed_id:
             # If dropdown has been remade, do not modify the history
             # If the node has no data (leaf node) then do not add it to history
-            if dropdown_val is None or LOADED_DFS[df_name].TREE.get_node(
-                    '{}, {}'.format(string_of_names, dropdown_val)).is_leaf():
+            if dropdown_val is None:
                 display_button = dropdown = no_update
             # If nothing in history return value
             elif not state_of_display:
@@ -365,8 +363,7 @@ def _print_choice_to_display_and_modify_dropdown(df_name, dropdown_val, _n_click
     elif 'hierarchy_specific_dropdown' in changed_id:
         # If dropdown has been remade, do not modify the history
         # If the node has no data (leaf node) then do not add it to history
-        if dropdown_val is None or LOADED_DFS[df_name].TREE.get_node(
-                '{}, {}'.format(string_of_names, dropdown_val)).is_leaf():
+        if dropdown_val is None:
             display_button = dropdown = no_update
         # If nothing in history return value
         elif not state_of_display:
