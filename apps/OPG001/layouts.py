@@ -101,13 +101,13 @@ def shift_value_down(document):
 # get Data set picker for side menu
 def get_data_set_picker(tile):
     """
-        :param tile: Index of the created data side-menu.
-        :return: Drop down of the possible data sets.
-        """
+    :param tile: Index of the created data side-menu.
+    :return: Drop down of the possible data sets.
+    """
     children = [
         html.H6(
             "Data Set:",
-            style={'color': CLR['text1'], 'margin': '0', 'display': 'inline-block'}),
+            style={'color': CLR['text1'], 'margin-top': '25px', 'display': 'inline-block'}),
         dcc.Dropdown(
             id={'type': 'data-set', 'index': tile},
             options=[{'label': i, 'value': i} for i in DATA_SETS],
@@ -126,20 +126,14 @@ def get_data_menu(tile, df_name):
     """
     children = [
         html.Div([
-            html.H6(
-                "{}:".format(get_label('Hierarchy')),
-                style={'color': CLR['text1'], 'margin-top': '5px', 'display': 'inline-block'}),
             html.A(
                 className='boxclose',
                 style={'position': 'relative', 'left': '3px'},
                 id={'type': 'data-menu-close', 'index': tile}),
             html.Div(get_data_set_picker(tile)),
-            html.H6(
-                "{}:".format('Hierarchy'),
-                style={'color': CLR['text1'], 'margin-top': '5px', 'display': 'inline-block'}),
-            get_hierarchy_layout(tile, df_name),
-            get_date_picker(tile, df_name)
-        ], style={'width': '260px', 'height': '640px', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})
+            html.Div(get_hierarchy_layout(tile, df_name)),
+            html.Div(get_date_picker(tile, df_name))
+        ], style={'width': '260px', 'height': '670px', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})
     ]
     return children
 
@@ -201,32 +195,19 @@ def get_layout():
                 style={'border-bottom': '1px solid {}'.format(CLR['lightgray']), 'margin-top': '5px',
                        'z-index': '99', 'width': '100%', 'background-color': CLR['white'], 'display': 'flex'}),
             # master nav bar
-            html.Div([
-                html.Button(
-                    className='master-nav',
-                    n_clicks=1,
-                    children=get_label('New'),
-                    id='button-new',
-                    disabled=True)
-            ], style={'border-bottom': '1px solid {}'.format(CLR['lightgray']),
-                      'z-index': '99', 'width': '100%', 'top': '0',
-                      'background-color': CLR['white']},
-                id='button-new-wrapper'),
             html.Header([
-                dcc.Input(
-                    id='dashboard-title',
-                    placeholder=get_label('Enter Dashboard Title'),
-                    value='',
-                    style={'height': '30px', 'display': 'inline-block', 'margin': '0 0 0 10px',
-                           'border': '0', 'border-bottom': '1px solid #bbb', 'border-radius': '0', 'font-size': '13px',
-                           'text-align': 'center', 'background-color': 'transparent', 'padding': '0'}),
-                html.Button(
-                    className='master-nav',
-                    n_clicks=1,
-                    children=get_label('Save Dashboard'),
-                    style={'display': 'inline-block'},
-                    id='button-save-dashboard'
-                ),
+                html.Div([
+                    html.Button(
+                        className='master-nav',
+                        n_clicks=1,
+                        children=get_label('New'),
+                        id='button-new',
+                        disabled=True)
+                ], style={'border-bottom': '1px solid {}'.format(CLR['lightgray']), 'z-index': '99', 'top': '0',
+                          'display': 'inline-block', 'background-color': CLR['white']},
+                    id='button-new-wrapper'),
+                html.Div(id='save-message-dashboard',
+                         style={'display': 'inline-block', 'padding-left': '25px', 'float': 'right'}),
                 html.Div(id='delete-dashboard-div',
                          children=[
                              dcc.Dropdown(id='delete-dashboard',
@@ -238,9 +219,23 @@ def get_layout():
                                           value='',
                                           placeholder=get_label('Delete a dashboard layout...'),
                                           )
-                         ], style={'display': 'inline-block', 'padding': '0px 0px 0px 75px',
-                                   'vertical-align': 'bottom'}),
-                html.Div(id='save-message-dashboard', style={'display': 'inline-block', 'padding-left': '25px'}),
+                         ], style={'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'}),
+                html.Button(
+                    className='master-nav',
+                    n_clicks=1,
+                    children=get_label('Save Dashboard'),
+                    style={'display': 'inline-block', 'float': 'right', 'width': 'auto'},
+                    id='button-save-dashboard'
+                ),
+                dcc.Input(
+                    id='dashboard-title',
+                    placeholder=get_label('Enter Dashboard Title'),
+                    value='',
+                    style={'height': '30px', 'display': 'inline-block', 'margin': '0 0 0 10px', 'border': '0',
+                           'border-bottom': '1px solid #bbb', 'border-radius': '0', 'font-size': '13px',
+                           'text-align': 'center', 'background-color': 'transparent', 'padding': '0',
+                           'float': 'right'}),
+
             ], style={'border-bottom': '1px solid {}'.format(CLR['lightgray']),
                       'z-index': '99', 'width': '100%', 'top': '0',
                       'background-color': CLR['white']},
