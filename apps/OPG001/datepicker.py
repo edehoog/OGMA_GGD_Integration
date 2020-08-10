@@ -31,7 +31,7 @@ def get_date_picker(tile, df_name):
             style={'display': 'block', 'text-align': 'center'}),
         html.H6(
             '{}:'.format(get_label("Timeframe")),
-            style={'margin-top': '25px', 'color': CLR['text1']}),
+            style={'margin-top': '20px', 'color': CLR['text1']}),
         dcc.RadioItems(
             id={'type': 'radio-timeframe', 'index': tile},
             options=[

@@ -11,7 +11,7 @@ import dash_core_components as dcc
 import dash_html_components as html
 
 # Internal Modules
-from apps.OPG001.data import get_label, LOADED_DFS
+from apps.OPG001.data import get_label, LOADED_DFS, CLR
 
 
 def generate_dropdown(tile, df_name, state_of_display=None, dropdown_value=None):
@@ -44,8 +44,12 @@ def generate_history_button(name, index, tile):
 def get_hierarchy_layout(tile, df_name):
     return html.Div(
         # Hierarchy Filter Div - Wrapper
-        style={'textAlign': 'center', 'height': 'auto'},
+        style={'height': 'auto'},
         children=[
+            html.H6(
+                "{}:".format('Hierarchy'),
+                style={'color': CLR['text1'], 'margin-top': '20px', 'display': 'inline-block', 'text-align': 'none'}),
+
             # Hierarchy level filter vs specific node toggle switch
             dcc.Tabs([
                 dcc.Tab(label="{}".format(get_label("Level Filter")), value='Level Filter'),
@@ -74,7 +78,7 @@ def get_hierarchy_layout(tile, df_name):
                     id={'type': 'graph_children_toggle', 'index': tile},
                     options=[{'label': get_label('Graph All in Dropdown'), 'value': 'graph_children'}],
                     value=[],
-                    style={'color': 'black', 'width': '100%', 'display': 'inline-block'}),
+                    style={'color': 'black', 'width': '100%', 'display': 'inline-block', 'text-align': 'center'}),
                 html.Div([
                     html.Div([
                         html.Button(
