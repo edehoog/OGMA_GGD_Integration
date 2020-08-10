@@ -153,9 +153,10 @@ def _change_tab(clicked_tab, _tab_add_nclicks, tab_content, active_tab, data, ta
                 new_tab = active_tab - 1
             else:
                 new_tab = active_tab
-            # if requesting to delete the only tab prevent it
+            # if requesting to delete the only tab prevent it, set selected back to 0
             if new_tab < 0:
-                raise PreventUpdate
+                return no_update, no_update, dcc.Tabs(tab_toggle_children, id='tab-toggle', value='0',
+                                                      style={'display': 'inline-block', 'height': '30xp'}), no_update
         elif deleted_tab_index > active_tab:
             new_tab = active_tab
         else:
@@ -1001,7 +1002,7 @@ for x in range(4):
 
 for y in range(0, 4):
     @app.callback(
-        [   # data set
+        [  # data set
             Output({'type': 'data-set', 'index': y}, 'value'),
             # From customize tab
             # graph type
@@ -1039,7 +1040,7 @@ for y in range(0, 4):
             if saved_layouts[selected_layout]['Hierarchy Toggle'] == 'Level Filter':
                 return saved_layouts[selected_layout]['Data Set'], saved_layouts[selected_layout]['Graph Type'], \
                        saved_layouts[selected_layout]['Input Method'], \
-                       saved_layouts[selected_layout]['Fiscal Toggle'], saved_layouts[selected_layout]['Selected Tab'],\
+                       saved_layouts[selected_layout]['Fiscal Toggle'], saved_layouts[selected_layout]['Selected Tab'], \
                        saved_layouts[selected_layout]['Hierarchy Toggle'], \
                        saved_layouts[selected_layout]['Hierarchy Level Value'], \
                        saved_layouts[selected_layout]['Start Year'], saved_layouts[selected_layout]['End Year'], \
@@ -1048,7 +1049,7 @@ for y in range(0, 4):
             else:
                 return saved_layouts[selected_layout]['Data Set'], saved_layouts[selected_layout]['Graph Type'], \
                        saved_layouts[selected_layout]['Input Method'], \
-                       saved_layouts[selected_layout]['Fiscal Toggle'], saved_layouts[selected_layout]['Selected Tab'],\
+                       saved_layouts[selected_layout]['Fiscal Toggle'], saved_layouts[selected_layout]['Selected Tab'], \
                        saved_layouts[selected_layout]['Hierarchy Toggle'], no_update, \
                        saved_layouts[selected_layout]['Start Year'], saved_layouts[selected_layout]['End Year'], \
                        saved_layouts[selected_layout]['Secondary Start'], \
