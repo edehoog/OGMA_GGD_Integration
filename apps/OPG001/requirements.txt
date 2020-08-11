@@ -1,8 +1,8 @@
 Brotli==1.0.7
 click==7.1.2
-dash==1.13.3
+dash==1.14.0
 dash-bootstrap-components==0.10.2
-dash-core-components==1.10.1
+dash-core-components==1.10.2
 dash-html-components==1.0.3
 dash-renderer==1.5.0
 dash-table==4.8.1
