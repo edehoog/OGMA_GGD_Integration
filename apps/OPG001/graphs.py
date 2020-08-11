@@ -773,7 +773,7 @@ def __update_graph(df_name, graph_options, graph_type, graph_title,  num_periods
     else:
         filtered_df = data_filter(list_of_names, secondary_type, end_secondary, end_year,
                                   start_secondary, start_year, timeframe, fiscal_toggle, num_periods, period_type,
-                                  hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children, graph_title,
+                                  hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children,
                                   df_name)
 
     # line graph creation
