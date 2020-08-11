@@ -455,6 +455,8 @@ for y in range(0, 4):
             State({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'value'),
             # hierarchy display list
             State({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
+            State({'type': 'graph_children_toggle', 'index': 4}, 'value'),
+            State({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'options'),
             # fiscal year toggle
             State({'type': 'fiscal-year-toggle', 'index': 4}, 'value'),
             # radio time frame
@@ -483,6 +485,8 @@ for y in range(0, 4):
             State({'type': 'hierarchy_specific_dropdown', 'index': y}, 'value'),
             # hierarchy display list
             State({'type': 'hierarchy_display_button', 'index': y}, 'children'),
+            State({'type': 'graph_children_toggle', 'index': y}, 'value'),
+            State({'type': 'hierarchy_specific_dropdown', 'index': y}, 'options'),
             # fiscal year toggle
             State({'type': 'fiscal-year-toggle', 'index': y}, 'value'),
             # radio time frame
@@ -502,10 +506,12 @@ for y in range(0, 4):
     def save_graph(save_clicks, delete_clicks, select_layout_options, remove_layout, graph_title, link_state, df_name,
                    master_df_name, graph_type, args_list,
                    master_year_start, master_year_end, master_hierarchy_toggle, master_hierarchy_level_dropdown,
-                   master_hierarchy_specific_dropdown, master_state_of_display, master_fiscal_toggle,
+                   master_hierarchy_specific_dropdown, master_state_of_display, master_graph_children_toggle,
+                   master_hierarchy_specific_dropdown_options, master_fiscal_toggle,
                    master_input_method, master_secondary_start, master_secondary_end, master_x_time_period,
                    master_period_type, master_tab, year_start, year_end, hierarchy_toggle, hierarchy_level_dropdown,
-                   hierarchy_specific_dropdown, state_of_display, fiscal_toggle, input_method, secondary_start,
+                   hierarchy_specific_dropdown, state_of_display, graph_children_toggle,
+                   hierarchy_specific_dropdown_options, fiscal_toggle, input_method, secondary_start,
                    secondary_end, x_time_period, period_type, tab):
         if link_state == 'fa fa-link':
             fiscal_toggle = master_fiscal_toggle
@@ -522,6 +528,8 @@ for y in range(0, 4):
             state_of_display = master_state_of_display
             tab = master_tab
             df_name = master_df_name
+            graph_children_toggle = master_graph_children_toggle
+            hierarchy_specific_dropdown_options = master_hierarchy_specific_dropdown_options
 
         if type(state_of_display) == dict:
             state_of_display = [state_of_display]
@@ -586,6 +594,8 @@ for y in range(0, 4):
                                             'Selected Tab': tab,
                                             'Hierarchy Toggle': hierarchy_toggle,
                                             'Hiearchy Specific Value': hierarchy_specific_dropdown,
+                                            'Hierarchy Graph All Toggle': graph_children_toggle,
+                                            'Hierarchy Dropdown Options': hierarchy_specific_dropdown_options,
                                             'Tile Index': tile_index,
                                             'State Of Display': state_of_display,
                                             'Data Set': df_name}
@@ -691,6 +701,8 @@ for y in range(0, 4):
      State({'type': 'hierarchy_specific_dropdown', 'index': ALL}, 'value'),
      # hierarchy display list
      State({'type': 'hierarchy_display_button', 'index': ALL}, 'children'),
+     State({'type': 'graph_children_toggle', 'index': ALL}, 'value'),
+     State({'type': 'hierarchy_specific_dropdown', 'index': ALL}, 'options'),
      # fiscal year toggle
      State({'type': 'fiscal-year-toggle', 'index': ALL}, 'value'),
      # radio time frame
@@ -710,7 +722,8 @@ for y in range(0, 4):
 def save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashboard_title, graph_title, tile_index,
                    link_state, graph_type,
                    args_list_0, args_list_1, args_list_2, args_list_3, year_start, year_end, hierarchy_toggle,
-                   hierarchy_level_dropdown, hierarchy_specific_dropdown, state_of_display, fiscal_toggle, input_method,
+                   hierarchy_level_dropdown, hierarchy_specific_dropdown, state_of_display, graph_children_toggle,
+                   hierarchy_specific_dropdown_options, fiscal_toggle, input_method,
                    secondary_start, secondary_end, x_time_period, period_type, tab):
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
     elements_to_save = []
@@ -751,6 +764,8 @@ def save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashboa
             x_time_period_save = x_time_period[num]
             period_type_save = period_type[num]
             tab_save = tab[num]
+            graph_children_toggle = graph_children_toggle[num]
+            hierarchy_specific_dropdown_options = hierarchy_specific_dropdown_options[num]
             if num == 0:
                 args_list = args_list_0_save
             elif num == 1:
@@ -790,6 +805,8 @@ def save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashboa
                                          'Selected Tab': tab_save,
                                          'Hierarchy Toggle': hierarchy_toggle_save,
                                          'Hiearchy Specific Value': hierarchy_specific_dropdown_save,
+                                         'Hierarchy Graph All Toggle': graph_children_toggle,
+                                         'Hierarchy Dropdown Options': hierarchy_specific_dropdown_options,
                                          'Tile Index': tile_index_save,
                                          'State Of Display': state_of_display_save,
                                          'Graph Title:': graph_title_save,
@@ -1027,6 +1044,9 @@ for y in range(0, 4):
             Output({'type': 'hierarchy-toggle', 'index': y}, 'value'),
             # level filter value
             Output({'type': 'hierarchy_level_dropdown', 'index': y}, 'value'),
+            Output({'type': 'hierarchy_display_button_wrapper', 'index': y}, 'children'),
+            Output({'type': 'graph_children_toggle', 'index': y}, 'value'),
+            Output({'type': 'hierarchy_specific_dropdown', 'index': y}, 'options'),
             # start of year
             Output({'type': 'start-year-input', 'index': y}, 'value'),
             # end of year
@@ -1056,16 +1076,25 @@ for y in range(0, 4):
                        saved_layouts[selected_layout]['Period Type'], \
                        saved_layouts[selected_layout]['Fiscal Toggle'], saved_layouts[selected_layout]['Selected Tab'], \
                        saved_layouts[selected_layout]['Hierarchy Toggle'], \
-                       saved_layouts[selected_layout]['Hierarchy Level Value'], \
+                       saved_layouts[selected_layout]['Hierarchy Level Value'], no_update, no_update, no_update, \
                        saved_layouts[selected_layout]['Start Year'], saved_layouts[selected_layout]['End Year'], \
                        saved_layouts[selected_layout]['Secondary Start'], \
                        saved_layouts[selected_layout]['Secondary End'], title
             else:
+                tile_index = int(dash.callback_context.inputs_list[0]['id']['index'])
+                hierarchy_display = html.Div(
+                    children=saved_layouts[selected_layout]['State Of Display'],
+                    id={'type': 'hierarchy_display_button', 'index': tile_index},
+                    style={'display': 'inline-block', 'overflow-x': 'scroll', 'width': '100%', 'whiteSpace': 'nowrap',
+                           'height': '60px'})
                 return saved_layouts[selected_layout]['Data Set'], saved_layouts[selected_layout]['Graph Type'], \
                        saved_layouts[selected_layout]['Input Method'], saved_layouts[selected_layout]['Time period'], \
                        saved_layouts[selected_layout]['Period Type'], \
-                       saved_layouts[selected_layout]['Fiscal Toggle'], saved_layouts[selected_layout]['Selected Tab'], \
-                       saved_layouts[selected_layout]['Hierarchy Toggle'], no_update, \
+                       saved_layouts[selected_layout]['Fiscal Toggle'], \
+                       saved_layouts[selected_layout]['Selected Tab'], \
+                       saved_layouts[selected_layout]['Hierarchy Toggle'], no_update, hierarchy_display, \
+                       saved_layouts[selected_layout]['Hierarchy Graph All Toggle'], \
+                       saved_layouts[selected_layout]['Hierarchy Dropdown Options'], \
                        saved_layouts[selected_layout]['Start Year'], saved_layouts[selected_layout]['End Year'], \
                        saved_layouts[selected_layout]['Secondary Start'], \
                        saved_layouts[selected_layout]['Secondary End'], title
