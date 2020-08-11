@@ -752,7 +752,7 @@ for x in range(4):
         # Apply data filtering
         dff = data_filter(list_of_names, secondary_type, end_secondary, end_year,
                           start_secondary, start_year, timeframe, fiscal_toggle, num_periods, period_type,
-                          hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children, arg_value, df_name)
+                          hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children, df_name)
 
         # Reformat date column
         dff['Date of Event'] = dff['Date of Event'].transform(lambda x: x.strftime(format='%Y-%m-%d'))
