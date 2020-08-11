@@ -53,7 +53,6 @@ DATA_CONTENT_HIDE = {'flex-grow': '0', 'background-color': CLR['sidebar-initial'
 
 # ********************************************DATASET CLASS************************************************************
 
-
 class DataSet:
     def __init__(self, df_name):
         df = pd.read_csv('apps/OPG001/test_data/{}.csv'.format(df_name))
@@ -201,13 +200,12 @@ class DataSet:
         self.TREE = generated_tree
 
 
-# **************************************DATA MANIPULATION FUNCTIONS****************************************************
-
 # **********************************************DATA MANIPULATION FUNCTIONS*******************************************
 
 def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_secondary, start_year,
                 timeframe, fiscal_toggle, num_periods, period_type, hierarchy_toggle, hierarchy_level_dropdown,
                 hierarchy_graph_children, df_name):
+
     # NOTE: This assumes hierarchy path is a list of all previously selected levels
 
     if hierarchy_toggle == 'Level Filter' or (

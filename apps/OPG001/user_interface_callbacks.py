@@ -19,13 +19,12 @@ from urllib.parse import parse_qsl
 
 # Internal Packages
 from apps.OPG001.layouts import get_line_graph_menu, get_bar_graph_menu, get_scatter_graph_menu, get_table_graph_menu, \
-    get_tile_layout, change_index, get_data_menu, get_box_plot_menu, get_default_tab_content, shift_value_down, \
-    get_layout_dashboard, get_layout_graph
+    get_tile_layout, change_index, get_data_menu, get_box_plot_menu, get_default_tab_content, get_layout_dashboard,\
+    get_layout_graph
 from apps.OPG001.app import app
 from apps.OPG001.data import VIEW_CONTENT_HIDE, VIEW_CONTENT_SHOW, CUSTOMIZE_CONTENT_HIDE, CUSTOMIZE_CONTENT_SHOW, \
     DATA_CONTENT_HIDE, DATA_CONTENT_SHOW, get_label, LAYOUT_CONTENT_SHOW, \
     LAYOUT_CONTENT_HIDE, X_AXIS_OPTIONS, LOADED_DFS
-
 from apps.OPG001.saving_functions import saved_layouts, delete_layout, save_layout_state, save_layout_to_file, \
     save_layout_to_db, saved_dashboards, save_dashboard_state, save_dashboard_to_file, delete_dashboard, \
     get_dashboard_attributes
@@ -57,12 +56,9 @@ def generate_layout(href, pathname, query_string):
     # print('HREF:', href)
     # print('PATHAME:', pathname)
     # print('SEARCH:', query_string)
-
     if not query_string:
         query_string = '?'
-
     query_params = dict(parse_qsl(query_string.strip('?')))
-
     if 'rdID' in query_params and query_params['rdID']:
         return [get_layout_graph()]
     else:
@@ -97,6 +93,7 @@ def _new_and_delete(new_clicks, _close_clicks, input_tiles, num_tiles, new_disab
 
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
     deleted_tile = no_update
+
     # if DELETE button pressed: pop deleted input_tile index and shift following indices left and adjust main layout
     if 'tile-close' in changed_id and num_tiles != 0:
         num_tiles -= 1
@@ -118,7 +115,7 @@ def _new_and_delete(new_clicks, _close_clicks, input_tiles, num_tiles, new_disab
     # else, a tab change was made, prevent update
     else:
         raise PreventUpdate
-    # store the current number of tiles in NEW button's n_clicks data
+    # disable the NEW button
     new_button = html.Button(
         className='master-nav', n_clicks=0, children=get_label('New'), id='button-new', disabled=True)
     return children, new_button, deleted_tile, num_tiles
@@ -162,10 +159,13 @@ def _unlock_new_button(graph_options, disabled):
 )
 def _change_tab(tab_clicks, tab_close_clicks, _tab_add_nclicks,
                 tab_content, active_tab, data, tab_toggle_children, new_disabled):
+
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
     # if page loaded (changed_id == '.') or new button is disabled, prevent update
     if changed_id == '.' or new_disabled:
         raise PreventUpdate
+
     # if user requested to add a new tab
     if 'tab-add.n_clicks' in changed_id:
         tab_toggle_children = tab_toggle_children + [
@@ -181,6 +181,7 @@ def _change_tab(tab_clicks, tab_close_clicks, _tab_add_nclicks,
                 className='dashboard-tab')]
         data.append(get_default_tab_content())
         return data, active_tab, tab_toggle_children, no_update, no_update
+
     # if user requested to delete a tab
     if '"type":"dashboard-tab-close"}.n_clicks' in changed_id:
         deleted_tab_index = int(search(r'\d+', changed_id).group())
@@ -217,6 +218,7 @@ def _change_tab(tab_clicks, tab_close_clicks, _tab_add_nclicks,
         if deleted_tab_index == active_tab:
             return data, new_tab, tab_toggle_children, data[new_tab], no_update
         return data, new_tab, tab_toggle_children, no_update, no_update
+
     # else, user requested a tab change
     new_tab = int(search(r'\d+', changed_id).group())
     # if user requested the active tab, prevent update
@@ -293,6 +295,7 @@ for x in range(0, 4):
         VIEW and CUSTOMIZE buttons as being either selected or unselected
         """
         changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
         # if view button was pressed, display view content and set view button as selected
         if '"type":"tile-view"}.n_clicks' in changed_id:
             # protect against spam clicking
@@ -304,6 +307,7 @@ for x in range(0, 4):
             view_className = 'tile-nav-selected'
             customize_className = 'tile-nav'
             layouts_className = 'save-nav'
+
         # if customize button was pressed, display customize content and set customize button as selected
         elif '"type":"tile-customize"}.n_clicks' in changed_id:
             # protect against spam clicking
@@ -317,6 +321,7 @@ for x in range(0, 4):
             # if the main layout was updated by DELETE or NEW or page loaded (meaning changed_id == '.'), prevent update
             layouts_className = 'save-nav'
             # if layouts button was pressed, display layouts content and set layouts button as selected
+
         elif '"type":"tile-layouts"}.n_clicks' in changed_id:
             # protect against spam clicking
             if layouts_content_style_state == LAYOUT_CONTENT_SHOW:
@@ -327,13 +332,17 @@ for x in range(0, 4):
             view_className = 'tile-nav'
             customize_className = 'tile-nav'
             layouts_className = 'save-nav-selected'
-        # if the main layout was updated by DELETE or NEW or page loaded (meaning changed_id == '.') prevent update
+
+        # if the main layout was updated by DELETE or NEW or page loaded (meaning changed_id == '.'), prevent update
         else:
             raise PreventUpdate
+
         return view_content_style, customize_content_style, layouts_content_style, view_className, layouts_className, \
                customize_className
 
+
 # ************************************************CUSTOMIZE TAB*******************************************************
+
 # update graph menu to match selected graph type
 for x in range(4):
     @app.callback(
@@ -341,12 +350,7 @@ for x in range(4):
         [Input({'type': 'data-set', 'index': x}, 'value'),
          Input({'type': 'data-set', 'index': 4}, 'value'),
          Input({'type': 'graph-type-dropdown', 'index': x}, 'value'),
-         # ------------------------------------------------------------
-         # added for loading
-         # selected layout
-         Input({'type': 'select-layout-dropdown', 'index': x}, 'value')
-         # ------------------------------------------------------------
-         ],
+         Input({'type': 'select-layout-dropdown', 'index': x}, 'value')],
         [State({'type': 'tile-link', 'index': x}, 'className'),
          State({'type': 'div-graph-options', 'index': x}, 'children'),
          State({'type': 'tile', 'index': ALL}, 'className')]
@@ -359,6 +363,7 @@ for x in range(4):
         :param input_tiles: List of the states of the classNames of all existing tiles
         :return: Graph menu corresponding to selected graph type
         """
+
         changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
         if '"type":"select-layout-dropdown"}.value' in changed_id and selected_layout is None:
@@ -369,23 +374,25 @@ for x in range(4):
 
         if link_state == 'fa fa-link':
             df_name = master_df_name
+
         # if graph type dropdown value changed or tile was created provide graph menu
-        if '"type":"graph-type-dropdown"}.value' in changed_id or not graph_options_state \
-                or '"type":"select-layout-dropdown"}.value' in changed_id or '"type":"data-set"}.value' in changed_id:
+        if ('"type":"graph-type-dropdown"}.value' in changed_id
+                or not graph_options_state
+                or '"type":"select-layout-dropdown"}.value' in changed_id
+                or '"type":"data-set"}.value' in changed_id):
             # if graph type dropdown value changed the tile id is in changed_id
-            if '"type":"graph-type-dropdown"}.value' in changed_id or '"type":"data-set"}.value' in changed_id:
+            if ('"type":"graph-type-dropdown"}.value' in changed_id
+                    or '"type":"data-set"}.value' in changed_id):
                 tile = search(r'\d+', changed_id).group()
                 if tile == '4':
                     tile = dash.callback_context.inputs_list[0]['id']['index']
             # if tile was created the tile id is the index of the last tile
             else:
                 tile = len(input_tiles) - 1
-            # ------------------------------------------------------------
-            # added for loading works for loading in
-            # This causes the saved layout to load in the customization menu as long as the
-            #  selected graph is same as saved
-            if selected_layout != '' and (saved_layouts[selected_layout]['Graph Type'] == selected_graph_type
-                                          or 'data-sets' in changed_id):
+            # Loads customization menu as long as the selected graph is same as saved
+            if (selected_layout != ''
+                    and (saved_layouts[selected_layout]['Graph Type'] == selected_graph_type
+                         or 'data-sets' in changed_id)):
                 selected_graph_type = saved_layouts[selected_layout]['Graph Type']
                 x_axis = no_update
                 y_axis = no_update
@@ -427,7 +434,6 @@ for x in range(4):
                     x_axis = str(bar_x_axis_options[0])
                     y_axis = str(LOADED_DFS[df_name].DATA_OPTIONS[0])
                     measure_type = str(LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0])
-            # ------------------------------------------------------------
             # apply graph selection and generate menu
             if selected_graph_type == 'Line':
                 menu = get_line_graph_menu(tile, x_axis, y_axis, measure_type, df_name)
@@ -446,110 +452,252 @@ for x in range(4):
             raise PreventUpdate
         return menu
 
-# ************************************************LAYOUTS TAB*******************************************************
 
+# ************************************************DATA SIDE-MENU******************************************************
+
+# change link button appearance
+@app.callback(
+    Output({'type': 'tile-link', 'index': MATCH}, 'className'),
+    [Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),
+     Input({'type': 'tile-link', 'index': MATCH}, 'n_clicks')],
+    [State({'type': 'tile-link', 'index': MATCH}, 'className')]
+)
+def _change_link(selected_layout, _link_clicks, link_state):
+    """
+    :param _link_clicks: Detects the user clicking the link/unlink icon
+    :param link_state: State of the link/unlink icon
+    :return: New state of the link/unlink icon
+    """
+    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
+    # if link button was not pressed, do not update
+    if '.' == changed_id or selected_layout is None:
+        raise PreventUpdate
+    else:
+        changed_index = int(search(r'\d+', changed_id).group())
+
+    if '"type":"select-layout-dropdown"}.value' in changed_id:
+        selected = selected_layout[changed_index]
+        if selected_layout != '' and selected in saved_layouts:
+            if link_state == 'fa fa-link':
+                link_state = 'fa fa-unlink'
+            else:
+                raise PreventUpdate
+
+    if f'"index":{changed_index},"type":"tile-link"}}.n_clicks' in changed_id:
+        # if link button was pressed, toggle the link icon linked <--> unlinked
+        link_state = 'fa fa-unlink' if link_state == 'fa fa-link' else 'fa fa-link'
+
+    return link_state
+
+
+# clear/copy tile data
+@app.callback(
+    [Output({'type': 'data-tile', 'index': 0}, 'children'),
+     Output({'type': 'data-tile', 'index': 1}, 'children'),
+     Output({'type': 'data-tile', 'index': 2}, 'children'),
+     Output({'type': 'data-tile', 'index': 3}, 'children')],
+    [Input('tile-closed-trigger', 'data-'),
+     Input({'type': 'tile-link', 'index': ALL}, 'className'),
+     Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),
+     Input({'type': 'data-set', 'index': 3}, 'value')],
+    [State({'type': 'data-tile', 'index': ALL}, 'children')]
+)
+def _clear_and_copy_data_menu(closed_tile, links_style, selected_layout, df_name, data_states):
+    """
+    :param closed_tile: Detects when a tile has been deleted and encodes the index of the deleted tile
+    param links_style: State of all link/unlink icons and detects user clicking a link icon
+    :param data_states: State of all data side-menus
+    :return: Data side-menus for all 5 side-menus
+    """
+    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
+    # if NEW button was clicked, prevent update
+    if '.' == changed_id or selected_layout is None:
+        raise PreventUpdate
+
+    data = [no_update, no_update, no_update, no_update]
+
+    # link button for a tile was toggled
+    if '"type":"tile-link"}.className' in changed_id:
+        changed_index = int(search(r'\d+', changed_id).group())
+        selected = selected_layout[changed_index]
+        # unlinked --> linked: prevent update for all data menus except fourth to trigger display/hide data menu
+        if links_style[changed_index] == 'fa fa-link':
+            data[3] = data_states[3]
+        # if linked --> unlinked: copy master tile data to unique tile data
+        elif links_style[changed_index] == 'fa fa-unlink' and selected == '':
+            master_copy = copy.deepcopy(data_states[4])
+            data[changed_index] = change_index(master_copy, changed_index)
+
+    # if a tile was deleted clear tile 4 data and shift data for tiles following the deleted tile and < index 4 left
+    elif changed_id == 'tile-closed-trigger.data-':
+        data_copy = copy.deepcopy(data_states)
+        flag = False
+        for i in range(4):
+            if i == int(closed_tile):
+                flag = True
+            if flag and not i == 3:
+                data[i] = change_index(data_copy[i + 1], i)
+            elif flag and i == 3:
+                data[3] = get_data_menu(3, df_name)
+
+    return data[0], data[1], data[2], data[3],
+
+
+# display or hide side menu for selected tile
+@app.callback(
+    [Output({'type': 'data-tile', 'index': 0}, 'style'),
+     Output({'type': 'data-tile', 'index': 1}, 'style'),
+     Output({'type': 'data-tile', 'index': 2}, 'style'),
+     Output({'type': 'data-tile', 'index': 3}, 'style'),
+     Output({'type': 'data-tile', 'index': 4}, 'style')],
+    [Input({'type': 'tile', 'index': ALL}, 'dir'),
+     Input({'type': 'tile-data', 'index': ALL}, 'n_clicks'),
+     Input({'type': 'data-menu-close', 'index': ALL}, 'n_clicks'),
+     Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value')],
+    [State({'type': 'tile-link', 'index': ALL}, 'className'),
+     State({'type': 'data-tile', 'index': ALL}, 'style')]
+)
+def _show_data_menu(_tile, _data_clicks, _close_clicks, _load_clicks, link_state, sidemenu_style_states):
+    """
+    :param _tile: Detects NEW/DELETE changes to div body
+    :param _data_clicks: Detects user clicking DATA button within tile
+    :param _close_clicks: Detects user clicking close ('x') button in the top right of a tile
+    :param _load_clicks: Detects user loading a saved tile
+    :param link_state: State of all link/unlink icons
+    :param sidemenu_style_states: State of all data side-menu styles, either DATA_CONTENT_SHOW or DATA_CONTENT_HIDE
+    :return: Styles to display or hide appropriate data side-menu
+    """
+    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
+    # if no data submenu is active AND data display not requested - no update
+    if ((sidemenu_style_states.count(DATA_CONTENT_SHOW) == 0 and '"type":"tile-data"}.n_clicks' not in changed_id)
+            or _load_clicks is None):
+        raise PreventUpdate
+
+    # by default all data sidebars remain hidden, previously displayed side-menu is the only DATA_CONTENT_HIDE entry
+    sidemenu_styles = [None, None, None, None, None]
+
+    for i in range(5):
+        if '"type":"select-layout-dropdown"' in changed_id:
+            sidemenu_styles[i] = DATA_CONTENT_HIDE
+        elif sidemenu_style_states == DATA_CONTENT_HIDE:
+            sidemenu_styles[i] = no_update
+        else:
+            sidemenu_styles[i] = DATA_CONTENT_HIDE
+
+    # if a tile's data button is clicked, display that tiles' data menu
+    if '"type":"tile-data"}.n_clicks' in changed_id:
+        changed_index = int(search(r'\d+', changed_id).group())
+        # if tile is slaved to master display master data side-menu
+        if link_state[changed_index] == 'fa fa-link':
+            # check for spam clicking
+            if sidemenu_style_states[4] == DATA_CONTENT_SHOW:
+                raise PreventUpdate
+            sidemenu_styles[4] = DATA_CONTENT_SHOW
+        # if tile is not linked to master display unique data side-menu
+        else:
+            # check for spam clicking
+            if sidemenu_style_states[changed_index] == DATA_CONTENT_SHOW:
+                raise PreventUpdate
+            sidemenu_styles[changed_index] = DATA_CONTENT_SHOW
+
+    return sidemenu_styles[0], sidemenu_styles[1], sidemenu_styles[2], sidemenu_styles[3], sidemenu_styles[4]
+
+
+# highlight tiles slaved to displayed data sidebar
+for x in range(4):
+    @app.callback(
+        Output({'type': 'tile', 'index': x}, 'className'),
+        [Input({'type': 'data-tile', 'index': ALL}, 'style')],
+        [State({'type': 'data-tile', 'index': x}, 'style'),
+         State({'type': 'data-tile', 'index': 4}, 'style'),
+         State({'type': 'tile-link', 'index': x}, 'className')]
+    )
+    def _highlight_slaved_tiles(_sidebar_styles, sidebar_style, master_sidebar_style, link_state):
+        """
+        :param _sidebar_styles: Detects hiding/showing of data side-menus
+        :param sidebar_style: State of the style of the data side-menu
+        :param master_sidebar_style: State of the style of the master data side-menu
+        :param link_state: State of the link/unlink icon
+        :return: Highlights tiles slaved to the displayed date side-menu
+        """
+        changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
+        if changed_id == '.':
+            raise PreventUpdate
+
+        if ('"type":"data-tile"}.style' in changed_id) and (sidebar_style == DATA_CONTENT_SHOW
+                                                            or (master_sidebar_style == DATA_CONTENT_SHOW
+                                                                and link_state == 'fa fa-link')):
+            tile_class = 'tile-highlight'
+        else:
+            tile_class = 'tile-container'
+
+        return tile_class
+
+
+# *************************************************SAVING************************************************************
+
+# Tile saving
 for y in range(0, 4):
     @app.callback(
-        [  # save message
-            Output({'type': 'save-message', 'index': y}, 'children'),
-            # saved-graphs, saved layouts options
-            Output({'type': 'select-layout-dropdown', 'index': y}, 'options'),
-            # remove, delete layout options
-            Output({'type': 'delete-layout-dropdown', 'index': y}, 'options'),
-            # layout-div, dropdown that holds all of the saved layouts options
-            Output({'type': 'select-layout-dropdown-div', 'index': y}, 'children'),
-            # delete-layout, drop down that holds all of the saved layouts for deleting
-            Output({'type': 'delete-layout-dropdown-div', 'index': y}, 'children'),
-        ],
-        [  # save, the save button
-            Input({'type': 'save-button', 'index': ALL}, 'n_clicks'),
-            # confirm delete button
-            Input({'type': 'confirm-delete-button', 'index': ALL}, 'n_clicks')
-        ],
-        [
-            State({'type': 'select-layout-dropdown', 'index': y}, 'options'),
-            # remove, graph to remove
-            State({'type': 'delete-layout-dropdown', 'index': ALL}, 'value'),
-            # the inputs that make the unique layout, these will be different due to the different data and set up
-            # tile title
-            State({'type': 'tile-title', 'index': ALL}, 'value'),
-            # Link state
-            State({'type': 'tile-link', 'index': y}, 'className'),
-            # ---------------------------------------------------
-            # Data set info
-            State({'type': 'data-set', 'index': y}, 'value'),
-            State({'type': 'data-set', 'index': 4}, 'value'),
-            # From customize tab
-            # graph type
-            State({'type': 'graph-type-dropdown', 'index': y}, 'value'),
-            # x-axis args_list[0], y-axis args_list[1], measure type args_list[3]
-            State({'type': 'args-value: {}'.replace("{}", str(y)), 'index': ALL}, 'value'),
-            # ---------------------------------------------------
-            # from data menu master
-            # year start
-            State({'type': 'start-year-input', 'index': 4}, 'value'),
-            # year end
-            State({'type': 'end-year-input', 'index': 4}, 'value'),
-            # hierarchy toggle
-            State({'type': 'hierarchy-toggle', 'index': 4}, 'value'),
-            # level filter
-            State({'type': 'hierarchy_level_dropdown', 'index': 4}, 'value'),
-            # specific dropdown
-            State({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'value'),
-            # hierarchy display list
-            State({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
-            # fiscal year toggle
-            State({'type': 'fiscal-year-toggle', 'index': 4}, 'value'),
-            # radio time frame
-            State({'type': 'radio-timeframe', 'index': 4}, 'value'),
-            # secondary input start (week, quarter, month)
-            State({'type': 'start-secondary-input', 'index': 4}, 'value'),
-            # secondary input end (week, quarter, month)
-            State({'type': 'end-secondary-input', 'index': 4}, 'value'),
-            # last x time period
-            State({'type': 'num-periods', 'index': 4}, 'value'),
-            # time period
-            State({'type': 'period-type', 'index': 4}, 'value'),
-            # tab
-            State({'type': 'start-year-input', 'index': 4}, 'name'),
-            # ---------------------------------------------------
-            # from data menu for followers
-            # year start
-            State({'type': 'start-year-input', 'index': y}, 'value'),
-            # year end
-            State({'type': 'end-year-input', 'index': y}, 'value'),
-            # hierarchy toggle
-            State({'type': 'hierarchy-toggle', 'index': y}, 'value'),
-            # level filter value
-            State({'type': 'hierarchy_level_dropdown', 'index': y}, 'value'),
-            # specific dropdown value
-            State({'type': 'hierarchy_specific_dropdown', 'index': y}, 'value'),
-            # hierarchy display list
-            State({'type': 'hierarchy_display_button', 'index': y}, 'children'),
-            # fiscal year toggle
-            State({'type': 'fiscal-year-toggle', 'index': y}, 'value'),
-            # radio time frame
-            State({'type': 'radio-timeframe', 'index': y}, 'value'),
-            # secondary input start (week, quarter, month)
-            State({'type': 'start-secondary-input', 'index': y}, 'value'),
-            # secondary input end (week, quarter, month)
-            State({'type': 'end-secondary-input', 'index': y}, 'value'),
-            # last x time period
-            State({'type': 'num-periods', 'index': y}, 'value'),
-            # time period
-            State({'type': 'period-type', 'index': y}, 'value'),
-            # tab
-            State({'type': 'start-year-input', 'index': y}, 'name')
-        ]
+        # LAYOUT components
+        [Output({'type': 'save-message', 'index': y}, 'children'),
+         Output({'type': 'select-layout-dropdown', 'index': y}, 'options'),
+         Output({'type': 'delete-layout-dropdown', 'index': y}, 'options'),
+         Output({'type': 'select-layout-dropdown-div', 'index': y}, 'children'),
+         Output({'type': 'delete-layout-dropdown-div', 'index': y}, 'children')],
+        [Input({'type': 'save-button', 'index': ALL}, 'n_clicks'),
+         Input({'type': 'confirm-delete-button', 'index': ALL}, 'n_clicks')],
+        [State({'type': 'select-layout-dropdown', 'index': y}, 'options'),
+         State({'type': 'delete-layout-dropdown', 'index': ALL}, 'value'),
+         # Tile features
+         State({'type': 'tile-title', 'index': ALL}, 'value'),
+         State({'type': 'tile-link', 'index': y}, 'className'),
+         State({'type': 'graph-type-dropdown', 'index': y}, 'value'),
+         State({'type': 'args-value: {}'.replace("{}", str(y)), 'index': ALL}, 'value'),
+         # Data set states
+         State({'type': 'data-set', 'index': y}, 'value'),
+         State({'type': 'data-set', 'index': 4}, 'value'),
+         # master data menu states
+         State({'type': 'start-year-input', 'index': 4}, 'value'),
+         State({'type': 'end-year-input', 'index': 4}, 'value'),
+         State({'type': 'hierarchy-toggle', 'index': 4}, 'value'),
+         State({'type': 'hierarchy_level_dropdown', 'index': 4}, 'value'),
+         State({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'value'),
+         State({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
+         State({'type': 'fiscal-year-toggle', 'index': 4}, 'value'),
+         State({'type': 'radio-timeframe', 'index': 4}, 'value'),
+         State({'type': 'start-secondary-input', 'index': 4}, 'value'),
+         State({'type': 'end-secondary-input', 'index': 4}, 'value'),
+         State({'type': 'num-periods', 'index': 4}, 'value'),
+         State({'type': 'period-type', 'index': 4}, 'value'),
+         State({'type': 'start-year-input', 'index': 4}, 'name'),
+         # tile data menu states
+         State({'type': 'start-year-input', 'index': y}, 'value'),
+         State({'type': 'end-year-input', 'index': y}, 'value'),
+         State({'type': 'hierarchy-toggle', 'index': y}, 'value'),
+         State({'type': 'hierarchy_level_dropdown', 'index': y}, 'value'),
+         State({'type': 'hierarchy_specific_dropdown', 'index': y}, 'value'),
+         State({'type': 'hierarchy_display_button', 'index': y}, 'children'),
+         State({'type': 'fiscal-year-toggle', 'index': y}, 'value'),
+         State({'type': 'radio-timeframe', 'index': y}, 'value'),
+         State({'type': 'start-secondary-input', 'index': y}, 'value'),
+         State({'type': 'end-secondary-input', 'index': y}, 'value'),
+         State({'type': 'num-periods', 'index': y}, 'value'),
+         State({'type': 'period-type', 'index': y}, 'value'),
+         State({'type': 'start-year-input', 'index': y}, 'name')]
     )
-    def save_graph(save_clicks, delete_clicks, select_layout_options, remove_layout, graph_title, link_state, df_name,
-                   master_df_name, graph_type, args_list,
-                   master_year_start, master_year_end, master_hierarchy_toggle, master_hierarchy_level_dropdown,
-                   master_hierarchy_specific_dropdown, master_state_of_display, master_fiscal_toggle,
-                   master_input_method, master_secondary_start, master_secondary_end, master_x_time_period,
-                   master_period_type, master_tab, year_start, year_end, hierarchy_toggle, hierarchy_level_dropdown,
-                   hierarchy_specific_dropdown, state_of_display, fiscal_toggle, input_method, secondary_start,
-                   secondary_end, x_time_period, period_type, tab):
+    def _save_tile(save_clicks, delete_clicks, select_layout_options, remove_layout, graph_title, link_state,
+                   graph_type, args_list, df_name, master_df_name, master_year_start, master_year_end,
+                   master_hierarchy_toggle, master_hierarchy_level_dropdown, master_hierarchy_specific_dropdown,
+                   master_state_of_display, master_fiscal_toggle, master_input_method, master_secondary_start,
+                   master_secondary_end, master_x_time_period, master_period_type, master_tab, year_start, year_end,
+                   hierarchy_toggle, hierarchy_level_dropdown, hierarchy_specific_dropdown, state_of_display,
+                   fiscal_toggle, input_method, secondary_start, secondary_end, x_time_period, period_type, tab):
+
         if link_state == 'fa fa-link':
             fiscal_toggle = master_fiscal_toggle
             year_start = master_year_start
@@ -573,6 +721,7 @@ for y in range(0, 4):
         if changed_id != '.':
             changed_index = int(search(r'\d+', changed_id).group())
         tile_index = int(dash.callback_context.states_list[3]['id']['index'])
+
         # if this tile was the one that was triggered, proceed
         if tile_index < changed_index and '"type":"save-button"}.n_clicks' in changed_id:
             graph_title = graph_title[changed_index]
@@ -584,6 +733,7 @@ for y in range(0, 4):
                 'label': key, 'value': key} for key in saved_layouts]
             loadable_layouts_dropdown = no_update
             deletable_layouts_dropdown = no_update
+
         elif '"type":"save-button"}.n_clicks' in changed_id or '"type":"confirm-delete-button"' in changed_id:
             graph_title = graph_title[changed_index]
             remove_layout = remove_layout[changed_index]
@@ -650,35 +800,27 @@ for y in range(0, 4):
                 deletable_layouts_dropdown = [
                     dcc.Dropdown(id={'type': 'delete-layout-dropdown', 'index': tile_index},
                                  # may need to return options in a callback
-                                 options=[{
-                                     'label': key, 'value': key} for key in saved_layouts
-                                 ],
+                                 options=[{'label': key, 'value': key} for key in saved_layouts],
                                  style={'width': '400px', 'font-size': '13px'},
                                  value='')]
             else:
                 deletable_layouts_dropdown = no_update
             # Outputs new options for the drop down
-            available_to_delete = [{
-                'label': key, 'value': key} for key in saved_layouts]
+            available_to_delete = [{'label': key, 'value': key} for key in saved_layouts]
             # Outputs a new dropdown menu for selecting the saved layouts
             loadable_layouts_dropdown = [
                 dcc.Dropdown(id={'type': 'select-layout-dropdown', 'index': tile_index},
                              # may need to return options in a callback
-                             options=[{
-                                 'label': key, 'value': key} for key in saved_layouts
-                             ],
+                             options=[{'label': key, 'value': key} for key in saved_layouts],
                              style={'width': '400px', 'font-size': '13px'},
-                             value=''
-                             )]
+                             value='')]
             # Outputs new options for selecting the delete layout drop down
-            available_to_load = [{
-                'label': key, 'value': key} for key in saved_layouts]
+            available_to_load = [{'label': key, 'value': key} for key in saved_layouts]
+
         else:
             save_message = no_update
-            available_to_load = [{
-                'label': key, 'value': key} for key in saved_layouts]
-            available_to_delete = [{
-                'label': key, 'value': key} for key in saved_layouts]
+            available_to_load = [{'label': key, 'value': key} for key in saved_layouts]
+            available_to_delete = [{'label': key, 'value': key} for key in saved_layouts]
             loadable_layouts_dropdown = no_update
             deletable_layouts_dropdown = no_update
 
@@ -688,87 +830,56 @@ for y in range(0, 4):
 
 # dashboard saving
 @app.callback(
-    [  # save message for the dashboard
-        Output('save-message-dashboard', 'children'),
-        # remove, delete layout options
-        Output('delete-dashboard', 'options'),
-        # layout-div, dropdown that holds all of the saved layouts options
-        Output('delete-dashboard-div', 'children'),
-        # input-div, holds the input function for entering the layout title
-        Output('dashboard-title', 'value'),
-    ],
-    [  # save, the save button for the dashboard
-        Input('button-save-dashboard', 'n_clicks'),
-        # dashboard to delete
-        Input('delete-dashboard', 'value'),
-    ],
+    # DASHBOARD components
+    [Output('save-message-dashboard', 'children'),
+     Output('delete-dashboard', 'options'),
+     Output('delete-dashboard-div', 'children'),
+     Output('dashboard-title', 'value')],
+    [Input('button-save-dashboard', 'n_clicks'),
+     Input('delete-dashboard', 'value')],
     [State('delete-dashboard', 'options'),
-     # dashboard title
      State('dashboard-title', 'value'),
-     # the inputs that make the unique layout, these will be different due to the different data and set up
-     # tile title
+     # Tiles' identifying features
      State({'type': 'tile-title', 'index': ALL}, 'value'),
-     # index of tile
      State({'type': 'tile-index', 'index': ALL}, 'data-tile-index'),
-     # Link state
      State({'type': 'tile-link', 'index': ALL}, 'className'),
-     # ---------------------------------------------------
-     # From customize tab
-     # graph type
      State({'type': 'graph-type-dropdown', 'index': ALL}, 'value'),
-     # x-axis args_list[0], y-axis args_list[1], measure type args_list[3]
      State({'type': 'args-value: {}'.replace("{}", str(0)), 'index': ALL}, 'value'),
      State({'type': 'args-value: {}'.replace("{}", str(1)), 'index': ALL}, 'value'),
      State({'type': 'args-value: {}'.replace("{}", str(2)), 'index': ALL}, 'value'),
      State({'type': 'args-value: {}'.replace("{}", str(3)), 'index': ALL}, 'value'),
-     # ---------------------------------------------------
-     # year start
+     # Data menus' identifying features
      State({'type': 'start-year-input', 'index': ALL}, 'value'),
-     # year end
      State({'type': 'end-year-input', 'index': ALL}, 'value'),
-     # hierarchy toggle
      State({'type': 'hierarchy-toggle', 'index': ALL}, 'value'),
-     # level filter
      State({'type': 'hierarchy_level_dropdown', 'index': ALL}, 'value'),
-     # specific dropdown
      State({'type': 'hierarchy_specific_dropdown', 'index': ALL}, 'value'),
-     # hierarchy display list
      State({'type': 'hierarchy_display_button', 'index': ALL}, 'children'),
-     # fiscal year toggle
      State({'type': 'fiscal-year-toggle', 'index': ALL}, 'value'),
-     # radio time frame
      State({'type': 'radio-timeframe', 'index': ALL}, 'value'),
-     # secondary input start (week, quarter, month)
      State({'type': 'start-secondary-input', 'index': ALL}, 'value'),
-     # secondary input end (week, quarter, month)
      State({'type': 'end-secondary-input', 'index': ALL}, 'value'),
-     # last x time period
      State({'type': 'num-periods', 'index': ALL}, 'value'),
-     # time period
      State({'type': 'period-type', 'index': ALL}, 'value'),
-     # tab
-     State({'type': 'start-year-input', 'index': ALL}, 'name'),
-     ]
+     State({'type': 'start-year-input', 'index': ALL}, 'name')]
 )
-def save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashboard_title, graph_title, tile_index,
-                   link_state, graph_type,
-                   args_list_0, args_list_1, args_list_2, args_list_3, year_start, year_end, hierarchy_toggle,
-                   hierarchy_level_dropdown, hierarchy_specific_dropdown, state_of_display, fiscal_toggle, input_method,
-                   secondary_start, secondary_end, x_time_period, period_type, tab):
+def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashboard_title, graph_title, tile_index,
+                    link_state, graph_type, args_list_0, args_list_1, args_list_2, args_list_3, year_start, year_end,
+                    hierarchy_toggle, hierarchy_level_dropdown, hierarchy_specific_dropdown, state_of_display,
+                    fiscal_toggle, input_method, secondary_start, secondary_end, x_time_period, period_type, tab):
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
-    elements_to_save = []
 
     if changed_id == '.':
         raise PreventUpdate
 
+    elements_to_save = []
     if type(state_of_display) == dict:
         state_of_display = [state_of_display]
-
     save_message = no_update
     deletable_dashboards_dropdown = no_update
     dashboard_title_output = no_update
-
     able_to_save = True
+
     if 'button-save-dashboard' in changed_id:
         if dashboard_title == '':
             dashboard_title = 'Untitled Dashboard {}'.format(len(delete_layout_options))
@@ -846,6 +957,7 @@ def save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashboa
                 save_message = get_label('You have saved the state.')
                 # Outputs a new input element with no value
                 dashboard_title_output = dashboard_title
+
     elif 'delete-dashboard' in changed_id:
         if remove_dashboard != '':
             # calls the delete_layout function that removes the selected layout from the saved layouts file
@@ -853,240 +965,45 @@ def save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashboa
         save_message = ''
         deletable_dashboards_dropdown = [
             dcc.Dropdown(id='delete-dashboard',
-                         options=[{
-                             'label': key, 'value': key} for key in saved_dashboards
-                         ],
+                         options=[{'label': key, 'value': key} for key in saved_dashboards],
                          style={'width': '300px', 'font-size': '13px'},
                          placeholder=get_label('Delete a dashboard layout...'),
-                         value='')
-        ]
+                         value='')]
         if remove_dashboard == dashboard_title:
             dashboard_title_output = ''
-    delete_options = [{
-        'label': key, 'value': key} for key in saved_dashboards
-    ]
+
+    delete_options = [{'label': key, 'value': key} for key in saved_dashboards]
 
     return save_message, delete_options, deletable_dashboards_dropdown, dashboard_title_output
 
 
-# ************************************************DATA SIDE-MENU******************************************************
+# ***************************************************LOADING********************************************************
 
-# edits made for loading
-# change link button appearance
-@app.callback(
-    Output({'type': 'tile-link', 'index': MATCH}, 'className'),
-    [
-        # selected layout
-        Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),
-        Input({'type': 'tile-link', 'index': MATCH}, 'n_clicks')
-    ],
-    [State({'type': 'tile-link', 'index': MATCH}, 'className'),
-     ]
-)
-def _change_link(selected_layout, _link_clicks, link_state):
-    """
-    :param _link_clicks: Detects the user clicking the link/unlink icon
-    :param link_state: State of the link/unlink icon
-    :return: New state of the link/unlink icon
-    """
-    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
-
-    # if link button was not pressed, do not update
-    if '.' == changed_id or selected_layout is None:
-        raise PreventUpdate
-    else:
-        changed_index = int(search(r'\d+', changed_id).group())
-
-    if '"type":"select-layout-dropdown"}.value' in changed_id:
-        selected = selected_layout[changed_index]
-        if selected_layout != '' and selected in saved_layouts:
-            if link_state == 'fa fa-link':
-                link_state = 'fa fa-unlink'
-            else:
-                raise PreventUpdate
-    if f'"index":{changed_index},"type":"tile-link"}}.n_clicks' in changed_id:
-        # if link button was pressed, toggle the link icon linked <--> unlinked
-        link_state = 'fa fa-unlink' if link_state == 'fa fa-link' else 'fa fa-link'
-
-    return link_state
-
-
-# edits made for loading
-# clear/copy tile data
-@app.callback(
-    [Output({'type': 'data-tile', 'index': 0}, 'children'),
-     Output({'type': 'data-tile', 'index': 1}, 'children'),
-     Output({'type': 'data-tile', 'index': 2}, 'children'),
-     Output({'type': 'data-tile', 'index': 3}, 'children')],
-    [Input('tile-closed-trigger', 'data-'),
-     Input({'type': 'tile-link', 'index': ALL}, 'className'),
-     # selected layout
-     Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),
-     Input({'type': 'data-set', 'index': 3}, 'value')],
-    [State({'type': 'data-tile', 'index': ALL}, 'children')]
-)
-def _clear_and_copy_data_menu(closed_tile, links_style, selected_layout, df_name, data_states):
-    """
-    :param closed_tile: Detects when a tile has been deleted and encodes the index of the deleted tile
-    param links_style: State of all link/unlink icons and detects user clicking a link icon
-    :param data_states: State of all data side-menus
-    :return: Data side-menus for all 5 side-menus
-    """
-
-    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
-    data = [no_update, no_update, no_update, no_update]
-    # if NEW button was clicked, prevent update
-    if '.' == changed_id or selected_layout is None:
-        raise PreventUpdate
-    # link button for a tile was toggled
-    elif '"type":"tile-link"}.className' in changed_id:
-        changed_index = int(search(r'\d+', changed_id).group())
-        selected = selected_layout[changed_index]
-        # unlinked --> linked: prevent update for all data menus except fourth to trigger display/hide data menu
-        if links_style[changed_index] == 'fa fa-link':
-            data[3] = data_states[3]
-        # if linked --> unlinked: copy master tile data to unique tile data
-        elif links_style[changed_index] == 'fa fa-unlink' and selected == '':
-            master_copy = copy.deepcopy(data_states[4])
-            data[changed_index] = change_index(master_copy, changed_index)
-    # if a tile was deleted clear tile 4 data and shift data for tiles following the deleted tile and < index 4 left
-    elif changed_id == 'tile-closed-trigger.data-':
-        data_copy = copy.deepcopy(data_states)
-        flag = False
-        for i in range(4):
-            if i == int(closed_tile):
-                flag = True
-            if flag and not i == 3:
-                data[i] = change_index(data_copy[i + 1], i)
-            elif flag and i == 3:
-                data[3] = get_data_menu(3, df_name)
-    return data[0], data[1], data[2], data[3],
-
-
-# display or hide side menu for selected tile
-@app.callback(
-    [Output({'type': 'data-tile', 'index': 0}, 'style'),
-     Output({'type': 'data-tile', 'index': 1}, 'style'),
-     Output({'type': 'data-tile', 'index': 2}, 'style'),
-     Output({'type': 'data-tile', 'index': 3}, 'style'),
-     Output({'type': 'data-tile', 'index': 4}, 'style')],
-    [Input({'type': 'tile', 'index': ALL}, 'dir'),
-     Input({'type': 'tile-data', 'index': ALL}, 'n_clicks'),
-     Input({'type': 'data-menu-close', 'index': ALL}, 'n_clicks'),
-     Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value')],
-    [State({'type': 'tile-link', 'index': ALL}, 'className'),
-     State({'type': 'data-tile', 'index': ALL}, 'style')]
-)
-def _show_data_menu(_tile, _data_clicks, _close_clicks, _load_clicks, link_state, sidemenu_style_states):
-    """
-    :param _tile: Detects NEW/DELETE changes to div body
-    :param _data_clicks: Detects user clicking DATA button within tile
-    :param _close_clicks: Detects user clicking close ('x') button in the top right of a tile
-    :param _load_clicks: Detects user loading a saved tile
-    :param link_state: State of all link/unlink icons
-    :param sidemenu_style_states: State of all data side-menu styles, either DATA_CONTENT_SHOW or DATA_CONTENT_HIDE
-    :return: Styles to display or hide appropriate data side-menu
-    """
-    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
-    # if no data submenu is active AND data display not requested - no update
-    if sidemenu_style_states.count(DATA_CONTENT_SHOW) == 0 and '"type":"tile-data"}.n_clicks' not in changed_id \
-            or _load_clicks is None:
-        raise PreventUpdate
-    # by default all data sidebars remain hidden, previously displayed side-menu is the only DATA_CONTENT_HIDE entry
-    sidemenu_styles = [None, None, None, None, None]
-    for i in range(5):
-        if '"type":"select-layout-dropdown"' in changed_id:
-            sidemenu_styles[i] = DATA_CONTENT_HIDE
-        elif sidemenu_style_states == DATA_CONTENT_HIDE:
-            sidemenu_styles[i] = no_update
-        else:
-            sidemenu_styles[i] = DATA_CONTENT_HIDE
-    # if a tile's data button is clicked, display that tiles' data menu
-    if '"type":"tile-data"}.n_clicks' in changed_id:
-        changed_index = int(search(r'\d+', changed_id).group())
-        # if tile is slaved to master display master data side-menu
-        if link_state[changed_index] == 'fa fa-link':
-            # check for spam clicking
-            if sidemenu_style_states[4] == DATA_CONTENT_SHOW:
-                raise PreventUpdate
-            sidemenu_styles[4] = DATA_CONTENT_SHOW
-        # if tile is not linked to master display unique data side-menu
-        else:
-            # check for spam clicking
-            if sidemenu_style_states[changed_index] == DATA_CONTENT_SHOW:
-                raise PreventUpdate
-            sidemenu_styles[changed_index] = DATA_CONTENT_SHOW
-    return sidemenu_styles[0], sidemenu_styles[1], sidemenu_styles[2], sidemenu_styles[3], sidemenu_styles[4]
-
-
-# highlight tiles slaved to displayed data sidebar
-for x in range(4):
-    @app.callback(
-        Output({'type': 'tile', 'index': x}, 'className'),
-        [Input({'type': 'data-tile', 'index': ALL}, 'style')],
-        [State({'type': 'data-tile', 'index': x}, 'style'),
-         State({'type': 'data-tile', 'index': 4}, 'style'),
-         State({'type': 'tile-link', 'index': x}, 'className')]
-    )
-    def _highlight_slaved_tiles(_sidebar_styles, sidebar_style, master_sidebar_style, link_state):
-        """
-        :param _sidebar_styles: Detects hiding/showing of data side-menus
-        :param sidebar_style: State of the style of the data side-menu
-        :param master_sidebar_style: State of the style of the master data side-menu
-        :param link_state: State of the link/unlink icon
-        :return: Highlights tiles slaved to the displayed date side-menu
-        """
-        changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
-        if changed_id == '.':
-            raise PreventUpdate
-        if ('"type":"data-tile"}.style' in changed_id) and (sidebar_style == DATA_CONTENT_SHOW
-                                                            or (master_sidebar_style == DATA_CONTENT_SHOW
-                                                                and link_state == 'fa fa-link')):
-            tile_class = 'tile-highlight'
-        else:
-            tile_class = 'tile-container'
-        return tile_class
-
-# ************************************************ LOADING ******************************************************
-
-
+# load tile layout
 for y in range(0, 4):
     @app.callback(
-        [  # data set
-            Output({'type': 'data-set', 'index': y}, 'value'),
-            # From customize tab
-            # graph type
-            Output({'type': 'graph-type-dropdown', 'index': y}, 'value'),
-            # ---------------------------------------------------
-            # from data menu for followers
-            Output({'type': 'radio-timeframe', 'index': y}, 'value'),
-            Output({'type': 'num-periods', 'index': y}, 'value'),
-            Output({'type': 'period-type', 'index': y}, 'value'),
-            # year type
-            Output({'type': 'fiscal-year-toggle', 'index': y}, 'value'),
-            # tab (division type)
-            Output({'type': 'start-year-input', 'index': y}, 'name'),
-            # Hierarchy toggle
-            Output({'type': 'hierarchy-toggle', 'index': y}, 'value'),
-            # level filter value
-            Output({'type': 'hierarchy_level_dropdown', 'index': y}, 'value'),
-            # start of year
-            Output({'type': 'start-year-input', 'index': y}, 'value'),
-            # end of year
-            Output({'type': 'end-year-input', 'index': y}, 'value'),
-            # secondary start
-            Output({'type': 'start-secondary-input', 'index': y}, 'value'),
-            # secondary end
-            Output({'type': 'end-secondary-input', 'index': y}, 'value'),
-            # graph title
-            Output({'type': 'tile-title', 'index': y}, 'value')
-        ],
-        [  # selected layout
-            Input({'type': 'select-layout-dropdown', 'index': y}, 'value')])
-    def load_layout(selected_layout):
+        [Output({'type': 'data-set', 'index': y}, 'value'),
+         Output({'type': 'graph-type-dropdown', 'index': y}, 'value'),
+         Output({'type': 'radio-timeframe', 'index': y}, 'value'),
+         Output({'type': 'num-periods', 'index': y}, 'value'),
+         Output({'type': 'period-type', 'index': y}, 'value'),
+         Output({'type': 'fiscal-year-toggle', 'index': y}, 'value'),
+         Output({'type': 'start-year-input', 'index': y}, 'name'),
+         Output({'type': 'hierarchy-toggle', 'index': y}, 'value'),
+         Output({'type': 'hierarchy_level_dropdown', 'index': y}, 'value'),
+         Output({'type': 'start-year-input', 'index': y}, 'value'),
+         Output({'type': 'end-year-input', 'index': y}, 'value'),
+         Output({'type': 'start-secondary-input', 'index': y}, 'value'),
+         Output({'type': 'end-secondary-input', 'index': y}, 'value'),
+         Output({'type': 'tile-title', 'index': y}, 'value')],
+        [Input({'type': 'select-layout-dropdown', 'index': y}, 'value')])
+    def _load_tile_layout(selected_layout):
+
         changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
         if changed_id == '.' or selected_layout is None:
             raise PreventUpdate
+
         if '"type":"select-layout-dropdown"}.value' in changed_id and selected_layout != '' and selected_layout in \
                 saved_layouts:
             if 'Untitled Graph ' in selected_layout:
