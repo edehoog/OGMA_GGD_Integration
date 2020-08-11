@@ -21,7 +21,8 @@ def get_date_picker(tile, df_name):
     children = html.Div([
         html.H6(
             '{}:'.format(get_label("Calendar Type")),
-            style={'margin-top': '20px', 'color': CLR['text1']}),
+            style={'margin-top': '20px', 'color': CLR['text1']}if LOADED_DFS[df_name].FISCAL_AVAILABLE
+            else {'display': 'None'}),
         dcc.Tabs([
             dcc.Tab(label="{}".format(get_label("Gregorian")), value='Gregorian'),
             dcc.Tab(label="{}".format(get_label("Fiscal")), value='Fiscal')],

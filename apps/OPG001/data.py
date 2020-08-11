@@ -91,7 +91,6 @@ class DataSet:
         self.GREGORIAN_WEEK_FRINGE_MIN = int(df['Week of Event'][df['Year of Event'] == self.GREGORIAN_MIN_YEAR].min())
         self.GREGORIAN_WEEK_FRINGE_MAX = int(df['Week of Event'][df['Year of Event']
                                                                  == self.GREGORIAN_WEEK_MAX_YEAR].max())
-        print(df['Fiscal Year of Event'].unique())
         if len(df['Fiscal Year of Event'].unique()) != 1 and df['Fiscal Year of Event'].unique()[0] is not None:
             self.FISCAL_AVAILABLE = True
 
@@ -122,8 +121,8 @@ class DataSet:
         df['Partial Period'] = df['Partial Period'].transform(lambda x: x == 'Y')
 
         # Sets the Date of Event in the df to be in the correct format for Plotly
-        df['Date of Event'] = df['Date of Event'].transform(
-            lambda x: pd.to_datetime(x, format='%Y%m%d', errors='ignore'))
+        # df['Date of Event'] = df['Date of Event'].transform(
+        #     lambda x: pd.to_datetime(x, format='%Y%m%d', errors='ignore'))
 
         # Can be redone to exclude hierarchy one name and to include more levels
         df = df.rename(columns={'Hierarchy One Top': 'H1',
@@ -391,7 +390,7 @@ LANGUAGE = 'en'
 
 # *********************************************DATAFRAME OPERATIONS***************************************************
 
-DATA_SETS = ['OPG001_2016-17_Week_v2.xlsx']
+DATA_SETS = ['OPG001_2016-17_Week_v2.xlsx', 'OPG001_2016-17_Day_v2.xlsx']
 
 LOADED_DFS = {}
 
