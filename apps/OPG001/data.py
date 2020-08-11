@@ -61,7 +61,21 @@ class DataSet:
         # replaces all strings that are just spaces with NaN
         df.replace(to_replace=r'^\s*$', value=np.NaN, regex=True, inplace=True)
 
-        self.HIERARCHY_LEVELS = ['H{}'.format(i + 1) for i in range(6)]
+        # Can be redone to exclude hierarchy one name and to include more levels
+        df = df.rename(columns={'Hierarchy One Top': 'H1',
+                                'Hierarchy One -1': 'H2',
+                                'Hierarchy One -2': 'H3',
+                                'Hierarchy One -3': 'H4',
+                                'Hierarchy One -4': 'H5',
+                                'Hierarchy One Leaf': 'H6'})
+
+        self.HIERARCHY_LEVELS = []
+
+        # Include only levels with content
+        for j in range(6):
+            hierarchy_level = 'H{}'.format(j + 1)
+            if len(df[hierarchy_level].unique()) != 1 and df[hierarchy_level].unique() is not None:
+                self.HIERARCHY_LEVELS.append(hierarchy_level)
 
         # If we are dealing with links in the future we must format them as follows and edit the table drawer
         # dataframe_table.Link = list(map(lambda x: '[Link]({})'.format(x), dataframe_table.Link))
@@ -123,14 +137,6 @@ class DataSet:
         # Sets the Date of Event in the df to be in the correct format for Plotly
         # df['Date of Event'] = df['Date of Event'].transform(
         #     lambda x: pd.to_datetime(x, format='%Y%m%d', errors='ignore'))
-
-        # Can be redone to exclude hierarchy one name and to include more levels
-        df = df.rename(columns={'Hierarchy One Top': 'H1',
-                                'Hierarchy One -1': 'H2',
-                                'Hierarchy One -2': 'H3',
-                                'Hierarchy One -3': 'H4',
-                                'Hierarchy One -4': 'H5',
-                                'Hierarchy One Leaf': 'H6'})
 
         # Shrinks Data Size
         df = create_categories(df, self.HIERARCHY_LEVELS)
