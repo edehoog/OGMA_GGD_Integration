@@ -11,9 +11,12 @@ import plotly.express as px
 import dash_core_components as dcc
 import dash_table
 import dash_html_components as html
+import dash
+import pandas as pd
+from re import search
 
 # Internal Modules
-from apps.OPG001.data import get_label, LANGUAGE, customize_menu_filter, LOADED_DFS
+from apps.OPG001.data import get_label, data_filter, LANGUAGE, customize_menu_filter, LOADED_DFS
 
 
 # helper functions
@@ -733,3 +736,70 @@ def get_table_figure(arg_value, df, tile, tile_title):
                 style_table={'margin-top': '10px', 'overflow-y': 'auto', 'overflow-x': 'auto'},
             )], style={'margin': '10px', 'overflow-x': 'hidden', 'overflow-y': 'auto', 'height': '90%', 'width': '99%'})
     return table
+
+
+# update graph internal - can be called from callbacks or programatically
+def __update_graph(df_name, graph_options, graph_type, graph_title,  num_periods,
+                   period_type,
+                   hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children,
+                   state_of_display, secondary_type, timeframe,
+                   fiscal_toggle, start_year, end_year, start_secondary, end_secondary):
+
+    # Creates a hierarchy trail from the display
+    if type(state_of_display) == dict:
+        state_of_display = [state_of_display]
+    list_of_names = []
+    if len(state_of_display) > 0:
+        for obj in state_of_display:
+            list_of_names.append(obj['props']['children'])
+
+    if hierarchy_toggle == 'Specific Item' and hierarchy_graph_children == ['graph_children']:
+        # If at a leaf node then display it's parents data
+        string_of_names = "root"
+        for x in list_of_names:
+            string_of_names += (', {}'.format(x))
+        # tree navigation logic
+        print(LOADED_DFS[df_name].TREE.get_node(string_of_names).data)
+        if not LOADED_DFS[df_name].TREE.get_node(string_of_names).data:
+            list_of_names = list_of_names[0:-1]
+
+    # hierarchy specific dropdown selection is last item in list_of_names, otherwise None
+    hierarchy_specific_dropdown = list_of_names[-1] if len(list_of_names) > 0 else None
+
+    # If "Last ___ ____" is active and the num_periods is invalid (None), return an empty graph
+    if timeframe == 'to-current' and not num_periods:
+        filtered_df = pd.DataFrame(columns=LOADED_DFS[df_name].COLUMN_NAMES)
+    # else, filter normally
+    else:
+        filtered_df = data_filter(list_of_names, secondary_type, end_secondary, end_year,
+                                  start_secondary, start_year, timeframe, fiscal_toggle, num_periods, period_type,
+                                  hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children, graph_title,
+                                  df_name)
+
+    # line graph creation
+    if graph_type == 'Line':
+        return get_line_figure(graph_options, filtered_df, hierarchy_specific_dropdown, hierarchy_level_dropdown,
+                               list_of_names, hierarchy_toggle, hierarchy_graph_children, graph_title, df_name)
+    # scatter graph creation
+    elif graph_type == 'Scatter':
+        return get_scatter_figure(graph_options, filtered_df, hierarchy_specific_dropdown, hierarchy_level_dropdown,
+                                  list_of_names, hierarchy_toggle, hierarchy_graph_children, graph_title, df_name)
+    # bar graph creation
+    elif graph_type == 'Bar':
+        return get_bar_figure(graph_options, filtered_df, hierarchy_specific_dropdown, hierarchy_level_dropdown,
+                              list_of_names, hierarchy_toggle, hierarchy_graph_children, graph_title, df_name)
+    # box plot creation
+    elif graph_type == 'Box Plot':
+        return get_box_figure(graph_options, filtered_df, hierarchy_specific_dropdown, hierarchy_level_dropdown,
+                              list_of_names, hierarchy_toggle, hierarchy_graph_children, graph_title, df_name)
+    # table creation
+    elif graph_type == 'Table':
+        # code to fix shifting
+        changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
+        changed_index = dash.callback_context.inputs_list[2]['id']['index']
+        if search(r'\d+', changed_id) and int(search(r'\d+', changed_id).group()) != 4:
+            changed_index = int(search(r'\d+', changed_id).group())
+        return get_table_figure(graph_options, filtered_df, changed_index, graph_title)
+    # catch all
+    else:
+        return None
