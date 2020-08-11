@@ -56,7 +56,10 @@ DATA_CONTENT_HIDE = {'flex-grow': '0', 'background-color': CLR['sidebar-initial'
 
 class DataSet:
     def __init__(self, df_name):
-        df = pd.read_csv('apps/OPG001/test_data/{}.csv'.format(df_name))
+        df = pd.read_excel('apps/OPG001/test_data/{}'.format(df_name))
+
+        # replaces all strings that are just spaces with NaN
+        df.replace(to_replace=r'^\s*$', value=np.NaN, regex=True, inplace=True)
 
         self.HIERARCHY_LEVELS = ['H{}'.format(i + 1) for i in range(6)]
 
@@ -84,34 +87,36 @@ class DataSet:
             int(df['Month of Event'][df['Year of Event'] == self.GREGORIAN_MIN_YEAR].min())
         self.GREGORIAN_MONTH_FRINGE_MAX = \
             int(df['Month of Event'][df['Year of Event'] == self.GREGORIAN_MONTH_MAX_YEAR].max())
-        self.GREGORIAN_WEEK_MAX_YEAR = 2020  # int(df['Year of Event'][df['Calendar Entry Type'] == 'Week'].max())
-        self.GREGORIAN_WEEK_FRINGE_MIN = 12  # int(df['Week of Event'][df['Year of Event'] == GREGORIAN_MIN_YEAR].min())
-        self.GREGORIAN_WEEK_FRINGE_MAX = 42
-        # int(df['Week of Event'][df['Year of Event'] == GREGORIAN_WEEK_MAX_YEAR].max())
+        self.GREGORIAN_WEEK_MAX_YEAR = int(df['Year of Event'][df['Calendar Entry Type'] == 'Week'].max())
+        self.GREGORIAN_WEEK_FRINGE_MIN = int(df['Week of Event'][df['Year of Event'] == self.GREGORIAN_MIN_YEAR].min())
+        self.GREGORIAN_WEEK_FRINGE_MAX = int(df['Week of Event'][df['Year of Event']
+                                                                 == self.GREGORIAN_WEEK_MAX_YEAR].max())
+        print(df['Fiscal Year of Event'].unique())
+        if len(df['Fiscal Year of Event'].unique()) != 1 and df['Fiscal Year of Event'].unique()[0] is not None:
+            self.FISCAL_AVAILABLE = True
 
-        self.FISCAL_MIN_YEAR = int(df['Fiscal Year of Event'].min())
-        self.FISCAL_YEAR_MAX = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Fiscal Year'].max())
-        self.FISCAL_QUARTER_MAX_YEAR = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Quarter'].max())
-        self.FISCAL_QUARTER_FRINGE_MIN = \
-            int(df['Fiscal Quarter'][df['Fiscal Year of Event'] == self.FISCAL_MIN_YEAR].min())
-        self.FISCAL_QUARTER_FRINGE_MAX = int(
-            df['Fiscal Quarter'][df['Fiscal Year of Event'] == self.FISCAL_QUARTER_MAX_YEAR].max())
-        self.FISCAL_MONTH_MAX_YEAR = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Month'].max())
-        self.FISCAL_MONTH_FRINGE_MIN = \
-            int(df['Fiscal Month of Event'][df['Fiscal Year of Event'] == self.FISCAL_MIN_YEAR].min())
-        self.FISCAL_MONTH_FRINGE_MAX = int(
-            df['Fiscal Month of Event'][df['Fiscal Year of Event'] == self.FISCAL_MONTH_MAX_YEAR].max())
-        self.FISCAL_WEEK_MAX_YEAR = 2021  # int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Week'].max())
-        self.FISCAL_WEEK_FRINGE_MIN = 37
-        # int(df['Fiscal Week of Event'][df['Fiscal Year of Event'] == FISCAL_MIN_YEAR].min())
-        self.FISCAL_WEEK_FRINGE_MAX = 8
-        # int(df['Fiscal Week of Event'][df['Fiscal Year of Event'] == FISCAL_WEEK_MAX_YEAR].max())
+            self.FISCAL_MIN_YEAR = int(df['Fiscal Year of Event'].min())
+            self.FISCAL_YEAR_MAX = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Fiscal Year'].max())
+            self.FISCAL_QUARTER_MAX_YEAR = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Quarter'].max())
+            self.FISCAL_QUARTER_FRINGE_MIN = \
+                int(df['Fiscal Quarter'][df['Fiscal Year of Event'] == self.FISCAL_MIN_YEAR].min())
+            self.FISCAL_QUARTER_FRINGE_MAX = int(
+                df['Fiscal Quarter'][df['Fiscal Year of Event'] == self.FISCAL_QUARTER_MAX_YEAR].max())
+            self.FISCAL_MONTH_MAX_YEAR = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Month'].max())
+            self.FISCAL_MONTH_FRINGE_MIN = \
+                int(df['Fiscal Month of Event'][df['Fiscal Year of Event'] == self.FISCAL_MIN_YEAR].min())
+            self.FISCAL_MONTH_FRINGE_MAX = int(
+                df['Fiscal Month of Event'][df['Fiscal Year of Event'] == self.FISCAL_MONTH_MAX_YEAR].max())
+            self.FISCAL_WEEK_MAX_YEAR = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Week'].max())
+            self.FISCAL_WEEK_FRINGE_MIN = int(df['Fiscal Week of Event'][df['Fiscal Year of Event']
+                                                                         == self.FISCAL_MIN_YEAR].min())
+            self.FISCAL_WEEK_FRINGE_MAX = int(df['Fiscal Week of Event'][df['Fiscal Year of Event']
+                                                                         == self.FISCAL_WEEK_MAX_YEAR].max())
+        else:
+            self.FISCAL_AVAILABLE = False
 
-        self.MIN_DATE_UNF = datetime.strptime(str(df.loc[df['Date of Event'].idxmin(), 'Date of Event']), '%Y%m%d')
-        self.MAX_DATE_UNF = datetime.strptime(str(df.loc[df['Date of Event'].idxmax(), 'Date of Event']), '%Y%m%d')
-
-        # replaces all strings that are just spaces with NaN
-        df.replace(to_replace=r'^\s*$', value=np.NaN, regex=True, inplace=True)
+        self.MIN_DATE_UNF = df.loc[df['Date of Event'].idxmin(), 'Date of Event']
+        self.MAX_DATE_UNF = df.loc[df['Date of Event'].idxmax(), 'Date of Event']
 
         # replaces all Y in Partial Period with True & False
         df['Partial Period'] = df['Partial Period'].transform(lambda x: x == 'Y')
@@ -386,7 +391,7 @@ LANGUAGE = 'en'
 
 # *********************************************DATAFRAME OPERATIONS***************************************************
 
-DATA_SETS = ['Graphics 1 example dataset V4', 'Other DF Test (V1)']
+DATA_SETS = ['OPG001_2016-17_Week_v2.xlsx']
 
 LOADED_DFS = {}
 

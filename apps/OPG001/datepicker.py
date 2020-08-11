@@ -28,7 +28,8 @@ def get_date_picker(tile, df_name):
             id={'type': 'fiscal-year-toggle', 'index': tile},
             className='toggle-tabs-wrapper',
             value='Gregorian',
-            style={'display': 'block', 'text-align': 'center'}),
+            style={'display': 'block', 'text-align': 'center'} if LOADED_DFS[df_name].FISCAL_AVAILABLE
+            else {'display': 'none'}),
         html.H6(
             '{}:'.format(get_label("Timeframe")),
             style={'margin-top': '20px', 'color': CLR['text1']}),
