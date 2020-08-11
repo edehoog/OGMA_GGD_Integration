@@ -78,9 +78,10 @@ def generate_layout(href, pathname, query_string):
     [Input('button-new', 'n_clicks'),
      Input({'type': 'tile-close', 'index': ALL}, 'n_clicks')],
     [State({'type': 'tile', 'index': ALL}, 'children'),
-     State('num-tiles', 'data-num-tiles')]
+     State('num-tiles', 'data-num-tiles'),
+     State('button-new', 'disabled')]
 )
-def _new_and_delete(new_clicks, _close_clicks, input_tiles, num_tiles):
+def _new_and_delete(new_clicks, _close_clicks, input_tiles, num_tiles, new_disabled):
     """
     :param new_clicks: Detects user clicking 'NEW' button in master navigation bar and encodes the number of tiles to
     display
@@ -89,6 +90,10 @@ def _new_and_delete(new_clicks, _close_clicks, input_tiles, num_tiles):
     :return: Layout of tiles for the main body, a new NEW button whose n_clicks data encodes the number of tiles to
     display, and updates the tile-closed-trigger div with the index of the deleted tile
     """
+
+    # if NEW callback chain has not been completed and NEW button enabled, prevent update
+    if new_disabled:
+        raise PreventUpdate
 
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
     deleted_tile = no_update
