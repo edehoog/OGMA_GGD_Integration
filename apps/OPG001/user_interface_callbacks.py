@@ -1021,6 +1021,10 @@ for y in range(0, 4):
             raise PreventUpdate
         if '"type":"select-layout-dropdown"}.value' in changed_id and selected_layout != '' and selected_layout in \
                 saved_layouts:
+            if 'Untitled Graph ' in selected_layout:
+                title = ''
+            else:
+                title = selected_layout
             if saved_layouts[selected_layout]['Hierarchy Toggle'] == 'Level Filter':
                 return saved_layouts[selected_layout]['Data Set'], saved_layouts[selected_layout]['Graph Type'], \
                        saved_layouts[selected_layout]['Input Method'], \
@@ -1029,7 +1033,7 @@ for y in range(0, 4):
                        saved_layouts[selected_layout]['Hierarchy Level Value'], \
                        saved_layouts[selected_layout]['Start Year'], saved_layouts[selected_layout]['End Year'], \
                        saved_layouts[selected_layout]['Secondary Start'], \
-                       saved_layouts[selected_layout]['Secondary End'], selected_layout
+                       saved_layouts[selected_layout]['Secondary End'], title
             else:
                 return saved_layouts[selected_layout]['Data Set'], saved_layouts[selected_layout]['Graph Type'], \
                        saved_layouts[selected_layout]['Input Method'], \
@@ -1037,6 +1041,6 @@ for y in range(0, 4):
                        saved_layouts[selected_layout]['Hierarchy Toggle'], no_update, \
                        saved_layouts[selected_layout]['Start Year'], saved_layouts[selected_layout]['End Year'], \
                        saved_layouts[selected_layout]['Secondary Start'], \
-                       saved_layouts[selected_layout]['Secondary End'], selected_layout
+                       saved_layouts[selected_layout]['Secondary End'], title
         else:
             raise PreventUpdate
