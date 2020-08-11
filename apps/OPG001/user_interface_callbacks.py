@@ -64,7 +64,7 @@ def generate_layout(href, pathname, query_string):
     query_params = dict(parse_qsl(query_string.strip('?')))
 
     if 'rdID' in query_params and query_params['rdID']:
-        return[get_layout_graph()]
+        return [get_layout_graph()]
     else:
         return [get_layout_dashboard()]
 
@@ -1017,6 +1017,8 @@ for y in range(0, 4):
             # ---------------------------------------------------
             # from data menu for followers
             Output({'type': 'radio-timeframe', 'index': y}, 'value'),
+            Output({'type': 'num-periods', 'index': y}, 'value'),
+            Output({'type': 'period-type', 'index': y}, 'value'),
             # year type
             Output({'type': 'fiscal-year-toggle', 'index': y}, 'value'),
             # tab (division type)
@@ -1050,7 +1052,8 @@ for y in range(0, 4):
                 title = selected_layout
             if saved_layouts[selected_layout]['Hierarchy Toggle'] == 'Level Filter':
                 return saved_layouts[selected_layout]['Data Set'], saved_layouts[selected_layout]['Graph Type'], \
-                       saved_layouts[selected_layout]['Input Method'], \
+                       saved_layouts[selected_layout]['Input Method'], saved_layouts[selected_layout]['Time period'], \
+                       saved_layouts[selected_layout]['Period Type'], \
                        saved_layouts[selected_layout]['Fiscal Toggle'], saved_layouts[selected_layout]['Selected Tab'], \
                        saved_layouts[selected_layout]['Hierarchy Toggle'], \
                        saved_layouts[selected_layout]['Hierarchy Level Value'], \
@@ -1059,7 +1062,8 @@ for y in range(0, 4):
                        saved_layouts[selected_layout]['Secondary End'], title
             else:
                 return saved_layouts[selected_layout]['Data Set'], saved_layouts[selected_layout]['Graph Type'], \
-                       saved_layouts[selected_layout]['Input Method'], \
+                       saved_layouts[selected_layout]['Input Method'], saved_layouts[selected_layout]['Time period'], \
+                       saved_layouts[selected_layout]['Period Type'], \
                        saved_layouts[selected_layout]['Fiscal Toggle'], saved_layouts[selected_layout]['Selected Tab'], \
                        saved_layouts[selected_layout]['Hierarchy Toggle'], no_update, \
                        saved_layouts[selected_layout]['Start Year'], saved_layouts[selected_layout]['End Year'], \

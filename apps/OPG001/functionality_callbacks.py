@@ -228,7 +228,7 @@ for x in range(4):
                     (generate_history_button(dropdown_val, len(state_of_display), changed_index))]
                 dropdown = generate_dropdown(changed_index, df_name, state_of_display, dropdown_val)
         elif 'select-layout-dropdown' in changed_id and selected != '':
-            df_name = saved_layouts[selected][-1]
+            df_name = saved_layouts[selected]['Data Set']
             display_button = state_of_display
             dropdown = generate_dropdown(tile, df_name, state_of_display, dropdown_val)
         # If update triggered due to creation of a button do not update anything
