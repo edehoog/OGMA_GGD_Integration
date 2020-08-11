@@ -37,7 +37,7 @@ def get_date_picker(tile, df_name):
             options=[
                 {'label': get_label('All-Time (Monthly)'),
                  'value': 'all-time'},
-                {'label': '{}'.format(get_label('Last') if LANGUAGE == 'EN' else '........... ' + get_label('Last')),
+                {'label': '{}'.format(get_label('Last') if LANGUAGE == 'en' else '........... ' + get_label('Last')),
                  'value': 'to-current'},
                 {'label': get_label('Select Range'),
                  'value': 'select-range'}],
@@ -56,7 +56,7 @@ def get_date_picker(tile, df_name):
                 style={'width': '45px', 'height': '27px', 'margin': '0', 'padding': '0', 'font-size': '15px',
                        'text-align': 'center', 'padding-top': '7px', 'border-radius': '0', 'color': '#333'})
         ], style={'width': '0', 'height': '0', 'position': 'relative', 'bottom': '55px',
-                  'left': '73px' if LANGUAGE == 'EN' else '36px'}),
+                  'left': '73px' if LANGUAGE == 'en' else '36px'}),
         html.Div([
             dcc.Dropdown(
                 id={'type': 'period-type', 'index': tile},
