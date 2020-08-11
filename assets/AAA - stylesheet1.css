@@ -22,6 +22,7 @@
 - Grid
 - Flexbox
 - Date-Picker
+- Tabs
 */
 
 /* PLotly.js 
@@ -857,48 +858,97 @@ num-periods:disabled {
 
 .boxadd{
     float:right;
+    margin-left: 10px;
+    text-align: center;
     cursor:pointer;
     color: #555;
     font-size: 31px;
     font-weight: normal;
     display: inline-block;
     line-height: 0px;
-    padding: 11px 3px;
+    padding: 17px 7px 0 7px;
+    color: white;
 }
 .boxadd:before {
     content: "+";
 }
 .boxadd:hover {
-    background-color: #ffffff;
-    color: #333;
+    background-color: white;
+    color: black;
 }
 
-.tab-main--selected {
-    background-color: #e6e6e6 !important;
-    border-top: 1px solid #d6d6d6 !important;
-    border-bottom: 1px solid #d6d6d6 !important;
+
+.dashboard-tab-close,
+.dashboard-tab-close:hover,
+.dashboard-tab-close:focus {
+    border: 0;
+    position: relative;
+    float: right;
+    bottom: 10px;
+    width: 10px;
+    z-index: 2;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    color: white;
 }
 
-.tab-main {
-    padding: 0 !important;
-    margin: 0 !important;
-    height: 30px !important;
-    width: 130px !important;
-    display: inline-block !important;
-    border-bottom: 1px solid #d6d6d6 !important;
-    border-top: 1px solid #d6d6d6 !important;
-    border-right: none !important;
+
+.dashboard-tab-close-selected {
+    border: 0;
+    bottom: 10px;
+    position: relative;
+    float: right;
+    width: 10px;
+    z-index: 2;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    color: black
 }
 
-.tab-main-close {
-    padding: 0 !important;
-    margin: 0 !important;
-    height: 30px !important;
-    width: 20px !important;
-    margin-left: -20px !important;
-    background: none !important;
-    display: inline-block !important;
-    border-bottom: 1px solid #d6d6d6 !important;
-    border-top: 1px solid #d6d6d6 !important;
-    border-left: none !important;
+
+.dashboard-tab-button,
+.dashboard-tab-button:hover,
+.dashboard-tab-button:focus  {
+    height: 100%;
+    border: 0;
+    color: white;
+    margin-left: 10px;
+    padding: 0 25px 0 25px;
+}
+.dashboard-tab-button:disabled {
+    color: black
+}
+
+
+.dashboard-tab-selected,
+.dashboard-tab-selected:hover,
+.dashboard-tab-selected:focus {
+    width: 130px;
+    height: 30px;
+    display: inline-block;
+    border: 0;
+    border-right: 2px solid #760024;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    background-color: white;
+    text-align: center;
+}
+
+
+.dashboard-tab,
+.dashboard-tab:hover,
+.dashboard-tab:focus {
+    width: 130px;
+    height: 30px;
+    display: inline-block;
+    border: 0;
+    border-right: 2px solid #760024;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    background-color: #99002e;
+    text-align: center;
 }

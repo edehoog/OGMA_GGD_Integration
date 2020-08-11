@@ -146,6 +146,11 @@ def get_data_menu(tile, df_name):
 # default tab layout
 def get_default_tab_content():
     return [
+        # stores number of tiles for the tab
+        html.Div(
+            id='num-tiles',
+            style={'display': 'none'},
+            **{'data-num-tiles': 1}),
         # data side menu divs
         html.Div(get_data_menu(0, DATA_SETS[0]), id={'type': 'data-tile', 'index': 0}, style=DATA_CONTENT_HIDE),
         html.Div(get_data_menu(1, DATA_SETS[0]), id={'type': 'data-tile', 'index': 1}, style=DATA_CONTENT_HIDE),
@@ -156,7 +161,7 @@ def get_default_tab_content():
         html.Div([
             # body div
             html.Div(
-                [],
+                get_tile_layout(1, []),
                 id='div-body',
                 style={'overflow-x': 'hidden', 'overflow-y': 'hidden'},
                 className='graph-container')],
@@ -205,31 +210,29 @@ def get_layout_dashboard():
     :return: Layout of app's UI.
     """
     return html.Div([
-        # decorative red header bar at top
-        html.Header(
-            style={'background-color': CLR['background1'], 'height': '5px', 'position': 'fixed', 'width': '100%',
-                   'z-index': '99', 'top': '0'}
-        ),
         # flex
         html.Div([
             # tabs
             html.Div([
                 html.Div([
-                    dcc.Tabs([
-                        dcc.Tab(label="{}".format("Tab"), value='0', className='tab-main',
-                                id={'type': 'tab', 'index': 0}),
-                        dcc.Tab(label='x', value='0x', className='tab-main-close', id={'type': 'tab', 'index': 1})],
-                        id='tab-toggle',
-                        value='0',
-                        style={'display': 'inline-block', 'height': '30xp'}),
-                ], id='tab-toggle-wrapper', style={'flex-grow': '1'}),
+                    html.Div([
+                        html.Button(
+                            get_label("Tab"),
+                            id={'type': 'dashboard-tab', 'index': 0},
+                            className='dashboard-tab-button',
+                            disabled=True),
+                        html.Button(
+                            "x",
+                            id={'type': 'dashboard-tab-close', 'index': 0},
+                            className='dashboard-tab-close-selected')],
+                        className='dashboard-tab-selected')],
+                    id='tab-header',
+                    style={'display': 'inline-block', 'height': '30xp', 'flex-grow': '1'}),
                 html.A(
                     className='boxadd',
-                    id='tab-add',
-                )
-            ],
-                style={'border-bottom': '1px solid {}'.format(CLR['lightgray']), 'margin-top': '5px',
-                       'z-index': '99', 'width': '100%', 'background-color': CLR['white'], 'display': 'flex'}),
+                    id='tab-add')],
+                style={'border-bottom': '1px solid {}'.format(CLR['lightgray']), 'z-index': '99', 'width': '100%',
+                       'background-color': CLR['background1'], 'display': 'flex'}),
             # master nav bar
             html.Header([
                 html.Div([
@@ -238,7 +241,7 @@ def get_layout_dashboard():
                         n_clicks=1,
                         children=get_label('New'),
                         id='button-new',
-                        disabled=True)
+                        disabled=False)
                 ], style={'border-bottom': '1px solid {}'.format(CLR['lightgray']), 'z-index': '99', 'top': '0',
                           'display': 'inline-block', 'background-color': CLR['white']},
                     id='button-new-wrapper'),
@@ -286,9 +289,9 @@ def get_layout_dashboard():
                     className='flex-container graph-container',
                     id='tab-content-wrapper',
                     **{'data-active-tab': 0},
-                    # To show footer: calc(100vh - 56px)
-                    # To hide footer: calc(100vh - 41px)
-                    style={'max-height': 'calc(100vh - 71px)'})
+                    # To show footer: ?
+                    # To hide footer: ?
+                    style={'max-height': 'calc(100vh - 68px)'})
             ], style={'flex-grow': '1'})
             # To show footer: calc(100vh - 15px)
             # To hide footer: calc(100vh)
@@ -299,6 +302,17 @@ def get_layout_dashboard():
         html.Div(
             id='tile-closed-trigger',
             style={'display': 'none'}),
+        # num-tile-2 and 3 temporarily store the number of tiles before they are inserted into the primary num-tiles
+        html.Div(
+            id='num-tiles-2',
+            style={'display': 'none'},
+            **{'data-num-tiles': 1},
+        ),
+        html.Div(
+            id='num-tiles-3',
+            style={'display': 'none'},
+            **{'data-num-tiles': 1},
+        ),
         # memory locations for tabs
         dcc.Store(
             id='tab-storage',
@@ -381,6 +395,8 @@ def get_tile(tile):
                         style={'max-width': '400px', 'width': '100%', 'font-size': '13px'})
                 ], style={'margin-left': '15px'}),
                 html.Div(
+                    children=get_line_graph_menu(tile, X_AXIS_OPTIONS[0], LOADED_DFS[DATA_SETS[0]].DATA_OPTIONS[0],
+                                                 LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0], DATA_SETS[0]),
                     id={'type': 'div-graph-options', 'index': tile})
             ], style=CUSTOMIZE_CONTENT_HIDE,
                 id={'type': 'tile-customize-content', 'index': tile},
