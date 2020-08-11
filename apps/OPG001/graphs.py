@@ -19,7 +19,9 @@ from re import search
 from apps.OPG001.data import get_label, data_filter, LANGUAGE, customize_menu_filter, LOADED_DFS
 
 
-# helper functions
+# ***********************************************HELPER FUNCTIONS****************************************************
+
+# create hover data
 def make_hover_template(text_keys, data_list):
     hover_template = ''
     for i in range(len(text_keys)):
@@ -27,6 +29,7 @@ def make_hover_template(text_keys, data_list):
     return hover_template
 
 
+# mark partial periods on graph
 def set_partial_periods(fig, dataframe, graph_type):
     # Annotate partial data points
     partial_data_points = dataframe[dataframe['Partial Period']]
@@ -45,7 +48,6 @@ def set_partial_periods(fig, dataframe, graph_type):
             # Create new list of y_vals
             partial_pos[x_val] = [y_val]
         partial_pos[x_val].sort(reverse=True)
-
     # None on bar graph due to formatting
     if graph_type != 'Bar':
         for i in partial_pos:

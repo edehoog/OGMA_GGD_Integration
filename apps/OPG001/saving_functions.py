@@ -5,6 +5,7 @@ saving_functions.py
 stores all functions used for saving graph meta data and dashboard meta data
 """
 ######################################################################################################################
+
 # External Packages
 import os
 import json
@@ -12,6 +13,7 @@ import pyodbc
 
 # Internal Packages
 import config
+
 
 # dict to save all of the saved graphs
 saved_layouts = {}
@@ -47,20 +49,20 @@ def get_dashboard_attributes(elements_to_save):
         attributes = {'tile-0': elements_to_save[0],
                       'tile-1': None,
                       'tile-2': None,
-                      'tile-3': None
-                      }
+                      'tile-3': None}
+
     elif len(elements_to_save) == 2:
         attributes = {'tile-0': elements_to_save[0],
                       'tile-1': elements_to_save[1],
                       'tile-2': None,
-                      'tile-3': None
-                      }
+                      'tile-3': None}
+
     elif len(elements_to_save) == 3:
         attributes = {'tile-0': elements_to_save[0],
                       'tile-1': elements_to_save[1],
                       'tile-2': elements_to_save[2],
-                      'tile-3': None
-                      }
+                      'tile-3': None}
+
     else:
         attributes = {'tile-0': elements_to_save[0],
                       'tile-1': elements_to_save[1],
@@ -131,7 +133,8 @@ def save_layout_to_db(graph_title):
     declare @p_result_status varchar(255)
     exec dbo.opp_char_ancestors_popt2 {}, \'{}\', 1, \'{}\', \'{}\', @p_parent_char_id output, @p_result_status output
     select @p_parent_char_id as parent_char_id, @p_result_status as result_status
-    """.format(297509564, 'Create',
+    """.format(297509564,
+               'Create',
                'LocalSystemChar|System||SystemChar|Templates||Templates|TemplatesReportDesigner||TemplatesReportDesigner|CustomReports||CustomReports|' + report_name + '||',
                'PYTHON_DASH')
 
