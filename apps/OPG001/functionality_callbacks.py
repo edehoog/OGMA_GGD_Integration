@@ -180,7 +180,6 @@ for x in range(4):
         changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
         if '"type":"select-layout-dropdown"}.value' in changed_id and selected_layout is None:
             raise PreventUpdate
-
         tile = int(dash.callback_context.inputs_list[0]['id']['index'])
         if changed_id == '.':
             raise PreventUpdate
@@ -224,7 +223,7 @@ for x in range(4):
             else:
                 display_button = []
                 dropdown = generate_dropdown(changed_index, df_name)
-        elif 'hierarchy_to_top' in changed_id or 'data-set' in changed_id:
+        elif 'hierarchy_to_top' in changed_id or ('data-set' in changed_id and selected_layout is None):
             display_button = []
             dropdown = generate_dropdown(changed_index, df_name)
         elif 'hierarchy_specific_dropdown' in changed_id:

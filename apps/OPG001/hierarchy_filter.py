@@ -70,10 +70,12 @@ def get_hierarchy_layout(tile, df_name):
             # Hierarchy Filter
             html.Div([
                 html.Div(
+                html.Div(
                     children=[],
                     id={'type': 'hierarchy_display_button', 'index': tile},
                     style={'display': 'inline-block', 'overflow-x': 'scroll', 'width': '100%', 'whiteSpace': 'nowrap',
-                           'height': '60px'}),
+                           'height': '60px'})
+                , id={'type': 'hierarchy_display_button_wrapper', 'index': tile}),
                 dcc.Checklist(
                     id={'type': 'graph_children_toggle', 'index': tile},
                     options=[{'label': get_label('Graph All in Dropdown'), 'value': 'graph_children'}],
