@@ -64,7 +64,7 @@ def generate_layout(href, pathname, query_string):
     query_params = dict(parse_qsl(query_string.strip('?')))
 
     if 'rdID' in query_params and query_params['rdID']:
-        return[get_layout_graph()]
+        return [get_layout_graph()]
     else:
         return [get_layout_dashboard()]
 
@@ -73,12 +73,15 @@ def generate_layout(href, pathname, query_string):
 @app.callback(
     [Output('div-body', 'children'),
      Output('button-new-wrapper', 'children'),
-     Output('tile-closed-trigger', 'data-')],
+     Output('tile-closed-trigger', 'data-'),
+     Output('num-tiles-2', 'data-num-tiles')],
     [Input('button-new', 'n_clicks'),
      Input({'type': 'tile-close', 'index': ALL}, 'n_clicks')],
-    [State({'type': 'tile', 'index': ALL}, 'children')]
+    [State({'type': 'tile', 'index': ALL}, 'children'),
+     State('num-tiles', 'data-num-tiles'),
+     State('button-new', 'disabled')]
 )
-def _new_and_delete(new_clicks, _close_clicks, input_tiles):
+def _new_and_delete(new_clicks, _close_clicks, input_tiles, num_tiles, new_disabled):
     """
     :param new_clicks: Detects user clicking 'NEW' button in master navigation bar and encodes the number of tiles to
     display
@@ -88,11 +91,15 @@ def _new_and_delete(new_clicks, _close_clicks, input_tiles):
     display, and updates the tile-closed-trigger div with the index of the deleted tile
     """
 
+    # if NEW callback chain has not been completed and NEW button enabled, prevent update
+    if new_disabled:
+        raise PreventUpdate
+
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
     deleted_tile = no_update
     # if DELETE button pressed: pop deleted input_tile index and shift following indices left and adjust main layout
-    if 'tile-close' in changed_id and new_clicks != 0:
-        new_clicks -= 1
+    if 'tile-close' in changed_id and num_tiles != 0:
+        num_tiles -= 1
         flag = False
         for i in range(len(input_tiles)):
             if '{"index":{},"type":"tile-close"}.n_clicks'.replace("{}", str(i)) in changed_id:
@@ -101,22 +108,20 @@ def _new_and_delete(new_clicks, _close_clicks, input_tiles):
                 deleted_tile = str(i)
             elif flag:
                 input_tiles[i - 1] = change_index(input_tiles[i - 1], i - 1)
-        children = get_tile_layout(new_clicks, input_tiles)
+        children = get_tile_layout(num_tiles, input_tiles)
     # if NEW button pressed: adjust main layout and disable NEW button until it is unlocked at the end of callback chain
     elif 'button-new' in changed_id:
-        children = get_tile_layout(new_clicks, input_tiles)
-    # if tiles exist then a tab change was made,
-    elif len(_close_clicks) > 0:
-        children = no_update
-        new_clicks = len(_close_clicks)
-    # else, either a tab change was made from a blank tab or the page loaded, create one default tile
+        if num_tiles == 4:
+            raise PreventUpdate
+        num_tiles += 1
+        children = get_tile_layout(num_tiles, input_tiles)
+    # else, a tab change was made, prevent update
     else:
-        children = get_tile_layout(1, input_tiles)
-        new_clicks = 1
+        raise PreventUpdate
     # store the current number of tiles in NEW button's n_clicks data
     new_button = html.Button(
-        className='master-nav', n_clicks=new_clicks, children=get_label('New'), id='button-new', disabled=True)
-    return children, new_button, deleted_tile
+        className='master-nav', n_clicks=0, children=get_label('New'), id='button-new', disabled=True)
+    return children, new_button, deleted_tile, num_tiles
 
 
 # unlock NEW button after end of callback chain
@@ -131,8 +136,8 @@ def _unlock_new_button(graph_options, disabled):
     encodes the state of all graph menus
     :return: Enables the NEW button
     """
-    # do not unlock NEW button if there are 4 tiles or already unlocked
-    if len(graph_options) == 4 or not disabled:
+    # do not unlock NEW button if already unlocked
+    if not disabled:
         raise PreventUpdate
     return False
 
@@ -143,69 +148,112 @@ def _unlock_new_button(graph_options, disabled):
 @app.callback(
     [Output('tab-storage', 'data'),
      Output('tab-content-wrapper', 'data-active-tab'),
-     Output('tab-toggle-wrapper', 'children'),
-     Output('tab-content', 'children')],
-    [Input('tab-toggle', 'value'),
+     Output('tab-header', 'children'),
+     Output('tab-content', 'children'),
+     Output('num-tiles-3', 'data-num-tiles')],
+    [Input({'type': 'dashboard-tab', 'index': ALL}, 'n_clicks'),
+     Input({'type': 'dashboard-tab-close', 'index': ALL}, 'n_clicks'),
      Input('tab-add', 'n_clicks')],
     [State('tab-content', 'children'),
      State('tab-content-wrapper', 'data-active-tab'),
      State('tab-storage', 'data'),
-     State('tab-toggle', 'children')]
+     State('tab-header', 'children'),
+     State('button-new', 'disabled')]
 )
-def _change_tab(clicked_tab, _tab_add_nclicks, tab_content, active_tab, data, tab_toggle_children):
+def _change_tab(tab_clicks, tab_close_clicks, _tab_add_nclicks,
+                tab_content, active_tab, data, tab_toggle_children, new_disabled):
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
-    # if user did not request a new tab, prevent update
-    if changed_id == '.':
+    # if page loaded (changed_id == '.') or new button is disabled, prevent update
+    if changed_id == '.' or new_disabled:
         raise PreventUpdate
     # if user requested to add a new tab
     if 'tab-add.n_clicks' in changed_id:
         tab_toggle_children = tab_toggle_children + [
-            # value is equal to the data it references
-            dcc.Tab(label="{}".format("Tab"), value=str(len(data)), className='tab-main'),
-            dcc.Tab(label='x', value='{}x'.format(str(len(data))), className='tab-main-close')]
-        tab_toggle = dcc.Tabs(tab_toggle_children, id='tab-toggle', value=str(active_tab),
-                              style={'display': 'inline-block', 'height': '30xp'})
+            html.Div([
+                html.Button(
+                    get_label("Tab"),
+                    id={'type': 'dashboard-tab', 'index': len(tab_toggle_children)},
+                    className='dashboard-tab-button'),
+                html.Button(
+                    "x",
+                    id={'type': 'dashboard-tab-close', 'index': len(tab_toggle_children)},
+                    className='dashboard-tab-close')],
+                className='dashboard-tab')]
         data.append(get_default_tab_content())
-        return data, active_tab, tab_toggle, no_update
+        return data, active_tab, tab_toggle_children, no_update, no_update
     # if user requested to delete a tab
-    if 'x' in clicked_tab:
-        deleted_tab_index = int(clicked_tab.replace('x', ''))
+    if '"type":"dashboard-tab-close"}.n_clicks' in changed_id:
+        deleted_tab_index = int(search(r'\d+', changed_id).group())
         # this is shifting logic to act like chrome or any other internet browser
         if deleted_tab_index == active_tab:
             if active_tab == len(data) - 1:
                 new_tab = active_tab - 1
             else:
                 new_tab = active_tab
-            # if requesting to delete the only tab prevent it, set selected back to 0
+            # if requesting to delete the only tab prevent it
             if new_tab < 0:
-                return no_update, no_update, dcc.Tabs(tab_toggle_children, id='tab-toggle', value='0',
-                                                      style={'display': 'inline-block', 'height': '30xp'}), no_update
+                raise PreventUpdate
         elif deleted_tab_index > active_tab:
             new_tab = active_tab
         else:
             new_tab = active_tab - 1
         # remove the tab and its x from the children
-        del tab_toggle_children[deleted_tab_index * 2]
-        del tab_toggle_children[deleted_tab_index * 2]
+        del tab_toggle_children[deleted_tab_index]
         # remove the tabs data from the storage
         del data[deleted_tab_index]
-        # shift all tabs value down one
-        tab_toggle_children[2 * deleted_tab_index:] = shift_value_down(tab_toggle_children[2 * deleted_tab_index:])
-        # re-wrap
-        tab_toggle = dcc.Tabs(tab_toggle_children, id='tab-toggle', value=str(new_tab),
-                              style={'display': 'inline-block', 'height': '30xp'})
+        # shift all tab button indices down one following deleted tab
+        for i in tab_toggle_children[deleted_tab_index:]:
+            # decremement close button index
+            i['props']['children'][0]['props']['id']['index'] -= 1
+            # decrement tab button index
+            i['props']['children'][1]['props']['id']['index'] -= 1
+        # set active tab style as selected
+        tab_toggle_children[new_tab]['props']['className'] = 'dashboard-tab-selected'
+        # disable active tab button
+        tab_toggle_children[new_tab]['props']['children'][0]['props']['disabled'] = True
+        # set active tab close button style as selected
+        tab_toggle_children[new_tab]['props']['children'][1]['props']['className'] = 'dashboard-tab-close-selected'
         # force a load if required else return new tab that's been shifted
         if deleted_tab_index == active_tab:
-            return data, new_tab, tab_toggle, data[new_tab]
-        return data, new_tab, tab_toggle, no_update
-    # else, user requested a new tab
-    new_tab = int(clicked_tab)
+            return data, new_tab, tab_toggle_children, data[new_tab], no_update
+        return data, new_tab, tab_toggle_children, no_update, no_update
+    # else, user requested a tab change
+    new_tab = int(search(r'\d+', changed_id).group())
     # if user requested the active tab, prevent update
     if new_tab == active_tab:
         raise PreventUpdate
     # else, user requested a different tab. Save the current tab content to the appropriate save location and swap tabs
     data[active_tab] = tab_content
-    return data, new_tab, no_update, data[int(clicked_tab)]
+    # set old active tab style as unselected
+    tab_toggle_children[active_tab]['props']['className'] = 'dashboard-tab'
+    # enable old active tab button
+    tab_toggle_children[active_tab]['props']['children'][0]['props']['disabled'] = False
+    # set old active tab close button style as unselected
+    tab_toggle_children[active_tab]['props']['children'][1]['props']['className'] = 'dashboard-tab-close'
+    # set new tab style as selected
+    tab_toggle_children[new_tab]['props']['className'] = 'dashboard-tab-selected'
+    # disable new tab button
+    tab_toggle_children[new_tab]['props']['children'][0]['props']['disabled'] = True
+    # set new tab close button style as selected
+    tab_toggle_children[new_tab]['props']['children'][1]['props']['className'] = 'dashboard-tab-close-selected'
+    # set the number of tiles to the number of tiles in the new tab
+    num_tiles = data[new_tab][0]['props']['data-num-tiles']
+    return data, new_tab, tab_toggle_children, data[new_tab], num_tiles
+
+
+# update num-tiles
+@app.callback(
+    Output('num-tiles', 'data-num-tiles'),
+    [Input('num-tiles-2', 'data-num-tiles'),
+     Input('num-tiles-3', 'data-num-tiles')]
+)
+def update_num_tiles(input1, input2):
+    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+    if 'num-tiles-2' in changed_id:
+        result = input1
+    else:
+        result = input2
+    return result
 
 
 # *************************************************TILE LAYOUT********************************************************
@@ -279,14 +327,9 @@ for x in range(0, 4):
             view_className = 'tile-nav'
             customize_className = 'tile-nav'
             layouts_className = 'save-nav-selected'
-        # if the main layout was updated by DELETE or NEW or page loaded (meaning changed_id == '.') conserve settings
+        # if the main layout was updated by DELETE or NEW or page loaded (meaning changed_id == '.') prevent update
         else:
-            view_content_style = view_content_style_state
-            customize_content_style = customize_content_style_state
-            layouts_content_style = layouts_content_style_state
-            view_className = view_state
-            customize_className = customize_state
-            layouts_className = layouts_state
+            raise PreventUpdate
         return view_content_style, customize_content_style, layouts_content_style, view_className, layouts_className, \
                customize_className
 
@@ -1017,6 +1060,8 @@ for y in range(0, 4):
             # ---------------------------------------------------
             # from data menu for followers
             Output({'type': 'radio-timeframe', 'index': y}, 'value'),
+            Output({'type': 'num-periods', 'index': y}, 'value'),
+            Output({'type': 'period-type', 'index': y}, 'value'),
             # year type
             Output({'type': 'fiscal-year-toggle', 'index': y}, 'value'),
             # tab (division type)
@@ -1050,7 +1095,8 @@ for y in range(0, 4):
                 title = selected_layout
             if saved_layouts[selected_layout]['Hierarchy Toggle'] == 'Level Filter':
                 return saved_layouts[selected_layout]['Data Set'], saved_layouts[selected_layout]['Graph Type'], \
-                       saved_layouts[selected_layout]['Input Method'], \
+                       saved_layouts[selected_layout]['Input Method'], saved_layouts[selected_layout]['Time period'], \
+                       saved_layouts[selected_layout]['Period Type'], \
                        saved_layouts[selected_layout]['Fiscal Toggle'], saved_layouts[selected_layout]['Selected Tab'], \
                        saved_layouts[selected_layout]['Hierarchy Toggle'], \
                        saved_layouts[selected_layout]['Hierarchy Level Value'], \
@@ -1059,7 +1105,8 @@ for y in range(0, 4):
                        saved_layouts[selected_layout]['Secondary End'], title
             else:
                 return saved_layouts[selected_layout]['Data Set'], saved_layouts[selected_layout]['Graph Type'], \
-                       saved_layouts[selected_layout]['Input Method'], \
+                       saved_layouts[selected_layout]['Input Method'], saved_layouts[selected_layout]['Time period'], \
+                       saved_layouts[selected_layout]['Period Type'], \
                        saved_layouts[selected_layout]['Fiscal Toggle'], saved_layouts[selected_layout]['Selected Tab'], \
                        saved_layouts[selected_layout]['Hierarchy Toggle'], no_update, \
                        saved_layouts[selected_layout]['Start Year'], saved_layouts[selected_layout]['End Year'], \

@@ -23,7 +23,7 @@ CLR = {'text1': 'black',
        'text2': '#EED5DD',
        'black': 'black',
        'white': 'white',
-       'background1': '#760024',
+       'background1': '#99002e',    #760024
        'background2': '#9B6072',
        'highlight': '#ff407a',
        'lightgray': '#c7c7c7',

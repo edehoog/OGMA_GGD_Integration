@@ -15,8 +15,8 @@ import config
 
 app = DispatcherMiddleware(server, {
     '/OPG001': opg001.server,
-    '/0001': app0001.server,
-    '/0002': app0002.server
+    # '/0001': app0001.server,
+    # '/0002': app0002.server
     # '/0004': app0004.server,
     # '/0005': app0005.server
 })

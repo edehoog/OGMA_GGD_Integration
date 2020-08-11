@@ -97,7 +97,8 @@ for x in range(4):
             State({'type': 'start-year-input', 'index': 4}, 'value'),
             State({'type': 'end-year-input', 'index': 4}, 'value'),
             State({'type': 'start-secondary-input', 'index': 4}, 'value'),
-            State({'type': 'end-secondary-input', 'index': 4}, 'value')]
+            State({'type': 'end-secondary-input', 'index': 4}, 'value'),
+            State({'type': 'graph_display', 'index': x}, 'children')]
     )
     def _update_graph(df_name, arg_value, graph_type, view_state, tile_title, link_state, _datepicker_trigger, num_periods,
                       period_type, master_df_name, _master_datepicker_trigger, master_num_periods, master_period_type,
@@ -106,11 +107,24 @@ for x in range(4):
                       master_hierarchy_level_dropdown, master_hierarchy_graph_children, secondary_type, timeframe,
                       fiscal_toggle, start_year, end_year, start_secondary, end_secondary, master_secondary_type,
                       master_timeframe, master_fiscal_toggle, master_start_year, master_end_year,
-                      master_start_secondary, master_end_secondary):
-        if [i['prop_id'] for i in dash.callback_context.triggered][0] == '.' or view_state == 'tile-nav':
+                      master_start_secondary, master_end_secondary, graph_display):
+
+        changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
+
+        # if not in view tab, or new/delete while the graph already exists, prevent update
+        if view_state == 'tile-nav' or (changed_id == '.' and graph_display):
             raise PreventUpdate
+
         # checks if graph menu has been loaded yet - prevents update if not
         if len(arg_value) == 0:
+            raise PreventUpdate
+
+        # if unlinked and master changes, prevent update
+        if link_state == 'fa fa-unlink' and '"index":4' in changed_id:
+            raise PreventUpdate
+
+        # if linked --> unlinked prevent update
+        if link_state == 'fa fa-unlink' and '"type":"tile-link"}.className' in changed_id:
             raise PreventUpdate
 
         # account for tile being linked or not
@@ -228,7 +242,7 @@ for x in range(4):
                     (generate_history_button(dropdown_val, len(state_of_display), changed_index))]
                 dropdown = generate_dropdown(changed_index, df_name, state_of_display, dropdown_val)
         elif 'select-layout-dropdown' in changed_id and selected != '':
-            df_name = saved_layouts[selected][-1]
+            df_name = saved_layouts[selected]['Data Set']
             display_button = state_of_display
             dropdown = generate_dropdown(tile, df_name, state_of_display, dropdown_val)
         # If update triggered due to creation of a button do not update anything
