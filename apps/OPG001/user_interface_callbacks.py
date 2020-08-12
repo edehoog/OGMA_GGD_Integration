@@ -704,6 +704,10 @@ for y in range(0, 4):
                    hierarchy_specific_dropdown_options, fiscal_toggle, input_method, secondary_start, secondary_end,
                    x_time_period, period_type, tab):
 
+        changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+        if changed_id == '.':
+            raise PreventUpdate
+
         if link_state == 'fa fa-link':
             fiscal_toggle = master_fiscal_toggle
             year_start = master_year_start
@@ -724,10 +728,7 @@ for y in range(0, 4):
 
         if type(state_of_display) == dict:
             state_of_display = [state_of_display]
-        changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
-        changed_index = 0
-        if changed_id != '.':
-            changed_index = int(search(r'\d+', changed_id).group())
+        changed_index = int(search(r'\d+', changed_id).group())
         tile_index = int(dash.callback_context.states_list[3]['id']['index'])
 
         # if this tile was the one that was triggered, proceed
@@ -742,7 +743,8 @@ for y in range(0, 4):
             loadable_layouts_dropdown = no_update
             deletable_layouts_dropdown = no_update
 
-        elif '"type":"save-button"}.n_clicks' in changed_id or '"type":"confirm-delete-button"' in changed_id:
+        # else, '"type":"save-button"}.n_clicks' in changed_id or '"type":"confirm-delete-button"' in changed_id:
+        else:
             graph_title = graph_title[changed_index]
             remove_layout = remove_layout[changed_index]
             # this is probably the reason why we are getting the two output objects when we use all as the inputs
@@ -826,13 +828,6 @@ for y in range(0, 4):
                              value='')]
             # Outputs new options for selecting the delete layout drop down
             available_to_load = [{'label': key, 'value': key} for key in saved_layouts]
-
-        else:
-            save_message = no_update
-            available_to_load = [{'label': key, 'value': key} for key in saved_layouts]
-            available_to_delete = [{'label': key, 'value': key} for key in saved_layouts]
-            loadable_layouts_dropdown = no_update
-            deletable_layouts_dropdown = no_update
 
         return save_message, available_to_load, available_to_delete, loadable_layouts_dropdown, \
                deletable_layouts_dropdown
