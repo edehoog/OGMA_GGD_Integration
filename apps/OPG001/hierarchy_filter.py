@@ -14,6 +14,7 @@ import dash_html_components as html
 from apps.OPG001.data import get_label, LOADED_DFS, CLR
 
 
+# helper function to generate hierarchy dropdown
 def generate_dropdown(tile, df_name, state_of_display=None, dropdown_value=None):
     # create a comma delimited string for tree navigation
     if state_of_display is None:
@@ -32,6 +33,7 @@ def generate_dropdown(tile, df_name, state_of_display=None, dropdown_value=None)
         placeholder='{}...'.format('Select'))
 
 
+# helper function to generate a hierarchy button for hierarchy path
 def generate_history_button(name, index, tile):
     return html.Button(
         name,
@@ -41,6 +43,7 @@ def generate_history_button(name, index, tile):
                'cursor': 'pointer', 'text-align': 'center', 'text-decoration': 'underline', 'display': 'inline-block'})
 
 
+# get hierarchy layout
 def get_hierarchy_layout(tile, df_name):
     return html.Div(
         # Hierarchy Filter Div - Wrapper
@@ -49,7 +52,6 @@ def get_hierarchy_layout(tile, df_name):
             html.H6(
                 "{}:".format('Hierarchy'),
                 style={'color': CLR['text1'], 'margin-top': '20px', 'display': 'inline-block', 'text-align': 'none'}),
-
             # Hierarchy level filter vs specific node toggle switch
             dcc.Tabs([
                 dcc.Tab(label="{}".format(get_label("Level Filter")), value='Level Filter'),
@@ -58,7 +60,7 @@ def get_hierarchy_layout(tile, df_name):
                 className='toggle-tabs-wrapper',
                 value='Level Filter',
                 style={'display': 'block'}),
-            # Hierarchy Level Filter
+            # Hierarchy Level Filter Menu
             html.Div([
                 dcc.Dropdown(
                     id={'type': 'hierarchy_level_dropdown', 'index': tile},
@@ -67,13 +69,15 @@ def get_hierarchy_layout(tile, df_name):
                     style={'color': 'black', 'width': '100%', 'textAlign': 'center', 'margin-top': '10px'},
                     placeholder='{}...'.format('Select'))],
                 id={'type': 'hierarchy_level_filter', 'index': tile}),
-            # Hierarchy Filter
+            # Hierarchy Specific Filter Menu
             html.Div([
+                html.Div(
                 html.Div(
                     children=[],
                     id={'type': 'hierarchy_display_button', 'index': tile},
                     style={'display': 'inline-block', 'overflow-x': 'scroll', 'width': '100%', 'whiteSpace': 'nowrap',
-                           'height': '60px'}),
+                           'height': '60px'})
+                , id={'type': 'hierarchy_display_button_wrapper', 'index': tile}),
                 dcc.Checklist(
                     id={'type': 'graph_children_toggle', 'index': tile},
                     options=[{'label': get_label('Graph All in Dropdown'), 'value': 'graph_children'}],

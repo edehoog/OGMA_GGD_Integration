@@ -952,3 +952,9 @@ num-periods:disabled {
     background-color: #99002e;
     text-align: center;
 }
+
+.dash-spreadsheet-menu {
+    display: flex;
+    flex-direction: row;
+    margin-top: 10px;
+}

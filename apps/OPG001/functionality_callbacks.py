@@ -15,20 +15,15 @@ from dash.exceptions import PreventUpdate
 import dash_html_components as html
 import dash_core_components as dcc
 from re import search
-# import pandas as pd
 
 # Internal Packages
-from apps.OPG001.graphs import __update_graph  # get_line_figure, get_scatter_figure, get_bar_figure, get_table_figure, get_box_figure
+from apps.OPG001.graphs import __update_graph
 from apps.OPG001.hierarchy_filter import generate_history_button, generate_dropdown
 from apps.OPG001.app import app
 from apps.OPG001.data import LOADED_DFS, data_filter, CLR, get_label
 from apps.OPG001.datepicker import get_date_box, update_date_columns, get_secondary_data
-
-# --------------------------------------------------------------
-# added for loading functionality
 from apps.OPG001.saving_functions import saved_layouts
 
-# --------------------------------------------------------------
 
 # Contents:
 #   GRAPH
@@ -48,12 +43,11 @@ from apps.OPG001.saving_functions import saved_layouts
 
 # ***************************************************GRAPH************************************************************
 
-
 # update graph
 for x in range(4):
     @app.callback(
         Output({'type': 'graph_display', 'index': x}, 'children'),
-        # Data set input
+        # Tile data set input
         [Input({'type': 'data-set', 'index': x}, 'value'),
          # Customize menu inputs
          Input({'type': 'args-value: {}'.replace("{}", str(x)), 'index': ALL}, 'value'),
@@ -63,12 +57,13 @@ for x in range(4):
          Input({'type': 'tile-title', 'index': x}, 'value'),
          # Link state
          Input({'type': 'tile-link', 'index': x}, 'className'),
-         # Date Picker tile inputs
+         # Tile date picker inputs
          Input({'type': 'date-picker-trigger', 'index': x}, 'data-boolean'),
          Input({'type': 'num-periods', 'index': x}, 'value'),
          Input({'type': 'period-type', 'index': x}, 'value'),
-         # Date Picker master inputs
+         # Master data set input
          Input({'type': 'data-set', 'index': 4}, 'value'),
+         # Date Picker master inputs
          Input({'type': 'date-picker-trigger', 'index': 4}, 'data-boolean'),
          Input({'type': 'num-periods', 'index': 4}, 'value'),
          Input({'type': 'period-type', 'index': 4}, 'value'),
@@ -82,27 +77,27 @@ for x in range(4):
          Input({'type': 'hierarchy-toggle', 'index': 4}, 'value'),
          Input({'type': 'hierarchy_level_dropdown', 'index': 4}, 'value'),
          Input({'type': 'graph_children_toggle', 'index': 4}, 'value')],
-        [  # Date picker states for tiles data menu
-            State({'type': 'start-year-input', 'index': x}, 'name'),
-            State({'type': 'radio-timeframe', 'index': x}, 'value'),
-            State({'type': 'fiscal-year-toggle', 'index': x}, 'value'),
-            State({'type': 'start-year-input', 'index': x}, 'value'),
-            State({'type': 'end-year-input', 'index': x}, 'value'),
-            State({'type': 'start-secondary-input', 'index': x}, 'value'),
-            State({'type': 'end-secondary-input', 'index': x}, 'value'),
-            # Date picker states for master data menu
-            State({'type': 'start-year-input', 'index': 4}, 'name'),
-            State({'type': 'radio-timeframe', 'index': 4}, 'value'),
-            State({'type': 'fiscal-year-toggle', 'index': 4}, 'value'),
-            State({'type': 'start-year-input', 'index': 4}, 'value'),
-            State({'type': 'end-year-input', 'index': 4}, 'value'),
-            State({'type': 'start-secondary-input', 'index': 4}, 'value'),
-            State({'type': 'end-secondary-input', 'index': 4}, 'value'),
-            State({'type': 'graph_display', 'index': x}, 'children')]
+        # Date picker states for tiles data menu
+        [State({'type': 'start-year-input', 'index': x}, 'name'),
+         State({'type': 'radio-timeframe', 'index': x}, 'value'),
+         State({'type': 'fiscal-year-toggle', 'index': x}, 'value'),
+         State({'type': 'start-year-input', 'index': x}, 'value'),
+         State({'type': 'end-year-input', 'index': x}, 'value'),
+         State({'type': 'start-secondary-input', 'index': x}, 'value'),
+         State({'type': 'end-secondary-input', 'index': x}, 'value'),
+         # Date picker states for master data menu
+         State({'type': 'start-year-input', 'index': 4}, 'name'),
+         State({'type': 'radio-timeframe', 'index': 4}, 'value'),
+         State({'type': 'fiscal-year-toggle', 'index': 4}, 'value'),
+         State({'type': 'start-year-input', 'index': 4}, 'value'),
+         State({'type': 'end-year-input', 'index': 4}, 'value'),
+         State({'type': 'start-secondary-input', 'index': 4}, 'value'),
+         State({'type': 'end-secondary-input', 'index': 4}, 'value'),
+         State({'type': 'graph_display', 'index': x}, 'children')]
     )
-    def _update_graph(df_name, arg_value, graph_type, view_state, tile_title, link_state, _datepicker_trigger, num_periods,
-                      period_type, master_df_name, _master_datepicker_trigger, master_num_periods, master_period_type,
-                      hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children,
+    def _update_graph(df_name, arg_value, graph_type, view_state, tile_title, link_state, _datepicker_trigger,
+                      num_periods, period_type, master_df_name, _master_datepicker_trigger, master_num_periods,
+                      master_period_type, hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children,
                       state_of_display, master_state_of_display, master_hierarchy_toggle,
                       master_hierarchy_level_dropdown, master_hierarchy_graph_children, secondary_type, timeframe,
                       fiscal_toggle, start_year, end_year, start_secondary, end_secondary, master_secondary_type,
@@ -163,6 +158,8 @@ for x in range(4):
         return graph
 
 # *******************************************************HIERARCHY***************************************************
+
+# updates the hierarchy dropdown and hierarchy button path
 for x in range(4):
     @app.callback(
         [Output({'type': 'hierarchy_display_button', 'index': x}, 'children'),
@@ -177,19 +174,18 @@ for x in range(4):
     )
     def _print_choice_to_display_and_modify_dropdown(df_name, dropdown_val, _n_clicks_r, _n_clicks_tt,
                                                      n_clicks_click_history, selected_layout, state_of_display):
-        changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
-        if '"type":"select-layout-dropdown"}.value' in changed_id and selected_layout is None:
-            raise PreventUpdate
 
+        changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
+
+        if (('"type":"select-layout-dropdown"}.value' in changed_id and selected_layout is None)
+                or changed_id == '.'
+                or not search(r'\d+', changed_id)):
+            raise PreventUpdate
         tile = int(dash.callback_context.inputs_list[0]['id']['index'])
-        if changed_id == '.':
-            raise PreventUpdate
         selected = ''
-        # if page loaded - prevent update
         changed_index = None
-        if not search(r'\d+', changed_id):
-            raise PreventUpdate
-        elif 'button: ' in changed_id:
+
+        if 'button: ' in changed_id:
             for i in range(5):
                 if 'button: {}'.replace("{}", str(i)) in changed_id:
                     changed_index = i
@@ -208,6 +204,7 @@ for x in range(4):
         # Ensures that state_of_display is a list of dictionaries
         if type(state_of_display) == dict:
             state_of_display = [state_of_display]
+
         # Creates a string of names for tree navigation
         string_of_names = "root"
         for i in state_of_display:
@@ -224,9 +221,11 @@ for x in range(4):
             else:
                 display_button = []
                 dropdown = generate_dropdown(changed_index, df_name)
-        elif 'hierarchy_to_top' in changed_id or 'data-set' in changed_id:
+
+        elif 'hierarchy_to_top' in changed_id or ('data-set' in changed_id and selected_layout is None):
             display_button = []
             dropdown = generate_dropdown(changed_index, df_name)
+
         elif 'hierarchy_specific_dropdown' in changed_id:
             # If dropdown has been remade, do not modify the history
             # If the node has no data (leaf node) then do not add it to history
@@ -241,13 +240,16 @@ for x in range(4):
                 display_button = state_of_display + [
                     (generate_history_button(dropdown_val, len(state_of_display), changed_index))]
                 dropdown = generate_dropdown(changed_index, df_name, state_of_display, dropdown_val)
+
         elif 'select-layout-dropdown' in changed_id and selected != '':
             df_name = saved_layouts[selected]['Data Set']
             display_button = state_of_display
             dropdown = generate_dropdown(tile, df_name, state_of_display, dropdown_val)
+
         # If update triggered due to creation of a button do not update anything
         elif all(i == 0 for i in n_clicks_click_history):
             display_button = dropdown = no_update
+
         # If the history has been selected find the value of the button pressed and get it to reset the history and
         # dropdown to that point
         else:
@@ -256,11 +258,11 @@ for x in range(4):
             history[index]['props']['n_clicks'] = 0
             display_button = history
             dropdown = generate_dropdown(changed_index, df_name, history)
-        # loads in the saved hierarchy display button and menu selections
 
         return display_button, dropdown
 
 
+# updates the hierarchy dropdown and hierarchy button path for the master data menu
 @app.callback(
     [Output({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
      Output({'type': 'hierarchy_specific_dropdown_container', 'index': 4}, 'children')],
@@ -273,14 +275,16 @@ for x in range(4):
 )
 def _print_choice_to_display_and_modify_dropdown(df_name, dropdown_val, _n_clicks_r, _n_clicks_tt,
                                                  n_clicks_click_history, state_of_display):
+
     changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
-    if changed_id == '.':
+
+    if (changed_id == '.'
+            or not search(r'\d+', changed_id)):
         raise PreventUpdate
-    # if page loaded - prevent update
+
     changed_index = None
-    if not search(r'\d+', changed_id):
-        raise PreventUpdate
-    elif 'button: ' in changed_id:
+
+    if 'button: ' in changed_id:
         for i in range(5):
             if 'button: {}'.replace("{}", str(i)) in changed_id:
                 changed_index = i
@@ -290,6 +294,7 @@ def _print_choice_to_display_and_modify_dropdown(df_name, dropdown_val, _n_click
     # Ensures that state_of_display is a list of dictionaries
     if type(state_of_display) == dict:
         state_of_display = [state_of_display]
+
     # Creates a string of names for tree navigation
     string_of_names = "root"
     for i in state_of_display:
@@ -306,9 +311,11 @@ def _print_choice_to_display_and_modify_dropdown(df_name, dropdown_val, _n_click
         else:
             display_button = []
             dropdown = generate_dropdown(changed_index, df_name)
+
     elif 'hierarchy_to_top' in changed_id or 'data-set' in changed_id:
         display_button = []
         dropdown = generate_dropdown(changed_index, df_name)
+
     elif 'hierarchy_specific_dropdown' in changed_id:
         # If dropdown has been remade, do not modify the history
         # If the node has no data (leaf node) then do not add it to history
@@ -323,9 +330,11 @@ def _print_choice_to_display_and_modify_dropdown(df_name, dropdown_val, _n_click
             display_button = state_of_display + [
                 (generate_history_button(dropdown_val, len(state_of_display), changed_index))]
             dropdown = generate_dropdown(changed_index, df_name, state_of_display, dropdown_val)
+
     # If update triggered due to creation of a button do not update anything
     elif all(i == 0 for i in n_clicks_click_history):
         display_button = dropdown = no_update
+
     # If the history has been selected find the value of the button pressed and get it to reset the history and
     # dropdown to that point
     else:
@@ -334,11 +343,11 @@ def _print_choice_to_display_and_modify_dropdown(df_name, dropdown_val, _n_click
         history[index]['props']['n_clicks'] = 0
         display_button = history
         dropdown = generate_dropdown(changed_index, df_name, history)
-    # loads in the saved hierarchy display button and menu selections
 
     return display_button, dropdown
 
 
+# swaps between displaying the SPECIFIC and LEVEL hierarchy menus
 @app.callback(
     [Output({'type': 'hierarchy_level_filter', 'index': MATCH}, 'style'),
      Output({'type': 'hierarchy_specific_filter', 'index': MATCH}, 'style')],
@@ -375,10 +384,13 @@ def _show_filter_based_on_hierarchy_toggle(hierarchy_toggle):
 def update_date_picker(df_name, input_method, fiscal_toggle, _year_button_clicks, _quarter_button_clicks,
                        _month_button_clicks, _week_button_clicks, start_year_selection, end_year_selection,
                        start_secondary_selection, end_secondary_selection, tab):
+
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
-    tile = dash.callback_context.inputs_list[0]['id']['index']
+
     if changed_id == '.':
         raise PreventUpdate
+
+    tile = dash.callback_context.inputs_list[0]['id']['index']
 
     # if "All-Time" or 'Past ___ ___' radio selected, return only hidden id placeholders
     if input_method == 'all-time' or input_method == 'to-current':
@@ -405,7 +417,6 @@ def update_date_picker(df_name, input_method, fiscal_toggle, _year_button_clicks
         year_disabled = quarter_disabled = month_disabled = week_disabled = False
         # secondary input boxes do not exist if inside of year tab - their data is None unless otherwise specified
         fringe_min = fringe_max = selected_secondary_min = selected_secondary_max = default_max = None
-
         # if tabs do not exist or the 'year' tab was requested or year type changed,
         # generate the tabs with the 'year' tab as active
         if 'radio-timeframe' in changed_id or 'date-picker-year-button' in changed_id:
@@ -427,8 +438,7 @@ def update_date_picker(df_name, input_method, fiscal_toggle, _year_button_clicks
                 dcc.Input(
                     id={'type': 'start-secondary-input', 'index': tile},
                     value=1,
-                    style={'display': 'none'})
-            ])
+                    style={'display': 'none'})])
             right_column = html.Div([
                 get_date_box(id={'type': 'end-year-input', 'index': tile},
                              value=max_year + 1,
@@ -437,8 +447,7 @@ def update_date_picker(df_name, input_method, fiscal_toggle, _year_button_clicks
                 dcc.Input(
                     id={'type': 'end-secondary-input', 'index': tile},
                     value=1,
-                    style={'display': 'none'})
-            ])
+                    style={'display': 'none'})])
 
         # if a tab was requested other than 'year', generate the default appearance of the selected tab
         elif 'n_clicks' in changed_id:
@@ -564,8 +573,8 @@ def update_date_picker(df_name, input_method, fiscal_toggle, _year_button_clicks
                               'text-align': 'center', 'position': 'relative', 'bottom': bottom}),
                 html.Div(style={'width': '40%', 'display': 'inline-block'},
                          children=right_column)
-            ], style={'width': '100%', 'height': '100%', 'margin-top': '8px'})
-        ]
+            ], style={'width': '100%', 'height': '100%', 'margin-top': '8px'})]
+
     return children, True
 
 
@@ -665,11 +674,12 @@ for x in range(4):
     )
     def _update_table(page_current, page_size, sort_by, filter, link_state, df_name, secondary_type, timeframe, fiscal_toggle,
                       start_year, end_year, start_secondary, end_secondary, num_periods, period_type, hierarchy_toggle,
-                      hierarchy_level_dropdown, state_of_display, hierarchy_graph_children,
-                      arg_value, master_secondary_type, master_timeframe, master_fiscal_toggle, master_start_year,
+                      hierarchy_level_dropdown, state_of_display, hierarchy_graph_children, arg_value,
+                      master_secondary_type, master_timeframe, master_fiscal_toggle, master_start_year,
                       master_end_year, master_start_secondary, master_end_secondary, master_num_periods,
-                      master_period_type, master_hierarchy_toggle,
-                      master_hierarchy_level_dropdown, master_state_of_display, master_hierarchy_graph_children, master_df_name):
+                      master_period_type, master_hierarchy_toggle, master_hierarchy_level_dropdown,
+                      master_state_of_display, master_hierarchy_graph_children, master_df_name):
+
         if link_state == 'fa fa-link':
             secondary_type = master_secondary_type
             timeframe = master_timeframe
@@ -710,7 +720,6 @@ for x in range(4):
         filtering_expressions = filter.split(' && ')
         for filter_part in filtering_expressions:
             col_name, operator, filter_value = split_filter_part(filter_part)
-
             if operator in ('eq', 'ne', 'lt', 'le', 'gt', 'ge'):
                 # these operators match pandas series operator method names
                 dff = dff.loc[getattr(dff[col_name], operator)(filter_value)]
@@ -732,9 +741,7 @@ for x in range(4):
                     col['direction'] == 'asc'
                     for col in sort_by
                 ],
-                inplace=False
-            )
+                inplace=False)
 
-        page = page_current
-        size = page_size
-        return dff.iloc[page * size: (page + 1) * size].to_dict('records'), math.ceil(dff.iloc[:, 0].size / page_size)
+        return dff.iloc[page_current * page_size: (page_current + 1) * page_size].to_dict('records'),\
+               math.ceil(dff.iloc[:, 0].size / page_size)
