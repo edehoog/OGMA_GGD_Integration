@@ -210,8 +210,7 @@ def get_layout_dashboard():
                         children=get_label('New'),
                         id='button-new',
                         disabled=False)
-                ], style={'border-bottom': '1px solid {}'.format(CLR['lightgray']), 'z-index': '99', 'top': '0',
-                          'display': 'inline-block', 'background-color': CLR['white']},
+                ], style={'display': 'inline-block'},
                     id='button-new-wrapper'),
                 html.Div(id='save-message-dashboard',
                          style={'display': 'inline-block', 'padding-left': '25px', 'float': 'right'}),
