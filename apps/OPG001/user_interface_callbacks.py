@@ -258,6 +258,23 @@ def _update_num_tiles(input1, input2):
     return result
 
 
+# update tab name
+@app.callback(
+    Output({'type': 'dashboard-tab', 'index': ALL}, 'children'),
+    [Input('dashboard-title', 'value')],
+    [State('tab-content-wrapper', 'data-active-tab'),
+     State({'type': 'dashboard-tab', 'index': ALL}, 'children')]
+)
+def _update_tab_title(title, active_tab, list_of_children):
+    if title == '':
+        list_of_children[active_tab] = get_label('Tab')
+    else:
+        if len(title) > 8:
+            title = title[:6] + '...'
+        list_of_children[active_tab] = title
+    return list_of_children
+
+
 # *************************************************TILE LAYOUT********************************************************
 
 # manage VIEW <-> CUSTOMIZE <--> LAYOUTS for each tab
