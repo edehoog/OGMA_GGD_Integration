@@ -305,24 +305,21 @@ def get_tile(tile):
                 html.Button(
                     [get_label('View')],
                     id={'type': 'tile-view', 'index': tile},
-                    className='tile-nav-selected',
-                    n_clicks=0),
+                    className='tile-nav tile-nav--view tile-nav--selected'),
                 dcc.Store(
                     id={'type': 'tile-view-store', 'index': tile}),
                 html.Button(
                     [get_label('Customize')],
                     id={'type': 'tile-customize', 'index': tile},
-                    className='tile-nav',
-                    n_clicks=0),
+                    className='tile-nav tile-nav--customize'),
                 html.Button(
                     [get_label('Layouts')],
                     id={'type': 'tile-layouts', 'index': tile},
-                    className='save-nav',
-                    style={'width': '80px'}),
+                    className='tile-nav tile-nav--layout'),
                 html.Button(
                     [get_label('Data')],
                     id={'type': 'tile-data', 'index': tile},
-                    className='static-tile-nav'),
+                    className='tile-nav tile-nav--data'),
                 html.I(
                     className='fa fa-link',
                     id={'type': 'tile-link', 'index': tile},
@@ -349,7 +346,7 @@ def get_tile(tile):
                         id={'type': 'graph-type-dropdown', 'index': tile},
                         clearable=False,
                         options=[{'label': get_label(i), 'value': i} for i in GRAPH_OPTIONS], value=GRAPH_OPTIONS[0],
-                        style={'max-width': '400px', 'width': '100%', 'font-size': '13px'})
+                        style={'max-width': '405px', 'width': '100%', 'font-size': '13px'})
                 ], style={'margin-left': '15px'}),
                 html.Div(
                     children=get_line_graph_menu(tile, X_AXIS_OPTIONS[0], LOADED_DFS[DATA_SETS[0]].DATA_OPTIONS[0],
@@ -606,7 +603,7 @@ def get_line_graph_menu(tile, x, y, measure_type, df_name):
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
-                    style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})])
+                    style={'display': 'inline-block', 'width': '80%', 'max-width': '330px'})])
         ], style={'margin-left': '15px'})]
 
 
@@ -677,7 +674,7 @@ def get_bar_graph_menu(tile, x, y, measure_type, df_name):
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
-                    style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})])
+                    style={'display': 'inline-block', 'width': '80%', 'max-width': '330px'})])
         ], style={'margin-left': '15px'})]
 
 
@@ -745,7 +742,7 @@ def get_scatter_graph_menu(tile, x, y, measure_type, df_name):
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
-                    style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})])
+                    style={'display': 'inline-block', 'width': '80%', 'max-width': '330px'})])
         ], style={'margin-left': '15px'})]
 
 
@@ -775,7 +772,7 @@ def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation, 
                         value=axis_measure,
                         clearable=False,
                         style={'font-size': '13px'})],
-                    style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})]),
+                    style={'display': 'inline-block', 'width': '80%', 'max-width': '330px'})]),
             html.Div([
                 html.Div([
                     html.P(
@@ -791,7 +788,7 @@ def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation, 
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
-                    style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})]),
+                    style={'display': 'inline-block', 'width': '80%', 'max-width': '330px'})]),
             html.Div([
                 html.Div([
                     html.P(

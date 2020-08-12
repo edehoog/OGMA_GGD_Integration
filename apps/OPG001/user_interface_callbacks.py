@@ -304,9 +304,9 @@ for x in range(0, 4):
             view_content_style = VIEW_CONTENT_SHOW
             customize_content_style = CUSTOMIZE_CONTENT_HIDE
             layouts_content_style = LAYOUT_CONTENT_HIDE
-            view_className = 'tile-nav-selected'
-            customize_className = 'tile-nav'
-            layouts_className = 'save-nav'
+            view_className = 'tile-nav tile-nav--view tile-nav--selected'
+            customize_className = 'tile-nav tile-nav--customize'
+            layouts_className = 'tile-nav tile-nav--layout'
 
         # if customize button was pressed, display customize content and set customize button as selected
         elif '"type":"tile-customize"}.n_clicks' in changed_id:
@@ -316,10 +316,10 @@ for x in range(0, 4):
             view_content_style = VIEW_CONTENT_HIDE
             customize_content_style = CUSTOMIZE_CONTENT_SHOW
             layouts_content_style = LAYOUT_CONTENT_HIDE
-            view_className = 'tile-nav'
-            customize_className = 'tile-nav-selected'
+            view_className = 'tile-nav tile-nav--view'
+            customize_className = 'tile-nav tile-nav--customize tile-nav--selected'
             # if the main layout was updated by DELETE or NEW or page loaded (meaning changed_id == '.'), prevent update
-            layouts_className = 'save-nav'
+            layouts_className = 'tile-nav tile-nav--layout'
             # if layouts button was pressed, display layouts content and set layouts button as selected
 
         elif '"type":"tile-layouts"}.n_clicks' in changed_id:
@@ -329,9 +329,9 @@ for x in range(0, 4):
             view_content_style = VIEW_CONTENT_HIDE
             customize_content_style = CUSTOMIZE_CONTENT_HIDE
             layouts_content_style = LAYOUT_CONTENT_SHOW
-            view_className = 'tile-nav'
-            customize_className = 'tile-nav'
-            layouts_className = 'save-nav-selected'
+            view_className = 'tile-nav tile-nav--view'
+            customize_className = 'tile-nav tile-nav--customize'
+            layouts_className = 'tile-nav tile-nav--layout tile-nav--selected'
 
         # if the main layout was updated by DELETE or NEW or page loaded (meaning changed_id == '.'), prevent update
         else:
