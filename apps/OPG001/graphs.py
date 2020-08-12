@@ -7,6 +7,8 @@ contains functions to generate graphs
 ######################################################################################################################
 
 # External Packages
+from _datetime import datetime
+
 import plotly.express as px
 import dash_core_components as dcc
 import dash_table
@@ -107,6 +109,7 @@ def get_line_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierar
             title = '{}: {} vs {}'.format(hierarchy_specific_dropdown, arg_value[1],
                                           get_label('Time')) if hierarchy_specific_dropdown else '{}: {} vs {}'.format(
                 hierarchy_path[-1], arg_value[1], get_label('Time'))
+        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
         fig = px.line(
             title=title,
@@ -175,6 +178,7 @@ def get_line_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pa
             else:
                 # Root's children graph title
                 title = '{}: {} vs {}'.format(get_label("Root's Children"), arg_value[1], get_label('Time'))
+        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
         fig = px.line(
             title=title,
@@ -248,6 +252,7 @@ def get_scatter_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hie
             title = '{}: {} vs {}'.format(hierarchy_specific_dropdown, arg_value[1],
                                           get_label('Time')) if hierarchy_specific_dropdown else '{}: {} vs {}'.format(
                 hierarchy_path[-1], arg_value[1], get_label('Time'))
+        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
         fig = px.scatter(
             title=title,
@@ -317,6 +322,7 @@ def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy
                 # Root's children graph title
                 title = '{}\'s {}: {} vs {}'.format(get_label('Root'), get_label('Children'), arg_value[1],
                                                     get_label('Time'))
+        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
         fig = px.scatter(
             title=title,
@@ -393,6 +399,7 @@ def get_bar_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierarc
                 title = '{}: {} vs {}'.format(hierarchy_specific_dropdown, arg_value[1], get_label(
                     'Time')) if hierarchy_specific_dropdown else '{}: {} vs {}'.format(hierarchy_path[-1], arg_value[1],
                                                                                        get_label('Time'))
+        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
         group_by_item = arg_value[0] != 'Variable Names'
 
@@ -473,6 +480,7 @@ def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pat
                 else:
                     # Root's children graph title
                     title = '{}: {} vs {}'.format(get_label("Root's Children"), arg_value[1], get_label('Root'))
+        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
         # Axis and color logic
         if not group_by_item:
@@ -558,6 +566,7 @@ def get_box_plot_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy
             title = '{}: {} {}'.format(hierarchy_specific_dropdown, arg_value[0], get_label('Distribution')) \
                 if hierarchy_specific_dropdown else '{}: {} {}'.format(
                 hierarchy_path[-1], arg_value[0], get_label('Distribution'))
+        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
         fig = px.box(
             title=title,
@@ -638,6 +647,7 @@ def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path,
             else:
                 # Roots children graph title
                 title = '{}: {} {}'.format(get_label("Root's Children"), arg_value[0], get_label('Distribution'))
+        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
         fig = px.box(
             title=title,
@@ -713,7 +723,9 @@ def get_table_figure(arg_value, df, tile, tile_title):
             html.Plaintext(tile_title,
                            style={'font-family': 'Open Sans, verdana, arial, sans-serif', 'font-size': '17px',
                                   'fill': 'rgb(42, 63, 95)', 'opacity': '1', 'font-weight': 'normal',
-                                  'white-space': 'pre', 'position': 'relative', 'left': '20px'}),
+                                  'white-space': 'pre', 'position': 'relative', 'left': '20px', 'margin': 'unset'}),
+            html.Sub('Data Accessed on {}'.format(datetime.date(datetime.now())),
+                     style={'position': 'relative', 'left': '20px'}),
             dash_table.DataTable(
                 id={'type': 'datatable', 'index': tile},
                 columns=columns_for_dash_table,
@@ -741,12 +753,11 @@ def get_table_figure(arg_value, df, tile, tile_title):
 
 
 # update graph internal - can be called from callbacks or programatically
-def __update_graph(df_name, graph_options, graph_type, graph_title,  num_periods,
+def __update_graph(df_name, graph_options, graph_type, graph_title, num_periods,
                    period_type,
                    hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children,
                    state_of_display, secondary_type, timeframe,
                    fiscal_toggle, start_year, end_year, start_secondary, end_secondary):
-
     # Creates a hierarchy trail from the display
     if type(state_of_display) == dict:
         state_of_display = [state_of_display]
