@@ -188,7 +188,7 @@ Children of,fr,Les Enfants de
 Tab,en,Tab
 Tab,fr,Onglet
 Layouts,en,Layouts
-Layouts,fr,Dispositions
+Layouts,fr,Mise en Page
 Save a layout,en,Save a layout:
 Save a layout,fr,Enregistrer une mise en page:
 Select a saved layout,en,Select a saved layout:
@@ -217,3 +217,5 @@ The following tiles have no title:,en,The following tiles have no title:
 The following tiles have no title:,fr,Les tuiles suivantes n'ont pas de titre:
 Please enter a dashboard title.,en,Please enter a dashboard title.
 Please enter a dashboard title.,fr,Veuillez saisir un titre de tableau de bord.
+Data Set,en,Data Set
+Data Set,fr,Base de Données

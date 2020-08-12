@@ -69,13 +69,12 @@ class DataSet:
                                 'Hierarchy One -4': 'H5',
                                 'Hierarchy One Leaf': 'H6'})
 
-        self.HIERARCHY_LEVELS = []
-
+        self.HIERARCHY_LEVELS = ['H{}'.format(i + 1) for i in range(6)]
         # Include only levels with content
-        for j in range(6):
-            hierarchy_level = 'H{}'.format(j + 1)
-            if len(df[hierarchy_level].unique()) != 1 and df[hierarchy_level].unique() is not None:
-                self.HIERARCHY_LEVELS.append(hierarchy_level)
+        # for j in range(6):
+        #     hierarchy_level = 'H{}'.format(j + 1)
+        #     if len(df[hierarchy_level].unique()) != 1 and df[hierarchy_level].unique() is not None:
+        #         self.HIERARCHY_LEVELS.append(hierarchy_level)
 
         # If we are dealing with links in the future we must format them as follows and edit the table drawer
         # dataframe_table.Link = list(map(lambda x: '[Link]({})'.format(x), dataframe_table.Link))
@@ -144,6 +143,7 @@ class DataSet:
         self.DF = df
 
         self.TREE = None
+        self.VARIABLE_TREE = None
 
     # Helper function for the tree generator
     def filter_list(self, hierarchy_path):
@@ -154,9 +154,9 @@ class DataSet:
         return filtered_df
 
     # Takes in a dataframe with the hierarchy structure and returns a tree
-    def generate_tree(self, hierarchy_levels_tree, df_name):
-        # This line assumes the hierarchy is the beginning columns
-        hierarchy_names = list(self.DF)[2:hierarchy_levels_tree]  # Holds the headers of each of the hierarchy levels
+    def generate_tree(self, hierarchy_levels_tree, first_col_index):
+        # Holds the headers of each of the hierarchy levels
+        hierarchy_names = list(self.DF)[first_col_index:(hierarchy_levels_tree + first_col_index)]
 
         generated_tree = Tree()
 
@@ -208,7 +208,7 @@ class DataSet:
         for x in generated_tree.all_nodes_itr():
             options = [{'label': i.tag, 'value': i.tag} for i in generated_tree.children(x.identifier)]
             x.data = options
-        self.TREE = generated_tree
+        return generated_tree
 
 
 # **************************************DATA MANIPULATION FUNCTIONS****************************************************
@@ -357,6 +357,8 @@ def customize_menu_filter(dff, measure_type, variable_names):
     temp_df = pd.DataFrame()
     for i in variable_names:
         temp_df = temp_df.append(filtered_df[filtered_df['Variable Name'] == i])
+    bool_series = pd.isnull(temp_df['Variable Name Qualifier'])
+    temp_df = temp_df[bool_series]
     filtered_df = temp_df
     return filtered_df
 
@@ -396,7 +398,7 @@ LANGUAGE = 'en'
 
 # *********************************************DATAFRAME OPERATIONS***************************************************
 
-DATA_SETS = ['OPG001_2016-17_Week_v2.xlsx', 'OPG001_2016-17_Day_v2.xlsx']
+DATA_SETS = ['OPG001_2016-17_Week_v3.xlsx']
 
 LOADED_DFS = {}
 
@@ -404,4 +406,5 @@ for i in DATA_SETS:
     # Load data frame and extract data
     LOADED_DFS[i] = DataSet(i)
     # Build hierarchy tree
-    LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS) + 2, i)
+    LOADED_DFS[i].TREE = LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS), 2)
+    LOADED_DFS[i].VARIABLE_TREE = LOADED_DFS[i].generate_tree(3, 8)
