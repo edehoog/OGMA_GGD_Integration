@@ -200,7 +200,7 @@ def get_layout_dashboard():
                     className='boxadd',
                     id='tab-add')],
                 style={'border-bottom': '1px solid {}'.format(CLR['lightgray']), 'z-index': '99', 'width': '100%',
-                       'background-color': CLR['background1'], 'display': 'flex'}),
+                       'background-color': CLR['background1'], 'display': 'flex', 'min-height': '30px'}),
             # master nav bar
             html.Header([
                 html.Div([
