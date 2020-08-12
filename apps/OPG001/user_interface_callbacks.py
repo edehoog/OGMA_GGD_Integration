@@ -52,7 +52,7 @@ from apps.OPG001.saving_functions import saved_layouts, delete_layout, save_layo
 @app.callback(Output('page-content', 'children'),
               [Input('url', 'href')],
               [State('url', 'pathname'), State('url', 'search')])
-def generate_layout(href, pathname, query_string):
+def _generate_layout(href, pathname, query_string):
     # print('HREF:', href)
     # print('PATHAME:', pathname)
     # print('SEARCH:', query_string)
@@ -249,7 +249,7 @@ def _change_tab(tab_clicks, tab_close_clicks, _tab_add_nclicks,
     [Input('num-tiles-2', 'data-num-tiles'),
      Input('num-tiles-3', 'data-num-tiles')]
 )
-def update_num_tiles(input1, input2):
+def _update_num_tiles(input1, input2):
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
     if 'num-tiles-2' in changed_id:
         result = input1
@@ -280,8 +280,8 @@ for x in range(0, 4):
          State({'type': 'tile-layouts', 'index': x}, 'className')]
     )
     def _switch_tile_tab(_view_clicks, _customize_clicks, _layouts_clicks, view_content_style_state,
-                         customize_content_style_state, layouts_content_style_state,
-                         view_state, customize_state, layouts_state):
+                         customize_content_style_state, layouts_content_style_state, view_state, customize_state,
+                         layouts_state):
         """
         :param _view_clicks: Detects the user clicking the VIEW button
         :param _customize_clicks: Detects the user clicking the CUSTOMIZE button
@@ -643,112 +643,67 @@ for x in range(4):
 # Tile saving
 for y in range(0, 4):
     @app.callback(
-        [  # save message
-            Output({'type': 'save-message', 'index': y}, 'children'),
-            # saved-graphs, saved layouts options
-            Output({'type': 'select-layout-dropdown', 'index': y}, 'options'),
-            # remove, delete layout options
-            Output({'type': 'delete-layout-dropdown', 'index': y}, 'options'),
-            # layout-div, dropdown that holds all of the saved layouts options
-            Output({'type': 'select-layout-dropdown-div', 'index': y}, 'children'),
-            # delete-layout, drop down that holds all of the saved layouts for deleting
-            Output({'type': 'delete-layout-dropdown-div', 'index': y}, 'children'),
-        ],
-        [  # save, the save button
-            Input({'type': 'save-button', 'index': ALL}, 'n_clicks'),
-            # confirm delete button
-            Input({'type': 'confirm-delete-button', 'index': ALL}, 'n_clicks')
-        ],
-        [
-            State({'type': 'select-layout-dropdown', 'index': y}, 'options'),
-            # remove, graph to remove
-            State({'type': 'delete-layout-dropdown', 'index': ALL}, 'value'),
-            # the inputs that make the unique layout, these will be different due to the different data and set up
-            # tile title
-            State({'type': 'tile-title', 'index': ALL}, 'value'),
-            # Link state
-            State({'type': 'tile-link', 'index': y}, 'className'),
-            # ---------------------------------------------------
-            # Data set info
-            State({'type': 'data-set', 'index': y}, 'value'),
-            State({'type': 'data-set', 'index': 4}, 'value'),
-            # From customize tab
-            # graph type
-            State({'type': 'graph-type-dropdown', 'index': y}, 'value'),
-            # x-axis args_list[0], y-axis args_list[1], measure type args_list[3]
-            State({'type': 'args-value: {}'.replace("{}", str(y)), 'index': ALL}, 'value'),
-            # ---------------------------------------------------
-            # from data menu master
-            # year start
-            State({'type': 'start-year-input', 'index': 4}, 'value'),
-            # year end
-            State({'type': 'end-year-input', 'index': 4}, 'value'),
-            # hierarchy toggle
-            State({'type': 'hierarchy-toggle', 'index': 4}, 'value'),
-            # level filter
-            State({'type': 'hierarchy_level_dropdown', 'index': 4}, 'value'),
-            # specific dropdown
-            State({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'value'),
-            # hierarchy display list
-            State({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
-            State({'type': 'graph_children_toggle', 'index': 4}, 'value'),
-            State({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'options'),
-            # fiscal year toggle
-            State({'type': 'fiscal-year-toggle', 'index': 4}, 'value'),
-            # radio time frame
-            State({'type': 'radio-timeframe', 'index': 4}, 'value'),
-            # secondary input start (week, quarter, month)
-            State({'type': 'start-secondary-input', 'index': 4}, 'value'),
-            # secondary input end (week, quarter, month)
-            State({'type': 'end-secondary-input', 'index': 4}, 'value'),
-            # last x time period
-            State({'type': 'num-periods', 'index': 4}, 'value'),
-            # time period
-            State({'type': 'period-type', 'index': 4}, 'value'),
-            # tab
-            State({'type': 'start-year-input', 'index': 4}, 'name'),
-            # ---------------------------------------------------
-            # from data menu for followers
-            # year start
-            State({'type': 'start-year-input', 'index': y}, 'value'),
-            # year end
-            State({'type': 'end-year-input', 'index': y}, 'value'),
-            # hierarchy toggle
-            State({'type': 'hierarchy-toggle', 'index': y}, 'value'),
-            # level filter value
-            State({'type': 'hierarchy_level_dropdown', 'index': y}, 'value'),
-            # specific dropdown value
-            State({'type': 'hierarchy_specific_dropdown', 'index': y}, 'value'),
-            # hierarchy display list
-            State({'type': 'hierarchy_display_button', 'index': y}, 'children'),
-            State({'type': 'graph_children_toggle', 'index': y}, 'value'),
-            State({'type': 'hierarchy_specific_dropdown', 'index': y}, 'options'),
-            # fiscal year toggle
-            State({'type': 'fiscal-year-toggle', 'index': y}, 'value'),
-            # radio time frame
-            State({'type': 'radio-timeframe', 'index': y}, 'value'),
-            # secondary input start (week, quarter, month)
-            State({'type': 'start-secondary-input', 'index': y}, 'value'),
-            # secondary input end (week, quarter, month)
-            State({'type': 'end-secondary-input', 'index': y}, 'value'),
-            # last x time period
-            State({'type': 'num-periods', 'index': y}, 'value'),
-            # time period
-            State({'type': 'period-type', 'index': y}, 'value'),
-            # tab
-            State({'type': 'start-year-input', 'index': y}, 'name')
-        ]
+        # LAYOUT components
+        [Output({'type': 'save-message', 'index': y}, 'children'),
+         Output({'type': 'select-layout-dropdown', 'index': y}, 'options'),
+         Output({'type': 'delete-layout-dropdown', 'index': y}, 'options'),
+         Output({'type': 'select-layout-dropdown-div', 'index': y}, 'children'),
+         Output({'type': 'delete-layout-dropdown-div', 'index': y}, 'children')],
+        [Input({'type': 'save-button', 'index': ALL}, 'n_clicks'),
+         Input({'type': 'confirm-delete-button', 'index': ALL}, 'n_clicks')],
+        [State({'type': 'select-layout-dropdown', 'index': y}, 'options'),
+         State({'type': 'delete-layout-dropdown', 'index': ALL}, 'value'),
+         # Tile features
+         State({'type': 'tile-title', 'index': ALL}, 'value'),
+         State({'type': 'tile-link', 'index': y}, 'className'),
+         State({'type': 'graph-type-dropdown', 'index': y}, 'value'),
+         State({'type': 'args-value: {}'.replace("{}", str(y)), 'index': ALL}, 'value'),
+         # Data set states
+         State({'type': 'data-set', 'index': y}, 'value'),
+         State({'type': 'data-set', 'index': 4}, 'value'),
+         # master data menu states
+         State({'type': 'start-year-input', 'index': 4}, 'value'),
+         State({'type': 'end-year-input', 'index': 4}, 'value'),
+         State({'type': 'hierarchy-toggle', 'index': 4}, 'value'),
+         State({'type': 'hierarchy_level_dropdown', 'index': 4}, 'value'),
+         State({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'value'),
+         State({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
+         State({'type': 'graph_children_toggle', 'index': 4}, 'value'),
+         State({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'options'),
+         State({'type': 'fiscal-year-toggle', 'index': 4}, 'value'),
+         State({'type': 'radio-timeframe', 'index': 4}, 'value'),
+         State({'type': 'start-secondary-input', 'index': 4}, 'value'),
+         State({'type': 'end-secondary-input', 'index': 4}, 'value'),
+         State({'type': 'num-periods', 'index': 4}, 'value'),
+         State({'type': 'period-type', 'index': 4}, 'value'),
+         State({'type': 'start-year-input', 'index': 4}, 'name'),
+         # tile data menu states
+         State({'type': 'start-year-input', 'index': y}, 'value'),
+         State({'type': 'end-year-input', 'index': y}, 'value'),
+         State({'type': 'hierarchy-toggle', 'index': y}, 'value'),
+         State({'type': 'hierarchy_level_dropdown', 'index': y}, 'value'),
+         State({'type': 'hierarchy_specific_dropdown', 'index': y}, 'value'),
+         State({'type': 'hierarchy_display_button', 'index': y}, 'children'),
+         State({'type': 'graph_children_toggle', 'index': y}, 'value'),
+         State({'type': 'hierarchy_specific_dropdown', 'index': y}, 'options'),
+         State({'type': 'fiscal-year-toggle', 'index': y}, 'value'),
+         State({'type': 'radio-timeframe', 'index': y}, 'value'),
+         State({'type': 'start-secondary-input', 'index': y}, 'value'),
+         State({'type': 'end-secondary-input', 'index': y}, 'value'),
+         State({'type': 'num-periods', 'index': y}, 'value'),
+         State({'type': 'period-type', 'index': y}, 'value'),
+         State({'type': 'start-year-input', 'index': y}, 'name')]
     )
-    def save_graph(save_clicks, delete_clicks, select_layout_options, remove_layout, graph_title, link_state, df_name,
-                   master_df_name, graph_type, args_list,
-                   master_year_start, master_year_end, master_hierarchy_toggle, master_hierarchy_level_dropdown,
-                   master_hierarchy_specific_dropdown, master_state_of_display, master_graph_children_toggle,
-                   master_hierarchy_specific_dropdown_options, master_fiscal_toggle,
-                   master_input_method, master_secondary_start, master_secondary_end, master_x_time_period,
-                   master_period_type, master_tab, year_start, year_end, hierarchy_toggle, hierarchy_level_dropdown,
-                   hierarchy_specific_dropdown, state_of_display, graph_children_toggle,
-                   hierarchy_specific_dropdown_options, fiscal_toggle, input_method, secondary_start,
-                   secondary_end, x_time_period, period_type, tab):
+    def _save_tile(save_clicks, delete_clicks, select_layout_options, remove_layout, graph_title, link_state,
+                   graph_type, args_list, df_name, master_df_name, master_year_start, master_year_end,
+                   master_hierarchy_toggle, master_hierarchy_level_dropdown, master_hierarchy_specific_dropdown,
+                   master_state_of_display, master_graph_children_toggle, master_hierarchy_specific_dropdown_options,
+                   master_fiscal_toggle, master_input_method, master_secondary_start, master_secondary_end,
+                   master_x_time_period, master_period_type, master_tab, year_start, year_end, hierarchy_toggle,
+                   hierarchy_level_dropdown, hierarchy_specific_dropdown, state_of_display, graph_children_toggle,
+                   hierarchy_specific_dropdown_options, fiscal_toggle, input_method, secondary_start, secondary_end,
+                   x_time_period, period_type, tab):
+
         if link_state == 'fa fa-link':
             fiscal_toggle = master_fiscal_toggle
             year_start = master_year_start
@@ -921,12 +876,12 @@ for y in range(0, 4):
      State({'type': 'period-type', 'index': ALL}, 'value'),
      State({'type': 'start-year-input', 'index': ALL}, 'name')]
 )
-def save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashboard_title, graph_title, tile_index,
-                   link_state, graph_type,
-                   args_list_0, args_list_1, args_list_2, args_list_3, year_start, year_end, hierarchy_toggle,
-                   hierarchy_level_dropdown, hierarchy_specific_dropdown, state_of_display, graph_children_toggle,
-                   hierarchy_specific_dropdown_options, fiscal_toggle, input_method,
-                   secondary_start, secondary_end, x_time_period, period_type, tab):
+def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashboard_title, graph_title, tile_index,
+                    link_state, graph_type, args_list_0, args_list_1, args_list_2, args_list_3, year_start, year_end,
+                    hierarchy_toggle, hierarchy_level_dropdown, hierarchy_specific_dropdown, state_of_display,
+                    graph_children_toggle, hierarchy_specific_dropdown_options, fiscal_toggle, input_method,
+                    secondary_start, secondary_end, x_time_period, period_type, tab):
+
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
     if changed_id == '.':
@@ -1046,41 +1001,26 @@ def save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashboa
 # load tile layout
 for y in range(0, 4):
     @app.callback(
-        [  # data set
-            Output({'type': 'data-set', 'index': y}, 'value'),
-            # From customize tab
-            # graph type
-            Output({'type': 'graph-type-dropdown', 'index': y}, 'value'),
-            # ---------------------------------------------------
-            # from data menu for followers
-            Output({'type': 'radio-timeframe', 'index': y}, 'value'),
-            Output({'type': 'num-periods', 'index': y}, 'value'),
-            Output({'type': 'period-type', 'index': y}, 'value'),
-            # year type
-            Output({'type': 'fiscal-year-toggle', 'index': y}, 'value'),
-            # tab (division type)
-            Output({'type': 'start-year-input', 'index': y}, 'name'),
-            # Hierarchy toggle
-            Output({'type': 'hierarchy-toggle', 'index': y}, 'value'),
-            # level filter value
-            Output({'type': 'hierarchy_level_dropdown', 'index': y}, 'value'),
-            Output({'type': 'hierarchy_display_button_wrapper', 'index': y}, 'children'),
-            Output({'type': 'graph_children_toggle', 'index': y}, 'value'),
-            Output({'type': 'hierarchy_specific_dropdown', 'index': y}, 'options'),
-            # start of year
-            Output({'type': 'start-year-input', 'index': y}, 'value'),
-            # end of year
-            Output({'type': 'end-year-input', 'index': y}, 'value'),
-            # secondary start
-            Output({'type': 'start-secondary-input', 'index': y}, 'value'),
-            # secondary end
-            Output({'type': 'end-secondary-input', 'index': y}, 'value'),
-            # graph title
-            Output({'type': 'tile-title', 'index': y}, 'value')
-        ],
-        [  # selected layout
-            Input({'type': 'select-layout-dropdown', 'index': y}, 'value')])
-    def load_layout(selected_layout):
+        [Output({'type': 'data-set', 'index': y}, 'value'),
+         Output({'type': 'graph-type-dropdown', 'index': y}, 'value'),
+         Output({'type': 'radio-timeframe', 'index': y}, 'value'),
+         Output({'type': 'num-periods', 'index': y}, 'value'),
+         Output({'type': 'period-type', 'index': y}, 'value'),
+         Output({'type': 'fiscal-year-toggle', 'index': y}, 'value'),
+         Output({'type': 'start-year-input', 'index': y}, 'name'),
+         Output({'type': 'hierarchy-toggle', 'index': y}, 'value'),
+         Output({'type': 'hierarchy_level_dropdown', 'index': y}, 'value'),
+         Output({'type': 'hierarchy_display_button_wrapper', 'index': y}, 'children'),
+         Output({'type': 'graph_children_toggle', 'index': y}, 'value'),
+         Output({'type': 'hierarchy_specific_dropdown', 'index': y}, 'options'),
+         Output({'type': 'start-year-input', 'index': y}, 'value'),
+         Output({'type': 'end-year-input', 'index': y}, 'value'),
+         Output({'type': 'start-secondary-input', 'index': y}, 'value'),
+         Output({'type': 'end-secondary-input', 'index': y}, 'value'),
+         Output({'type': 'tile-title', 'index': y}, 'value')],
+        [Input({'type': 'select-layout-dropdown', 'index': y}, 'value')])
+    def _load_tile_layout(selected_layout):
+
         changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
         if changed_id == '.' or selected_layout is None:
