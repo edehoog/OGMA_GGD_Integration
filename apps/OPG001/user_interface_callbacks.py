@@ -920,8 +920,8 @@ def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashbo
             x_time_period_save = x_time_period[num]
             period_type_save = period_type[num]
             tab_save = tab[num]
-            graph_children_toggle = graph_children_toggle[num]
-            hierarchy_specific_dropdown_options = hierarchy_specific_dropdown_options[num]
+            graph_children_toggle_save = graph_children_toggle[num]
+            hierarchy_specific_dropdown_options_save = hierarchy_specific_dropdown_options[num]
             if num == 0:
                 args_list = args_list_0_save
             elif num == 1:
@@ -961,8 +961,8 @@ def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashbo
                                          'Selected Tab': tab_save,
                                          'Hierarchy Toggle': hierarchy_toggle_save,
                                          'Hiearchy Specific Value': hierarchy_specific_dropdown_save,
-                                         'Hierarchy Graph All Toggle': graph_children_toggle,
-                                         'Hierarchy Dropdown Options': hierarchy_specific_dropdown_options,
+                                         'Hierarchy Graph All Toggle': graph_children_toggle_save,
+                                         'Hierarchy Dropdown Options': hierarchy_specific_dropdown_options_save,
                                          'Tile Index': tile_index_save,
                                          'State Of Display': state_of_display_save,
                                          'Graph Title:': graph_title_save,
