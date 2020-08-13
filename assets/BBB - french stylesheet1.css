@@ -1,8 +1,17 @@
 /* Table of contents
 ––––––––––––––––––––––––––––––––––––––––––––––––––
+- Master Nav
 - Tile Nav
 - Table
 */
+
+
+/* Master Nav
+–––––––––––––––––––––––––––––––––––––––––––––––––– */
+
+.master-nav {
+    width: 87px;
+}
 
 
 /* Tile Nav
