@@ -27,7 +27,8 @@ def save_layout_state(name, attributes):
     :param attributes: meta data that defines the unique layout to be saved
     :param name: the title of the layout (graph title)
     """
-    saved_layouts[name] = attributes
+    if attributes:
+        saved_layouts[name] = attributes
 
 
 # maps the name of the dashboard to the dashboard attributes you want to store
@@ -36,7 +37,8 @@ def save_dashboard_state(name, attributes):
     :param attributes: list of all of the attributes that defines the unique layout to be saved
     :param name: the title of the layout (graph title)
     """
-    saved_dashboards[name] = attributes
+    if attributes:
+        saved_dashboards[name] = attributes
 
 
 # maps the tile with its attributes
@@ -112,9 +114,11 @@ def save_layout_to_file(layouts):
     :param layouts: the dictionary containing all of the saved layouts
     """
     j = json.dumps(layouts, sort_keys=True)
-    with open('apps/OPG001/saved_layouts.json', 'w') as file:
-        file.write(j)
-        file.close()
+    print('j {}'.format(j))
+    if j:
+        with open('apps/OPG001/saved_layouts.json', 'w') as file:
+            file.write(j)
+            file.close()
 
 
 def save_layout_to_db(graph_title):

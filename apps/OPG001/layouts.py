@@ -106,7 +106,7 @@ def get_data_menu(tile, df_name):
             html.Div(get_data_set_picker(tile)),
             html.Div(get_hierarchy_layout(tile, df_name)),
             html.Div(get_date_picker(tile, df_name))
-        ], style={'width': '260px', 'height': '670px', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})]
+        ], style={'width': '260px', 'height': '800px', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})]
 
 
 # ****************************************************TAB LAYOUT******************************************************
@@ -134,7 +134,7 @@ def get_default_tab_content():
                 style={'overflow-x': 'hidden', 'overflow-y': 'hidden'},
                 className='graph-container')],
             id='div-body-wrapper',
-            className='div-body-wrapper flex-div-body-wrapper')]
+            className='flex-div-body-wrapper')]
 
 
 # *************************************************DASHBOARD LAYOUT***************************************************
@@ -200,7 +200,7 @@ def get_layout_dashboard():
                     className='boxadd',
                     id='tab-add')],
                 style={'border-bottom': '1px solid {}'.format(CLR['lightgray']), 'z-index': '99', 'width': '100%',
-                       'background-color': CLR['background1'], 'display': 'flex'}),
+                       'background-color': CLR['background1'], 'display': 'flex', 'min-height': '30px'}),
             # master nav bar
             html.Header([
                 html.Div([
@@ -219,7 +219,7 @@ def get_layout_dashboard():
                              dcc.Dropdown(id='delete-dashboard',
                                           options=[{'label': key, 'value': key} for key in saved_dashboards],
                                           clearable=False,
-                                          style={'width': '300px', 'font-size': '13px'},
+                                          style={'width': '250px', 'font-size': '13px'},
                                           value='',
                                           placeholder=get_label('Delete a dashboard layout...'))
                          ], style={'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'}),
@@ -233,10 +233,7 @@ def get_layout_dashboard():
                     id='dashboard-title',
                     placeholder=get_label('Enter Dashboard Title'),
                     value='',
-                    style={'height': '30px', 'display': 'inline-block', 'margin': '0 0 0 10px', 'border': '0',
-                           'border-bottom': '1px solid #bbb', 'border-radius': '0', 'font-size': '13px',
-                           'text-align': 'center', 'background-color': 'transparent', 'padding': '0',
-                           'float': 'right'}),
+                    className='dashboard-title'),
             ], style={'border-bottom': '1px solid {}'.format(CLR['lightgray']),
                       'z-index': '99', 'width': '100%', 'top': '0',
                       'background-color': CLR['white']},
@@ -299,30 +296,25 @@ def get_tile(tile):
                     id={'type': 'tile-title', 'index': tile},
                     placeholder=get_label('Enter Graph Title'),
                     value='',
-                    style={'height': '30px', 'display': 'inline-block', 'margin': '0 0 0 10px',
-                           'border': '0', 'border-bottom': '1px solid #bbb', 'border-radius': '0', 'font-size': '13px',
-                           'text-align': 'center', 'background-color': 'transparent', 'padding': '0'}),
+                    className='tile-title'),
                 html.Button(
                     [get_label('View')],
                     id={'type': 'tile-view', 'index': tile},
-                    className='tile-nav-selected',
-                    n_clicks=0),
+                    className='tile-nav tile-nav--view tile-nav--selected'),
                 dcc.Store(
                     id={'type': 'tile-view-store', 'index': tile}),
                 html.Button(
                     [get_label('Customize')],
                     id={'type': 'tile-customize', 'index': tile},
-                    className='tile-nav',
-                    n_clicks=0),
+                    className='tile-nav tile-nav--customize'),
                 html.Button(
                     [get_label('Layouts')],
                     id={'type': 'tile-layouts', 'index': tile},
-                    className='save-nav',
-                    style={'width': '80px'}),
+                    className='tile-nav tile-nav--layout'),
                 html.Button(
                     [get_label('Data')],
                     id={'type': 'tile-data', 'index': tile},
-                    className='static-tile-nav'),
+                    className='tile-nav tile-nav--data'),
                 html.I(
                     className='fa fa-link',
                     id={'type': 'tile-link', 'index': tile},
@@ -349,7 +341,7 @@ def get_tile(tile):
                         id={'type': 'graph-type-dropdown', 'index': tile},
                         clearable=False,
                         options=[{'label': get_label(i), 'value': i} for i in GRAPH_OPTIONS], value=GRAPH_OPTIONS[0],
-                        style={'max-width': '400px', 'width': '100%', 'font-size': '13px'})
+                        style={'max-width': '405px', 'width': '100%', 'font-size': '13px'})
                 ], style={'margin-left': '15px'}),
                 html.Div(
                     children=get_line_graph_menu(tile, X_AXIS_OPTIONS[0], LOADED_DFS[DATA_SETS[0]].DATA_OPTIONS[0],
@@ -400,7 +392,11 @@ def get_tile(tile):
             ], style=LAYOUT_CONTENT_HIDE, id={'type': 'tile-layouts-content', 'index': tile},
                 className='customize-content')
         ], style={'flex-direction': 'column'},
-            className='flex-container fill-container')
+            className='flex-container fill-container'),
+        html.Div(
+            id={'type': 'set-dropdown-options-trigger', 'index': tile},
+            style={'display': 'none'},
+        )
     ], className='tile-container',
         id={'type': 'tile', 'index': tile},
         style={'z-index': '{}'.replace("{}", str(tile))})]
@@ -606,7 +602,7 @@ def get_line_graph_menu(tile, x, y, measure_type, df_name):
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
-                    style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})])
+                    style={'display': 'inline-block', 'width': '80%', 'max-width': '330px'})])
         ], style={'margin-left': '15px'})]
 
 
@@ -677,7 +673,7 @@ def get_bar_graph_menu(tile, x, y, measure_type, df_name):
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
-                    style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})])
+                    style={'display': 'inline-block', 'width': '80%', 'max-width': '330px'})])
         ], style={'margin-left': '15px'})]
 
 
@@ -745,7 +741,7 @@ def get_scatter_graph_menu(tile, x, y, measure_type, df_name):
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
-                    style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})])
+                    style={'display': 'inline-block', 'width': '80%', 'max-width': '330px'})])
         ], style={'margin-left': '15px'})]
 
 
@@ -775,7 +771,7 @@ def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation, 
                         value=axis_measure,
                         clearable=False,
                         style={'font-size': '13px'})],
-                    style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})]),
+                    style={'display': 'inline-block', 'width': '80%', 'max-width': '330px'})]),
             html.Div([
                 html.Div([
                     html.P(
@@ -791,7 +787,7 @@ def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation, 
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
-                    style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})]),
+                    style={'display': 'inline-block', 'width': '80%', 'max-width': '330px'})]),
             html.Div([
                 html.Div([
                     html.P(
