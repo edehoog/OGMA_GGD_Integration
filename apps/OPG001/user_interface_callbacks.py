@@ -159,6 +159,7 @@ def _unlock_new_button(graph_options, disabled):
 )
 def _change_tab(tab_clicks, tab_close_clicks, _tab_add_nclicks,
                 tab_content, active_tab, data, tab_toggle_children, new_disabled):
+
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
     # if page loaded (changed_id == '.') or new button is disabled, prevent update
@@ -320,9 +321,9 @@ for x in range(0, 4):
             view_content_style = VIEW_CONTENT_SHOW
             customize_content_style = CUSTOMIZE_CONTENT_HIDE
             layouts_content_style = LAYOUT_CONTENT_HIDE
-            view_className = 'tile-nav-selected'
-            customize_className = 'tile-nav'
-            layouts_className = 'save-nav'
+            view_className = 'tile-nav tile-nav--view tile-nav--selected'
+            customize_className = 'tile-nav tile-nav--customize'
+            layouts_className = 'tile-nav tile-nav--layout'
 
         # if customize button was pressed, display customize content and set customize button as selected
         elif '"type":"tile-customize"}.n_clicks' in changed_id:
@@ -332,10 +333,10 @@ for x in range(0, 4):
             view_content_style = VIEW_CONTENT_HIDE
             customize_content_style = CUSTOMIZE_CONTENT_SHOW
             layouts_content_style = LAYOUT_CONTENT_HIDE
-            view_className = 'tile-nav'
-            customize_className = 'tile-nav-selected'
+            view_className = 'tile-nav tile-nav--view'
+            customize_className = 'tile-nav tile-nav--customize tile-nav--selected'
             # if the main layout was updated by DELETE or NEW or page loaded (meaning changed_id == '.'), prevent update
-            layouts_className = 'save-nav'
+            layouts_className = 'tile-nav tile-nav--layout'
             # if layouts button was pressed, display layouts content and set layouts button as selected
 
         elif '"type":"tile-layouts"}.n_clicks' in changed_id:
@@ -345,9 +346,9 @@ for x in range(0, 4):
             view_content_style = VIEW_CONTENT_HIDE
             customize_content_style = CUSTOMIZE_CONTENT_HIDE
             layouts_content_style = LAYOUT_CONTENT_SHOW
-            view_className = 'tile-nav'
-            customize_className = 'tile-nav'
-            layouts_className = 'save-nav-selected'
+            view_className = 'tile-nav tile-nav--view'
+            customize_className = 'tile-nav tile-nav--customize'
+            layouts_className = 'tile-nav tile-nav--layout tile-nav--selected'
 
         # if the main layout was updated by DELETE or NEW or page loaded (meaning changed_id == '.'), prevent update
         else:
@@ -355,6 +356,7 @@ for x in range(0, 4):
 
         return view_content_style, customize_content_style, layouts_content_style, view_className, layouts_className, \
                customize_className
+
 
 # ************************************************CUSTOMIZE TAB*******************************************************
 
@@ -652,6 +654,7 @@ for x in range(4):
 
         return tile_class
 
+
 # *************************************************SAVING************************************************************
 
 # Tile saving
@@ -871,6 +874,7 @@ def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashbo
                     hierarchy_toggle, hierarchy_level_dropdown, hierarchy_specific_dropdown, state_of_display,
                     graph_children_toggle, hierarchy_specific_dropdown_options, fiscal_toggle, input_method,
                     secondary_start, secondary_end, x_time_period, period_type, tab):
+
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
     if changed_id == '.':
@@ -974,7 +978,7 @@ def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashbo
         deletable_dashboards_dropdown = [
             dcc.Dropdown(id='delete-dashboard',
                          options=[{'label': key, 'value': key} for key in saved_dashboards],
-                         style={'width': '300px', 'font-size': '13px'},
+                         style={'width': '250px', 'font-size': '13px'},
                          placeholder=get_label('Delete a dashboard layout...'),
                          value='')]
         if remove_dashboard == dashboard_title:
