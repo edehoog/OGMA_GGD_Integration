@@ -299,7 +299,7 @@ def get_tile(tile):
                     id={'type': 'tile-title', 'index': tile},
                     placeholder=get_label('Enter Graph Title'),
                     value='',
-                    style={'height': '30px', 'display': 'inline-block', 'margin': '0 0 0 10px',
+                    style={'height': '30px', 'display': 'inline-block', 'margin': '0 0 0 10px', 'width': '170px',
                            'border': '0', 'border-bottom': '1px solid #bbb', 'border-radius': '0', 'font-size': '13px',
                            'text-align': 'center', 'background-color': 'transparent', 'padding': '0'}),
                 html.Button(
