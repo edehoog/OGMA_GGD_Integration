@@ -54,7 +54,6 @@ def get_date_picker(tile, df_name):
                 type='number',
                 required=True,
                 min=1,
-                max=100,
                 style={'width': '45px', 'height': '27px', 'margin': '0', 'padding': '0', 'font-size': '15px',
                        'text-align': 'center', 'padding-top': '7px', 'border-radius': '0', 'color': '#333'})
         ], style={'width': '0', 'height': '0', 'position': 'relative', 'bottom': '55px',

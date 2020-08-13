@@ -275,20 +275,30 @@ def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_s
             start_secondary = LOADED_DFS[df_name].GREGORIAN_MONTH_FRINGE_MIN
             end_secondary = LOADED_DFS[df_name].GREGORIAN_MONTH_FRINGE_MAX + 1
 
+    num_periods = int(num_periods)
+
     # account for special timeframe case 'to-current'
     if timeframe == 'to-current':
         end_date = datetime.today()
         if period_type == 'last-years':
-            start_date = end_date - relativedelta(years=int(num_periods))
+            if num_periods > int(end_date.year) - start_year:
+                num_periods = int(end_date.year) - start_year
+            start_date = end_date - relativedelta(years=num_periods)
             current_filter = '{}Year'.replace("{}", year_prefix)
         elif period_type == 'last-quarters':
-            start_date = end_date - relativedelta(months=3 * int(num_periods))
+            if num_periods > (int(end_date.year) - start_year) * 4:
+                num_periods = (int(end_date.year) - start_year) * 4
+            start_date = end_date - relativedelta(months=3 * num_periods)
             current_filter = 'Quarter'
         elif period_type == 'last-months':
-            start_date = end_date - relativedelta(months=int(num_periods))
+            if num_periods > (int(end_date.year) - start_year) * 12:
+                num_periods = (int(end_date.year) - start_year) * 12
+            start_date = end_date - relativedelta(months=num_periods)
             current_filter = 'Month'
         else:  # period_type == 'last-weeks'
-            start_date = end_date - timedelta(weeks=int(num_periods))
+            if num_periods > (int(end_date.year) - start_year) * 53:
+                num_periods = (int(end_date.year) - start_year) * 53
+            start_date = end_date - timedelta(weeks=num_periods)
             current_filter = 'Week'
 
         # Filters out unused calender values
@@ -396,7 +406,7 @@ LANGUAGE = 'en'
 
 # *********************************************DATAFRAME OPERATIONS***************************************************
 
-DATA_SETS = ['OPG001_2016-17_Week_v3.xlsx']
+DATA_SETS = ['OPG001_2016-17_Week_v2.xlsx']
 
 LOADED_DFS = {}
 
