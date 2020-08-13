@@ -980,7 +980,7 @@ def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashbo
         deletable_dashboards_dropdown = [
             dcc.Dropdown(id='delete-dashboard',
                          options=[{'label': key, 'value': key} for key in saved_dashboards],
-                         style={'width': '300px', 'font-size': '13px'},
+                         style={'width': '250px', 'font-size': '13px'},
                          placeholder=get_label('Delete a dashboard layout...'),
                          value='')]
         if remove_dashboard == dashboard_title:

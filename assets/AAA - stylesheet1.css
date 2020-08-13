@@ -321,6 +321,20 @@ input[type="number"]:invalid {
 }
 
 
+.dashboard-title {
+    height: 35px !important;
+    width: 150px;
+    display: inline-block;
+    margin: 0 0 0 10px;
+    border: 0 !important;
+    font-size: 13px !important;
+    text-align: center;
+    background-color: transparent !important;
+    padding: 0 !important;
+    float: right;
+}
+
+
 .tile-title {
     height: 30px !important;
     display: inline-block;

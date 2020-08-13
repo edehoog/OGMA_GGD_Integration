@@ -11,6 +11,11 @@
 /* Forms
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
 
+.dashboard-title {
+    width: 200px;
+}
+
+
 .tile-title {
     width: 170px;
 }
