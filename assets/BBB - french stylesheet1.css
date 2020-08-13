@@ -17,27 +17,6 @@
 /* Tile Nav
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
 
-.tile-nav,
-tile-nav {
-    border: 0;
-    margin: 0 0 0 20px;
-    padding: 0;
-    height: 30px;
-    border-radius: 0;
-    font-size: 10px;
-    font-weight: 500;
-    color: #555;
-}
-.tile-nav:focus,
-tile-nav:focus {
-    color: #555;}
-.tile-nav:hover,
-tile-nav:hover {
-  color: #333;
-  font-weight: 600;
-  background-color: #ffffff;
-}
-
 .tile-nav--view {
     width: 44px;
 }
@@ -52,66 +31,6 @@ tile-nav:hover {
 
 .tile-nav--data {
     width: 77px;
-}
-.tile-nav--data:hover {
-    background-color: #ffffff;
-    color: #333;
-    font-weight: 600;
-}
-
-
-.tile-nav--selected {
-    border-bottom: 2px solid #888;
-}
-.tile-nav--selected:focus {
-    border-bottom: 2px solid #888;
-}
-.tile-nav--selected:hover {
-    border-bottom: 2px solid #888;
-    color: #333;
-    background-color: #ffffff;
-}
-
-
-.link-unselected {
-    width: 30px;
-    display: inline-block;
-    height: 30px;
-    margin: 0 0 0 20px;
-    padding: 0;
-    font-size: 10px;
-    color: #555;
-    border: 0;
-}
-.link-selected {
-    width: 30px;
-    display: inline-block;
-    height: 30px;
-    margin: 0 0 0 20px;
-    padding: 0;
-    font-size: 10px;
-    color: #555;
-    font-weight: 600;
-    border: 0;
-}
-
-
-.boxclose{
-    float:right;
-    cursor:pointer;
-    color: #555;
-    font-size: 31px;
-    font-weight: normal;
-    display: inline-block;
-    line-height: 0px;
-    padding: 11px 3px;
-}
-.boxclose:before {
-    content: "×";
-}
-.boxclose:hover {
-    background-color: #ffffff;
-    color: #333;
 }
 
 
