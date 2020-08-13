@@ -106,7 +106,7 @@ def get_data_menu(tile, df_name):
             html.Div(get_data_set_picker(tile)),
             html.Div(get_hierarchy_layout(tile, df_name)),
             html.Div(get_date_picker(tile, df_name))
-        ], style={'width': '260px', 'height': '670px', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})]
+        ], style={'width': '260px', 'height': '800px', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})]
 
 
 # ****************************************************TAB LAYOUT******************************************************
@@ -134,7 +134,7 @@ def get_default_tab_content():
                 style={'overflow-x': 'hidden', 'overflow-y': 'hidden'},
                 className='graph-container')],
             id='div-body-wrapper',
-            className='div-body-wrapper flex-div-body-wrapper')]
+            className='flex-div-body-wrapper')]
 
 
 # *************************************************DASHBOARD LAYOUT***************************************************

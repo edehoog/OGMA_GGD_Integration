@@ -650,30 +650,6 @@ tile-nav:hover {
 /* Sidebar
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
 
-.sidebar {
-  height: 100%;
-  z-index: 98;
-  top: 0;
-  left: 0;
-  background-color: #111;
-  overflow-x: hidden;
-  padding-top: 60px;
-  /* transition: 0.5s; */
-}
-
-
-.div-body-wrapper {
-  /* transition: margin-left .5s; */
-  margin-right: 0;
-}
-
-
-.div-body {
-  overflow-x: hidden;
-  margin-top: 35px;
-}
-
-
 .toggle-tabs-wrapper .tab--selected {
     background-color: #e6e6e6 !important;
     border-top: 1px solid #d6d6d6 !important;
@@ -689,6 +665,7 @@ tile-nav:hover {
     border-bottom: 1px solid #d6d6d6 !important;
     border-top: 1px solid #d6d6d6 !important;
 }
+
 
 /* grid
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
