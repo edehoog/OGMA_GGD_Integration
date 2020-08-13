@@ -889,7 +889,8 @@ num-periods:disabled {
     height: 30px;
     display: inline-block;
     border: 0;
-    border-right: 2px solid #760024;
+    border-right: 2px solid white;
+    border-bottom: 2px solid white;
     border-radius: 0;
     padding: 0;
     margin: 0;
@@ -906,6 +907,7 @@ num-periods:disabled {
     display: inline-block;
     border: 0;
     border-right: 2px solid #760024;
+    border-bottom: 2px solid #760024;
     border-radius: 0;
     padding: 0;
     margin: 0;
