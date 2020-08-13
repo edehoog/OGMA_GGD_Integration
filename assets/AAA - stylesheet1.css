@@ -10,6 +10,7 @@
 - Lists
 - Code
 - Tables
+- Dropdowns
 - Spacing
 - Utilities
 - Clearing
@@ -354,6 +355,12 @@ td:first-child:not(.CalendarDay) {
 th:last-child:not(.CalendarDay),
 td:last-child:not(.CalendarDay) {
   padding-right: 0; }
+
+
+/* Dropdowns
+–––––––––––––––––––––––––––––––––––––––––––––––––– */
+
+.VirtualizedSelectOption { white-space: nowrap; overflow: auto;}
 
 
 /* Spacing
