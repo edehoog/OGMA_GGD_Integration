@@ -19,7 +19,7 @@ from urllib.parse import parse_qsl
 
 # Internal Packages
 from apps.OPG001.layouts import get_line_graph_menu, get_bar_graph_menu, get_scatter_graph_menu, get_table_graph_menu, \
-    get_tile_layout, change_index, get_data_menu, get_box_plot_menu, get_default_tab_content, get_layout_dashboard,\
+    get_tile_layout, change_index, get_data_menu, get_box_plot_menu, get_default_tab_content, get_layout_dashboard, \
     get_layout_graph
 from apps.OPG001.app import app
 from apps.OPG001.data import VIEW_CONTENT_HIDE, VIEW_CONTENT_SHOW, CUSTOMIZE_CONTENT_HIDE, CUSTOMIZE_CONTENT_SHOW, \
@@ -159,7 +159,6 @@ def _unlock_new_button(graph_options, disabled):
 )
 def _change_tab(tab_clicks, tab_close_clicks, _tab_add_nclicks,
                 tab_content, active_tab, data, tab_toggle_children, new_disabled):
-
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
     # if page loaded (changed_id == '.') or new button is disabled, prevent update
@@ -356,7 +355,6 @@ for x in range(0, 4):
 
         return view_content_style, customize_content_style, layouts_content_style, view_className, layouts_className, \
                customize_className
-
 
 # ************************************************CUSTOMIZE TAB*******************************************************
 
@@ -654,7 +652,6 @@ for x in range(4):
 
         return tile_class
 
-
 # *************************************************SAVING************************************************************
 
 # Tile saving
@@ -662,10 +659,7 @@ for y in range(0, 4):
     @app.callback(
         # LAYOUT components
         [Output({'type': 'save-message', 'index': y}, 'children'),
-         Output({'type': 'select-layout-dropdown', 'index': y}, 'options'),
-         Output({'type': 'delete-layout-dropdown', 'index': y}, 'options'),
-         Output({'type': 'select-layout-dropdown-div', 'index': y}, 'children'),
-         Output({'type': 'delete-layout-dropdown-div', 'index': y}, 'children')],
+         Output({'type': 'set-dropdown-options-trigger', 'index': y}, 'children')],
         [Input({'type': 'save-button', 'index': ALL}, 'n_clicks'),
          Input({'type': 'confirm-delete-button', 'index': ALL}, 'n_clicks')],
         [State({'type': 'select-layout-dropdown', 'index': y}, 'options'),
@@ -747,30 +741,22 @@ for y in range(0, 4):
             changed_index = int(search(r'\d+', changed_id).group())
         tile_index = int(dash.callback_context.states_list[3]['id']['index'])
 
+        # saving logic
+        # if not changed index, do nothing
+        if tile_index != changed_index:
+            return no_update, no_update
         # if this tile was the one that was triggered, proceed
-        if tile_index < changed_index and '"type":"save-button"}.n_clicks' in changed_id:
-            graph_title = graph_title[changed_index]
-            save_layout_state(graph_title, None)
-            save_message = no_update
-            available_to_load = [{
-                'label': key, 'value': key} for key in saved_layouts]
-            available_to_delete = [{
-                'label': key, 'value': key} for key in saved_layouts]
-            loadable_layouts_dropdown = no_update
-            deletable_layouts_dropdown = no_update
-
         elif '"type":"save-button"}.n_clicks' in changed_id or '"type":"confirm-delete-button"' in changed_id:
             graph_title = graph_title[changed_index]
-            remove_layout = remove_layout[changed_index]
             # this is probably the reason why we are getting the two output objects when we use all as the inputs
             # Checks to see if a title has been inputted and if the user has pressed the save button
             if '"type":"save-button"}.n_clicks' in changed_id:
                 if graph_title == '':
                     graph_title = 'Untitled Graph {}'.format(len(select_layout_options))
-                # checks to see if the title input is already in use
+                # if tile_index == changed_index:
                 if graph_title in saved_layouts and saved_layouts[graph_title] is not None:
                     save_message = get_label('A graph already has this title please enter a different title')
-                    # Outputs a new input element with no value
+                # Outputs a new input element with no value
                 else:
                     # elements to save are all of the attributes that effect what the graph is displaying
                     # this is for level filter
@@ -820,39 +806,26 @@ for y in range(0, 4):
                 # checks to see if a layout has been selected to delete in the remove layout drop down
             else:
                 save_message = ''
+
+            # deleting logic
             if remove_layout != '' and '"type":"confirm-delete-button"' in changed_id:
                 # calls the delete_layout function that removes the selected layout from the saved layouts file
+                remove_layout = remove_layout[changed_index]
                 delete_layout(remove_layout, saved_layouts)
-                # outputs a new drop down for selecting
-                deletable_layouts_dropdown = [
-                    dcc.Dropdown(id={'type': 'delete-layout-dropdown', 'index': tile_index},
-                                 # may need to return options in a callback
-                                 options=[{'label': key, 'value': key} for key in saved_layouts],
-                                 style={'width': '400px', 'font-size': '13px'},
-                                 value='')]
-            else:
-                deletable_layouts_dropdown = no_update
-            # Outputs new options for the drop down
-            available_to_delete = [{'label': key, 'value': key} for key in saved_layouts]
-            # Outputs a new dropdown menu for selecting the saved layouts
-            loadable_layouts_dropdown = [
-                dcc.Dropdown(id={'type': 'select-layout-dropdown', 'index': tile_index},
-                             # may need to return options in a callback
-                             options=[{'label': key, 'value': key} for key in saved_layouts],
-                             style={'width': '400px', 'font-size': '13px'},
-                             value='')]
-            # Outputs new options for selecting the delete layout drop down
-            available_to_load = [{'label': key, 'value': key} for key in saved_layouts]
-
         else:
-            save_message = no_update
-            available_to_load = [{'label': key, 'value': key} for key in saved_layouts]
-            available_to_delete = [{'label': key, 'value': key} for key in saved_layouts]
-            loadable_layouts_dropdown = no_update
-            deletable_layouts_dropdown = no_update
+            return no_update, no_update
 
-        return save_message, available_to_load, available_to_delete, loadable_layouts_dropdown, \
-               deletable_layouts_dropdown
+        return save_message, 'trigger'
+
+
+@app.callback(
+    [Output({'type': 'select-layout-dropdown', 'index': ALL}, 'options'),
+     Output({'type': 'delete-layout-dropdown', 'index': ALL}, 'options')],
+    [Input({'type': 'set-dropdown-options-trigger', 'index': ALL}, 'children')]
+)
+def _save_tile(options):
+    return [[{'label': key, 'value': key} for key in saved_layouts]] * len(options), [
+        [{'label': key, 'value': key} for key in saved_layouts]] * len(options)
 
 
 # dashboard saving
@@ -898,7 +871,6 @@ def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashbo
                     hierarchy_toggle, hierarchy_level_dropdown, hierarchy_specific_dropdown, state_of_display,
                     graph_children_toggle, hierarchy_specific_dropdown_options, fiscal_toggle, input_method,
                     secondary_start, secondary_end, x_time_period, period_type, tab):
-
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
     if changed_id == '.':
