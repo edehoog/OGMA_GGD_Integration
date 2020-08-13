@@ -323,7 +323,7 @@ input[type="number"]:invalid {
 
 .dashboard-title {
     height: 35px !important;
-    width: 150px;
+    width: 170px;
     display: inline-block;
     margin: 0 0 0 10px;
     border: 0 !important;
@@ -339,7 +339,7 @@ input[type="number"]:invalid {
     height: 30px !important;
     display: inline-block;
     margin: 0 0 0 10px;
-    width: 120px;
+    width: 150px;
     border: 0 !important;
     border-bottom: 1px solid #bbb !important;
     border-radius: 0 !important;
