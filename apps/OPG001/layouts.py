@@ -400,7 +400,11 @@ def get_tile(tile):
             ], style=LAYOUT_CONTENT_HIDE, id={'type': 'tile-layouts-content', 'index': tile},
                 className='customize-content')
         ], style={'flex-direction': 'column'},
-            className='flex-container fill-container')
+            className='flex-container fill-container'),
+        html.Div(
+            id={'type': 'set-dropdown-options-trigger', 'index': tile},
+            style={'display': 'none'},
+        )
     ], className='tile-container',
         id={'type': 'tile', 'index': tile},
         style={'z-index': '{}'.replace("{}", str(tile))})]
