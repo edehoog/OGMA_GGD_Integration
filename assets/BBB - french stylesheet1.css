@@ -1,9 +1,19 @@
 /* Table of contents
 ––––––––––––––––––––––––––––––––––––––––––––––––––
+- Forms
 - Master Nav
 - Tile Nav
 - Table
 */
+
+
+
+/* Forms
+–––––––––––––––––––––––––––––––––––––––––––––––––– */
+
+.tile-title {
+    width: 170px;
+}
 
 
 /* Master Nav

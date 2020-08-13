@@ -320,6 +320,22 @@ input[type="number"]:invalid {
     outline: 0;
 }
 
+
+.tile-title {
+    height: 30px !important;
+    display: inline-block;
+    margin: 0 0 0 10px;
+    width: 120px;
+    border: 0 !important;
+    border-bottom: 1px solid #bbb !important;
+    border-radius: 0 !important;
+    font-size: 13px !important;
+    text-align: center;
+    background-color: transparent !important;
+    padding: 0 !important;
+}
+
+
 /* Lists
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
 ul {
