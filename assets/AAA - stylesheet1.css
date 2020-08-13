@@ -430,37 +430,31 @@ ol {
 
 /* Misc
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
+
 hr {
   margin-top: 3rem;
   margin-bottom: 3.5rem;
   border-width: 0;
   border-top: 1px solid #E1E1E1; }
 
+
 .show-hide{
   visibility: hidden;
+  padding: 0;
 }
-
-.show-hide:after{
+.dash-spreadsheet-menu .dash-spreadsheet-menu-item .show-hide-menu {
+    width: 300px;
+}
+.show-hide:before{
   content:'TOGGLE COLUMNS';
   visibility: visible;
+  width: 300px;
   display: inline-block;
   height: 38px;
-  padding: 0 1%;
-  color: #555;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 38px;
-  letter-spacing: .1rem;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  background-color: transparent;
-  border-radius: 4px;
   border: 1px solid #bbb;
-  cursor: pointer;
   box-sizing: border-box;
 }
+
 
 /* Clearing
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
