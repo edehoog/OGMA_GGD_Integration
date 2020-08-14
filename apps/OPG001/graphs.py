@@ -233,131 +233,85 @@ def get_scatter_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_le
     # arg_value[0] = xaxis selector
     # arg_value[1] = measure type selector
     # arg_value[2] = variable names selector
-    if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
-                                            hierarchy_graph_children == ['graph_children']):
-        return get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type,
-                                        tile_title, df_name)
-    else:
-        return get_scatter_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy_path, tile_title)
-
-
-def get_scatter_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy_path, tile_title):
-    # arg_value[0] = xaxis selector
-    # arg_value[1] = measure type selector
-    # arg_value[2] = variable names selector
 
     # Specialty filtering
     filtered_df = customize_menu_filter(dff, arg_value[1], arg_value[2])
 
+    # if df is not empty, create graph
     if not filtered_df.empty:
-        # Title setup
-        if tile_title:
-            title = tile_title
+
+        # if hierarchy type is "Level Filter", or "Specific Item" while "Graph all in Dropdown" is selected
+        if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
+                                                hierarchy_graph_children == ['graph_children']):
+            # Title setup
+            if tile_title:
+                title = tile_title
+            else:
+                # Generate title if there is no user entered title
+                if hierarchy_type == 'Level Filter':
+                    # Whole level graph title
+                    title = '{}: {} vs {}'.format(get_label(hierarchy_level_dropdown), arg_value[1], get_label('Time'))
+                elif len(hierarchy_path) != 0:
+                    # Specific item's children graph title
+                    if LANGUAGE == 'en':
+                        title = '{}\'s {}'.format(hierarchy_path[-1], get_label('Children'))
+                    else:
+                        title = '{} {}'.format(get_label('Children of'), hierarchy_path[-1])
+                    title = title + ': {} vs {}'.format(arg_value[1], get_label('Time'))
+                else:
+                    # Root's children graph title
+                    title = '{}: {} vs {}'.format(get_label("Root's Children"), arg_value[1], get_label('Time'))
+
+            color = filtered_df[hierarchy_level_dropdown] if hierarchy_type == 'Level Filter' else \
+                filtered_df[LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]]
+            hover_name = 'Variable Name'
+            legend_title_text = get_label(hierarchy_level_dropdown) if hierarchy_type == 'Level Filter' else \
+                get_label(LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)])
+
+        # else, hierarchy type is specific item while "Graph all in Dropdown" is unselected
         else:
-            title = '{}: {} vs {}'.format(hierarchy_specific_dropdown, arg_value[1],
-                                          get_label('Time')) if hierarchy_specific_dropdown else '{}: {} vs {}'.format(
-                hierarchy_path[-1], arg_value[1], get_label('Time'))
+            # Title setup
+            if tile_title:
+                title = tile_title
+            else:
+                title = '{}: {} vs {}'.format(hierarchy_specific_dropdown, arg_value[1],
+                                              get_label('Time')) if hierarchy_specific_dropdown else\
+                    '{}: {} vs {}'.format(hierarchy_path[-1], arg_value[1], get_label('Time'))
+
+            color = 'Variable Name'
+            hover_name = None
+            legend_title_text = get_label('Variable Names')
+
         title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
+        # generate graph
         fig = px.scatter(
             title=title,
             data_frame=filtered_df,
             x='Date of Event',
             y='Measure Value',
-            color='Variable Name')
+            color=color,
+            hover_name=hover_name)
         fig.update_layout(
             xaxis={'title': get_label('Time')},
             yaxis={'title': arg_value[1]},
-            legend_title_text=get_label('Variable Names'),
+            legend_title_text=legend_title_text,
             overwrite=True,
-            plot_bgcolor='rgba(0, 0, 0, 0)',
-            paper_bgcolor='rgba(0, 0, 0, 0)'
-        )
-        fig = set_partial_periods(fig, filtered_df, 'Scatter')
-        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
-            lambda j: get_label('TRUE') if j else get_label('FALSE'))
-
-        # Set custom hover text
-        text_keys = ['Date', 'Measure Value', 'Partial Period']
-        data_list = ['x', 'y', 'customdata']
-        fig.update_traces(
-            customdata=filtered_df['Partial Period'],
-            hovertemplate=make_hover_template(text_keys, data_list)
-        )
-    else:
-        # Empty graph
-        fig = px.line().update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
-    graph = dcc.Graph(
-        id='graph-display',
-        className='fill-container',
-        responsive=True,
-        config=dict(locale=LANGUAGE),
-        figure=fig)
-    return graph
-
-
-def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type, tile_title,
-                             df_name):
-    # arg_value[0] = xaxis selector
-    # arg_value[1] = measure type selector
-    # arg_value[2] = variable names selector
-
-    # Specialty filtering
-    filtered_df = customize_menu_filter(dff, arg_value[1], arg_value[2])
-
-    if not filtered_df.empty:
-        # Title setup
-        if tile_title:
-            title = tile_title
-        else:
-            # Generate title if there is no user entered title
-            if hierarchy_type == 'Level Filter':
-                # Whole level graph title
-                title = '{}: {} vs {}'.format(get_label(hierarchy_level_dropdown), arg_value[1], get_label('Time'))
-            elif len(hierarchy_path) != 0:
-                # Specific item's children graph title
-                if LANGUAGE == 'en':
-                    title = '{}\'s {}'.format(hierarchy_path[-1], get_label('Children'))
-                else:
-                    title = '{} {}'.format(get_label('Children of'), hierarchy_path[-1])
-                title = title + ': {} vs {}'.format(arg_value[1], get_label('Time'))
-            else:
-                # Root's children graph title
-                title = '{}\'s {}: {} vs {}'.format(get_label('Root'), get_label('Children'), arg_value[1],
-                                                    get_label('Time'))
-        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
-
-        fig = px.scatter(
-            title=title,
-            data_frame=filtered_df,
-            x='Date of Event',
-            y='Measure Value',
-            color=filtered_df[hierarchy_level_dropdown] if hierarchy_type == 'Level Filter' else
-            filtered_df[LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]],
-            hover_name='Variable Name')
-        fig.update_layout(
-            xaxis={'title': get_label('Time')},
-            yaxis={'title': arg_value[1]},
-            legend_title_text=get_label(hierarchy_level_dropdown) if hierarchy_type == 'Level Filter' else
-            get_label(LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]),
-            overwrite=True,
-            plot_bgcolor='rgba(0, 0, 0, 0)',
-            paper_bgcolor='rgba(0, 0, 0, 0)'
-        )
         fig = set_partial_periods(fig, filtered_df, 'Scatter')
         filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
             lambda j: get_label('TRUE') if j else get_label('FALSE'))
-
         # Setup custom hover text
         text_keys = ['Date', 'Measure Value', 'Partial Period']
         data_list = ['x', 'y', 'customdata']
         fig.update_traces(
             customdata=filtered_df['Partial Period'],
-            hovertemplate=make_hover_template(text_keys, data_list)
-        )
+            hovertemplate=make_hover_template(text_keys, data_list))
+
+    # else, filtered is empty, create default empty graph
     else:
+        # set title
         # if hierarchy toggle set to "Level Filter"
         if hierarchy_type == 'Level Filter':
             # if df empty because no hierarchy level selected, leave titles blank
@@ -366,40 +320,56 @@ def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy
                 sub_title = "" if not tile_title else "No Data Specified"
             # else, hierarchy level selected but df empty because no data was found
             else:
-                title = '{}: {} {}'.format(get_label(hierarchy_level_dropdown), arg_value[0],
-                                           get_label('Distribution')) if not tile_title else tile_title
-                sub_title = "No Data Found"
-        # else, hierarchy toggle set to "Specific Item" with "Graph All in Dropdown" selected
-        else:
-            # if tile has been manually set, use as title
-            if tile_title:
-                title = tile_title
-            # a specific selection has been made
-            elif len(hierarchy_path) != 0:
-                # Specific item's children graph title
-                if LANGUAGE == 'en':
-                    title = '{}\'s {}'.format(hierarchy_path[-1], get_label('Children'))
+                if tile_title:
+                    title = tile_title
                 else:
-                    title = '{} {}'.format(get_label('Children of'), hierarchy_path[-1])
-                title = title + ': {} {}'.format(arg_value[0], get_label('Distribution'))
+                    title = '{}: {} vs {}'.format(get_label(hierarchy_level_dropdown), arg_value[1], get_label('Time'))
+                sub_title = "No Data Found"
+
+        # else, hierarchy toggle set to "Specific Item"
+        else:
+            # if a specific selection has been made while "All in Dropdown" is unselected
+            if hierarchy_graph_children != ['graph_children']:
+                # if a specific selection has been made then no data was found
+                if len(hierarchy_path) != 0:
+                    title = '{}: {} vs {}'.format(hierarchy_path[-1], arg_value[1],
+                                                  get_label('Time')) if not tile_title else tile_title
+                    sub_title = "No Data Found"
+                # else, no specific selection was made, leave blank unless title is specified
+                else:
+                    title = "" if not tile_title else tile_title
+                    sub_title = "" if not tile_title else "No Data Specified"
+            # a specific selection has been made while "All in Dropdown" is selected, data was not found
             else:
-                # Roots children graph title
-                title = '{}: {} {}'.format(get_label("Root's Children"), arg_value[0], get_label('Distribution'))
-            sub_title = "No Data Found"
+                if tile_title:
+                    title = tile_title
+                # if selection is not Root
+                elif len(hierarchy_path) != 0:
+                    # Item's children graph title
+                    if LANGUAGE == 'en':
+                        title = '{}\'s {}'.format(hierarchy_path[-1], get_label('Children'))
+                    else:
+                        title = '{} {}'.format(get_label('Children of'), hierarchy_path[-1])
+                    title = title + ': {} vs {}'.format(arg_value[1], get_label('Time'))
+                else:
+                    # Root's children graph title
+                    title = '{}: {} vs {}'.format(get_label("Root's Children"), arg_value[1], get_label('Time'))
+                sub_title = "No Data Found"
 
         title += '<br><sub>{} </sub>'.format(sub_title)
-
         fig = px.line(
             title=title if sub_title != "" else None)
         fig.update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
+
     graph = dcc.Graph(
         id='graph-display',
         className='fill-container',
         responsive=True,
         config=dict(locale=LANGUAGE),
         figure=fig)
+
     return graph
 
 
