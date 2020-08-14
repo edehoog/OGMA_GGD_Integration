@@ -209,8 +209,40 @@ def get_line_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pa
             hovertemplate=make_hover_template(text_keys, data_list)
         )
     else:
-        # Empty graph
-        fig = px.line().update_layout(
+        # if hierarchy toggle set to "Level Filter"
+        if hierarchy_type == 'Level Filter':
+            # if df empty because no hierarchy level selected, leave titles blank
+            if not hierarchy_level_dropdown:
+                title = "" if not tile_title else tile_title
+                sub_title = "" if not tile_title else "No Data Specified"
+            # else, hierarchy level selected but df empty because no data was found
+            else:
+                title = '{}: {} {}'.format(get_label(hierarchy_level_dropdown), arg_value[0],
+                                           get_label('Distribution')) if not tile_title else tile_title
+                sub_title = "No Data Found"
+        # else, hierarchy toggle set to "Specific Item" with "Graph All in Dropdown" selected
+        else:
+            # if tile has been manually set, use as title
+            if tile_title:
+                title = tile_title
+            # a specific selection has been made
+            elif len(hierarchy_path) != 0:
+                # Specific item's children graph title
+                if LANGUAGE == 'en':
+                    title = '{}\'s {}'.format(hierarchy_path[-1], get_label('Children'))
+                else:
+                    title = '{} {}'.format(get_label('Children of'), hierarchy_path[-1])
+                title = title + ': {} {}'.format(arg_value[0], get_label('Distribution'))
+            else:
+                # Roots children graph title
+                title = '{}: {} {}'.format(get_label("Root's Children"), arg_value[0], get_label('Distribution'))
+            sub_title = "No Data Found"
+
+        title += '<br><sub>{} </sub>'.format(sub_title)
+
+        fig = px.line(
+            title=title if sub_title != "" else None)
+        fig.update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
     graph = dcc.Graph(
@@ -353,7 +385,40 @@ def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy
             hovertemplate=make_hover_template(text_keys, data_list)
         )
     else:
-        fig = px.line().update_layout(
+        # if hierarchy toggle set to "Level Filter"
+        if hierarchy_type == 'Level Filter':
+            # if df empty because no hierarchy level selected, leave titles blank
+            if not hierarchy_level_dropdown:
+                title = "" if not tile_title else tile_title
+                sub_title = "" if not tile_title else "No Data Specified"
+            # else, hierarchy level selected but df empty because no data was found
+            else:
+                title = '{}: {} {}'.format(get_label(hierarchy_level_dropdown), arg_value[0],
+                                           get_label('Distribution')) if not tile_title else tile_title
+                sub_title = "No Data Found"
+        # else, hierarchy toggle set to "Specific Item" with "Graph All in Dropdown" selected
+        else:
+            # if tile has been manually set, use as title
+            if tile_title:
+                title = tile_title
+            # a specific selection has been made
+            elif len(hierarchy_path) != 0:
+                # Specific item's children graph title
+                if LANGUAGE == 'en':
+                    title = '{}\'s {}'.format(hierarchy_path[-1], get_label('Children'))
+                else:
+                    title = '{} {}'.format(get_label('Children of'), hierarchy_path[-1])
+                title = title + ': {} {}'.format(arg_value[0], get_label('Distribution'))
+            else:
+                # Roots children graph title
+                title = '{}: {} {}'.format(get_label("Root's Children"), arg_value[0], get_label('Distribution'))
+            sub_title = "No Data Found"
+
+        title += '<br><sub>{} </sub>'.format(sub_title)
+
+        fig = px.line(
+            title=title if sub_title != "" else None)
+        fig.update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
     graph = dcc.Graph(
@@ -522,7 +587,40 @@ def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pat
             hovertemplate=make_hover_template(text_keys, data_list)
         )
     else:
-        fig = px.line().update_layout(
+        # if hierarchy toggle set to "Level Filter"
+        if hierarchy_type == 'Level Filter':
+            # if df empty because no hierarchy level selected, leave titles blank
+            if not hierarchy_level_dropdown:
+                title = "" if not tile_title else tile_title
+                sub_title = "" if not tile_title else "No Data Specified"
+            # else, hierarchy level selected but df empty because no data was found
+            else:
+                title = '{}: {} {}'.format(get_label(hierarchy_level_dropdown), arg_value[0],
+                                           get_label('Distribution')) if not tile_title else tile_title
+                sub_title = "No Data Found"
+        # else, hierarchy toggle set to "Specific Item" with "Graph All in Dropdown" selected
+        else:
+            # if tile has been manually set, use as title
+            if tile_title:
+                title = tile_title
+            # a specific selection has been made
+            elif len(hierarchy_path) != 0:
+                # Specific item's children graph title
+                if LANGUAGE == 'en':
+                    title = '{}\'s {}'.format(hierarchy_path[-1], get_label('Children'))
+                else:
+                    title = '{} {}'.format(get_label('Children of'), hierarchy_path[-1])
+                title = title + ': {} {}'.format(arg_value[0], get_label('Distribution'))
+            else:
+                # Roots children graph title
+                title = '{}: {} {}'.format(get_label("Root's Children"), arg_value[0], get_label('Distribution'))
+            sub_title = "No Data Found"
+
+        title += '<br><sub>{} </sub>'.format(sub_title)
+
+        fig = px.line(
+            title=title if sub_title != "" else None)
+        fig.update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
 
@@ -676,7 +774,40 @@ def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path,
             hovertemplate=make_hover_template(text_keys, data_list)
         )
     else:
-        fig = px.line().update_layout(
+        # if hierarchy toggle set to "Level Filter"
+        if hierarchy_type == 'Level Filter':
+            # if df empty because no hierarchy level selected, leave titles blank
+            if not hierarchy_level_dropdown:
+                title = "" if not tile_title else tile_title
+                sub_title = "" if not tile_title else "No Data Specified"
+            # else, hierarchy level selected but df empty because no data was found
+            else:
+                title = '{}: {} {}'.format(get_label(hierarchy_level_dropdown), arg_value[0],
+                                           get_label('Distribution')) if not tile_title else tile_title
+                sub_title = "No Data Found"
+        # else, hierarchy toggle set to "Specific Item" with "Graph All in Dropdown" selected
+        else:
+            # if tile has been manually set, use as title
+            if tile_title:
+                title = tile_title
+            # a specific selection has been made
+            elif len(hierarchy_path) != 0:
+                # Specific item's children graph title
+                if LANGUAGE == 'en':
+                    title = '{}\'s {}'.format(hierarchy_path[-1], get_label('Children'))
+                else:
+                    title = '{} {}'.format(get_label('Children of'), hierarchy_path[-1])
+                title = title + ': {} {}'.format(arg_value[0], get_label('Distribution'))
+            else:
+                # Roots children graph title
+                title = '{}: {} {}'.format(get_label("Root's Children"), arg_value[0], get_label('Distribution'))
+            sub_title = "No Data Found"
+
+        title += '<br><sub>{} </sub>'.format(sub_title)
+
+        fig = px.line(
+            title=title if sub_title != "" else None)
+        fig.update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
     graph = dcc.Graph(
