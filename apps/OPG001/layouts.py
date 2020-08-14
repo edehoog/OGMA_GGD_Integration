@@ -247,11 +247,8 @@ def get_layout_dashboard():
                         id='tab-content')],
                     className='flex-container graph-container',
                     id='tab-content-wrapper',
-                    **{'data-active-tab': 0},
-                    # To show footer: ?
-                    # To hide footer: ?
-                    style={'max-height': 'calc(100vh - 68px)'})
-            ], style={'flex-grow': '1'})
+                    **{'data-active-tab': 0},)
+            ], style={'flex-grow': '1', 'max-height': 'calc(100vh - 85px)'})
             # To show footer: calc(100vh - 15px)
             # To hide footer: calc(100vh)
         ], style={'display': 'flex', 'flex-direction': 'column', 'height': 'calc(100vh - 15px)', 'overflow': 'hidden',

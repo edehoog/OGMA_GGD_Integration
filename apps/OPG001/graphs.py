@@ -722,10 +722,10 @@ def get_table_figure(arg_value, df, tile, tile_title):
         table = html.Div([
             html.Plaintext(tile_title,
                            style={'font-family': 'Open Sans, verdana, arial, sans-serif', 'font-size': '17px',
-                                  'fill': 'rgb(42, 63, 95)', 'opacity': '1', 'font-weight': 'normal',
-                                  'white-space': 'pre', 'position': 'relative', 'left': '20px', 'margin': 'unset'}),
+                                  'white-space': 'pre', 'margin': '0', 'margin-left': '30px',
+                                  'cursor': 'default'}),
             html.Sub('Data Accessed on {}'.format(datetime.date(datetime.now())),
-                     style={'position': 'relative', 'left': '20px'}),
+                     style={'margin-left': '30px', 'cursor': 'default'}),
             dash_table.DataTable(
                 id={'type': 'datatable', 'index': tile},
                 columns=columns_for_dash_table,
@@ -747,8 +747,9 @@ def get_table_figure(arg_value, df, tile, tile_title):
 
                 style_header={'backgroundColor': 'rgb(230, 230, 230)', 'fontWeight': 'bold'},
 
-                style_table={'margin-top': '10px', 'overflow-y': 'auto', 'overflow-x': 'auto'},
-            )], style={'margin': '10px', 'overflow-x': 'hidden', 'overflow-y': 'auto', 'height': '90%', 'width': '99%'})
+                style_table={'margin-top': '10px', 'overflow': 'auto'},
+            )], style={'height': '90%', 'width': 'auto', 'overflow-y': 'auto', 'overflow-x': 'hidden',
+                       'margin-left': '10px', 'margin-right': '10px'})
     return table
 
 
