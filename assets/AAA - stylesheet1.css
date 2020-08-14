@@ -390,7 +390,10 @@ td:last-child:not(.CalendarDay) {
 /* Dropdowns
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
 
-.VirtualizedSelectOption { white-space: nowrap; overflow: auto;}
+.ReactVirtualized__Grid__innerScrollContainer {
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+}
 
 
 /* Spacing

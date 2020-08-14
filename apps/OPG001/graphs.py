@@ -720,6 +720,7 @@ def get_table_figure(arg_value, df, tile, tile_title):
     # Create table
     if not df.empty:
         table = html.Div([
+            html.Div(style={'height': '30px'}),
             html.Plaintext(tile_title,
                            style={'font-family': 'Open Sans, verdana, arial, sans-serif', 'font-size': '17px',
                                   'white-space': 'pre', 'margin': '0', 'margin-left': '30px',
