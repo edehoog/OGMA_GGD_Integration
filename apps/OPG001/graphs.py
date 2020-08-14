@@ -23,14 +23,6 @@ from apps.OPG001.data import get_label, data_filter, LANGUAGE, customize_menu_fi
 
 # ***********************************************HELPER FUNCTIONS****************************************************
 
-# create hover data
-def make_hover_template(text_keys, data_list):
-    hover_template = ''
-    for i in range(len(text_keys)):
-        hover_template = hover_template + '{}: %{{{}}}<br>'.format(get_label(text_keys[i]), data_list[i])
-    return hover_template
-
-
 # mark partial periods on graph
 def set_partial_periods(fig, dataframe, graph_type):
     # Annotate partial data points
@@ -111,12 +103,18 @@ def get_line_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierar
                 hierarchy_path[-1], arg_value[1], get_label('Time'))
         title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
+        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
+            lambda j: get_label('TRUE') if j else get_label('FALSE'))
+
+        filtered_df.rename(columns={i: get_label(i) for i in
+                                    ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period']})
         fig = px.line(
             title=title,
             data_frame=filtered_df,
             x='Date of Event',
             y='Measure Value',
-            color='Variable Name')
+            color='Variable Name',
+            hover_data=['Variable Name', 'Partial Period'])
         fig.update_layout(
             xaxis={'title': get_label('Time')},
             yaxis={'title': arg_value[1]},
@@ -125,17 +123,7 @@ def get_line_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierar
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)'
         )
-        fig = set_partial_periods(fig, filtered_df, 'Line')
-        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
-            lambda j: get_label('TRUE') if j else get_label('FALSE'))
-
-        # Set custom hover text
-        text_keys = ['Date', 'Measure Value', 'Partial Period']
-        data_list = ['x', 'y', 'customdata']
-        fig.update_traces(
-            customdata=filtered_df['Partial Period'],
-            hovertemplate=make_hover_template(text_keys, data_list)
-        )
+        # fig = set_partial_periods(fig, filtered_df, 'Line')
     else:
         # Empty graph
         fig = px.line().update_layout(
@@ -180,6 +168,12 @@ def get_line_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pa
                 title = '{}: {} vs {}'.format(get_label("Root's Children"), arg_value[1], get_label('Time'))
         title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
+        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
+            lambda j: get_label('TRUE') if j else get_label('FALSE'))
+
+        filtered_df.rename(columns={i: get_label(i) for i in
+                                    ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period']})
+
         fig = px.line(
             title=title,
             data_frame=filtered_df,
@@ -188,7 +182,7 @@ def get_line_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pa
             color=filtered_df[hierarchy_level_dropdown] if hierarchy_type == 'Level Filter' else
             filtered_df[LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]],
             line_group='Variable Name',
-            hover_name='Variable Name')
+            hover_data=['Variable Name', 'Partial Period'])
         fig.update_layout(
             xaxis={'title': get_label('Time')},
             yaxis={'title': arg_value[1]},
@@ -197,17 +191,7 @@ def get_line_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pa
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
-        fig = set_partial_periods(fig, filtered_df, 'Line')
-        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
-            lambda j: get_label('TRUE') if j else get_label('FALSE'))
-
-        # Set custom hover text
-        text_keys = ['Date', 'Measure Value', 'Partial Period']
-        data_list = ['x', 'y', 'customdata']
-        fig.update_traces(
-            customdata=filtered_df['Partial Period'],
-            hovertemplate=make_hover_template(text_keys, data_list)
-        )
+        # fig = set_partial_periods(fig, filtered_df, 'Line')
     else:
         # Empty graph
         fig = px.line().update_layout(
@@ -254,12 +238,19 @@ def get_scatter_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hie
                 hierarchy_path[-1], arg_value[1], get_label('Time'))
         title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
+        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
+            lambda j: get_label('TRUE') if j else get_label('FALSE'))
+
+        filtered_df.rename(columns={i: get_label(i) for i in
+                                    ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period']})
+
         fig = px.scatter(
             title=title,
             data_frame=filtered_df,
             x='Date of Event',
             y='Measure Value',
-            color='Variable Name')
+            color='Variable Name',
+            hover_data=['Variable Name', 'Partial Period'])
         fig.update_layout(
             xaxis={'title': get_label('Time')},
             yaxis={'title': arg_value[1]},
@@ -268,17 +259,7 @@ def get_scatter_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hie
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)'
         )
-        fig = set_partial_periods(fig, filtered_df, 'Scatter')
-        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
-            lambda j: get_label('TRUE') if j else get_label('FALSE'))
-
-        # Set custom hover text
-        text_keys = ['Date', 'Measure Value', 'Partial Period']
-        data_list = ['x', 'y', 'customdata']
-        fig.update_traces(
-            customdata=filtered_df['Partial Period'],
-            hovertemplate=make_hover_template(text_keys, data_list)
-        )
+        # fig = set_partial_periods(fig, filtered_df, 'Scatter')
     else:
         # Empty graph
         fig = px.line().update_layout(
@@ -324,6 +305,12 @@ def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy
                                                     get_label('Time'))
         title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
+        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
+            lambda j: get_label('TRUE') if j else get_label('FALSE'))
+
+        filtered_df.rename(columns={i: get_label(i) for i in
+                                    ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period']})
+
         fig = px.scatter(
             title=title,
             data_frame=filtered_df,
@@ -331,7 +318,7 @@ def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy
             y='Measure Value',
             color=filtered_df[hierarchy_level_dropdown] if hierarchy_type == 'Level Filter' else
             filtered_df[LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]],
-            hover_name='Variable Name')
+            hover_data=['Variable Name', 'Partial Period'])
         fig.update_layout(
             xaxis={'title': get_label('Time')},
             yaxis={'title': arg_value[1]},
@@ -341,17 +328,7 @@ def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)'
         )
-        fig = set_partial_periods(fig, filtered_df, 'Scatter')
-        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
-            lambda j: get_label('TRUE') if j else get_label('FALSE'))
-
-        # Setup custom hover text
-        text_keys = ['Date', 'Measure Value', 'Partial Period']
-        data_list = ['x', 'y', 'customdata']
-        fig.update_traces(
-            customdata=filtered_df['Partial Period'],
-            hovertemplate=make_hover_template(text_keys, data_list)
-        )
+        # fig = set_partial_periods(fig, filtered_df, 'Scatter')
     else:
         fig = px.line().update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
@@ -403,13 +380,20 @@ def get_bar_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierarc
 
         group_by_item = arg_value[0] != 'Variable Names'
 
+        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
+            lambda j: get_label('TRUE') if j else get_label('FALSE'))
+
+        filtered_df.rename(columns={i: get_label(i) for i in
+                                    ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period']})
+
         fig = px.bar(
             title=title,
             data_frame=filtered_df,
             x='Date of Event' if group_by_item else 'Variable Name',
             y='Measure Value',
             color='Variable Name' if group_by_item else 'Partial Period',
-            barmode='group')
+            barmode='group',
+            hover_data=['Variable Name', 'Partial Period'])
         fig.update_layout(
             xaxis={'title': get_label('Time') if group_by_item else get_label('Variable Name')},
             yaxis={'title': arg_value[1]},
@@ -417,17 +401,7 @@ def get_bar_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierarc
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
-        fig = set_partial_periods(fig, filtered_df, 'Bar')
-        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
-            lambda j: get_label('TRUE') if j else get_label('FALSE'))
-
-        # Setup custom hover text
-        text_keys = ['Date', 'Measure Value', 'Partial Period']
-        data_list = ['x', 'y', 'customdata']
-        fig.update_traces(
-            customdata=filtered_df['Partial Period'],
-            hovertemplate=make_hover_template(text_keys, data_list)
-        )
+        # fig = set_partial_periods(fig, filtered_df, 'Bar')
     else:
         fig = px.line().update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
@@ -496,13 +470,20 @@ def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pat
             x_axis = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
             color = 'Variable Name'
 
+        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
+            lambda j: get_label('TRUE') if j else get_label('FALSE'))
+
+        filtered_df.rename(columns={i: get_label(i) for i in
+                                    ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period']})
+
         fig = px.bar(
             title=title,
             data_frame=filtered_df,
             x=filtered_df[x_axis],
             y='Measure Value',
             color=color,
-            barmode='group')
+            barmode='group',
+            hover_data=['Variable Name', 'Partial Period'])
         fig.update_layout(
             xaxis={'title': get_label(x_axis)},
             yaxis={'title': arg_value[1]},
@@ -510,17 +491,7 @@ def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pat
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
-        fig = set_partial_periods(fig, filtered_df, 'Bar')
-        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
-            lambda j: get_label('TRUE') if j else get_label('FALSE'))
-
-        # Set custom hover text
-        text_keys = ['Measure Value', 'Partial Period']
-        data_list = ['y', 'customdata']
-        fig.update_traces(
-            customdata=filtered_df['Partial Period'],
-            hovertemplate=make_hover_template(text_keys, data_list)
-        )
+        # fig = set_partial_periods(fig, filtered_df, 'Bar')
     else:
         fig = px.line().update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
@@ -568,13 +539,20 @@ def get_box_plot_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy
                 hierarchy_path[-1], arg_value[0], get_label('Distribution'))
         title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
+        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
+            lambda j: get_label('TRUE') if j else get_label('FALSE'))
+
+        filtered_df.rename(columns={i: get_label(i) for i in
+                                    ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period']})
+
         fig = px.box(
             title=title,
             data_frame=filtered_df,
             x='Measure Value' if arg_value[2] == 'Horizontal' else None,
             y='Measure Value' if arg_value[2] == 'Vertical' else None,
             color='Variable Name',
-            points='all' if arg_value[3] else False)
+            points='all' if arg_value[3] else False,
+            hover_data=['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period'])
         fig.update_layout(
             xaxis={'title': get_label('Measure Value')} if arg_value[2] == 'Horizontal' else None,
             yaxis={'title': get_label('Measure Value')} if arg_value[2] == 'Vertical' else None,
@@ -584,16 +562,6 @@ def get_box_plot_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
-        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
-            lambda j: get_label('TRUE') if j else get_label('FALSE'))
-
-        # Set custom hover text
-        text_keys = ['Measure Value', 'Partial Period']
-        data_list = ['x', 'customdata'] if arg_value[2] == 'Horizontal' else ['y', 'customdata']
-        fig.update_traces(
-            customdata=filtered_df['Partial Period'],
-            hovertemplate=make_hover_template(text_keys, data_list)
-        )
     else:
         fig = px.line().update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
@@ -649,13 +617,20 @@ def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path,
                 title = '{}: {} {}'.format(get_label("Root's Children"), arg_value[0], get_label('Distribution'))
         title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
+        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
+            lambda j: get_label('TRUE') if j else get_label('FALSE'))
+
+        filtered_df.rename(columns={i: get_label(i) for i in
+                                    ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period']})
+
         fig = px.box(
             title=title,
             data_frame=filtered_df,
             x=x_axis,
             y=y_axis,
             color='Variable Name',
-            points='all' if arg_value[3] else False)
+            points='all' if arg_value[3] else False,
+            hover_data=['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period'])
         fig.update_layout(
             xaxis={'title': get_label(x_axis)},
             yaxis={'title': get_label(y_axis)},
@@ -665,16 +640,6 @@ def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path,
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
-        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
-            lambda j: get_label('TRUE') if j else get_label('FALSE'))
-
-        # Set custom hover text
-        text_keys = ['Measure Value', 'Partial Period']
-        data_list = ['x', 'customdata'] if arg_value[2] == 'Horizontal' else ['y', 'customdata']
-        fig.update_traces(
-            customdata=filtered_df['Partial Period'],
-            hovertemplate=make_hover_template(text_keys, data_list)
-        )
     else:
         fig = px.line().update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
