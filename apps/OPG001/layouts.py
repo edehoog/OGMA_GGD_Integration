@@ -318,11 +318,12 @@ def get_tile(tile):
                 html.I(
                     className='fa fa-link',
                     id={'type': 'tile-link', 'index': tile},
-                    style={'position': 'relative'}),
-                html.A(
-                    className='boxclose',
-                    style={'display': 'inline-block'},
-                    id={'type': 'tile-close', 'index': tile})]),
+                    style={'position': 'relative'})],
+                style={'margin-right': '25px'}),
+            html.A(
+                className='boxclose',
+                id={'type': 'tile-close', 'index': tile},
+                style={'position': 'absolute', 'right': '0', 'top': '0'}),
             html.Div(
                 style=VIEW_CONTENT_SHOW,
                 id={'type': 'tile-view-content', 'index': tile},
