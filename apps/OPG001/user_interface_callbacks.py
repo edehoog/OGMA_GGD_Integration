@@ -11,7 +11,7 @@ import dash
 import dash_html_components as html
 import dash_core_components as dcc
 import copy
-from dash.dependencies import Input, Output, State, ALL, MATCH
+from dash.dependencies import Input, Output, State, ALL, MATCH, ClientsideFunction
 from dash.exceptions import PreventUpdate
 from re import search
 from dash import no_update
@@ -1055,3 +1055,16 @@ for y in range(0, 4):
                        saved_layouts[selected_layout]['Secondary End'], title
         else:
             raise PreventUpdate
+
+# Handles Resizing of ContentWrapper, uses tab-content-wrapper n-clicks as a throw away output
+# takes x,y,z and throw away inputs to trigger when tabs are modified
+app.clientside_callback(
+    ClientsideFunction(
+        namespace='clientside',
+        function_name='resizeContentWrapper'
+    ),
+    Output('tab-content-wrapper', 'n_clicks'),
+    [Input({'type': 'dashboard-tab', 'index': ALL}, 'n_clicks'),
+     Input({'type': 'dashboard-tab-close', 'index': ALL}, 'n_clicks'),
+     Input('tab-add', 'n_clicks')]
+)

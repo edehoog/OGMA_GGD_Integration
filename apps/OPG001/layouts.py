@@ -106,7 +106,7 @@ def get_data_menu(tile, df_name):
             html.Div(get_data_set_picker(tile)),
             html.Div(get_hierarchy_layout(tile, df_name)),
             html.Div(get_date_picker(tile, df_name))
-        ], style={'width': '260px', 'height': '800px', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})]
+        ], style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})]
 
 
 # ****************************************************TAB LAYOUT******************************************************
