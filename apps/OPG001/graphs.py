@@ -355,43 +355,66 @@ def get_bar_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
     # Specialty filtering
     filtered_df = customize_menu_filter(dff, arg_value[1], arg_value[2])
 
+    # if hierarchy type is "Level Filter", or "Specific Item" while "Graph all in Dropdown" is selected
+    if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
+                                            hierarchy_graph_children == ['graph_children']):
+        # Title setup
+        if tile_title:
+            title = tile_title
+        else:
+            if hierarchy_type == 'Level Filter':
+                if arg_value[0] == 'Variable Names':
+                    title = '{}: {} vs {}'.format(get_label(hierarchy_level_dropdown), arg_value[1],
+                                                  get_label('Variable Names'))
+                else:
+                    # Whole level graph title
+                    title = '{0}: {1} vs {0}'.format(get_label(hierarchy_level_dropdown), arg_value[1])
+            elif len(hierarchy_path) != 0:
+                # Specific item's children graph title
+                if LANGUAGE == 'en':
+                    title = '{}\'s {}'.format(hierarchy_path[-1], get_label('Children'))
+                else:
+                    title = '{} {}'.format(get_label('Children of'), hierarchy_path[-1])
+                if arg_value[0] == 'Variable Names':
+                    title = title + ': {} vs {}'.format(arg_value[1], get_label('Variable Names'))
+                else:
+                    title = title + ': {} vs {}'.format(arg_value[1], hierarchy_path[-1])
+            else:
+                if arg_value[0] == 'Variable Names':
+                    title = '{}: {} vs {}'.format(get_label("Root's Children"), arg_value[1],
+                                                  get_label('Variable Names'))
+                else:
+                    # Root's children graph title
+                    title = '{}: {} vs {}'.format(get_label("Root's Children"), arg_value[1], get_label('Root'))
+
+    # else, hierarchy type is specific item while "Graph all in Dropdown" is unselected
+    else:
+        # Title setup
+        if tile_title:
+            title = tile_title
+        else:
+            # Generate title if there is no user entered title
+            if arg_value[0] == 'Variable Names':
+                title = '{}: {} vs {}'.format(hierarchy_specific_dropdown, arg_value[1],
+                                              get_label('Variable Names'))
+            else:
+                if hierarchy_specific_dropdown:
+                    title = '{}: {} vs {}'.format(hierarchy_specific_dropdown, arg_value[1], get_label('Time'))
+                else:
+                    if len(hierarchy_path) == 0:
+                        title = ""
+                    else:
+                        title = '{}: {} vs {}'.format(hierarchy_path[-1], arg_value[1], get_label('Time'))
+
     # if df is not empty, create graph
     if not filtered_df.empty:
 
         group_by_item = arg_value[0] != 'Variable Names'
+        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
         # if hierarchy type is "Level Filter", or "Specific Item" while "Graph all in Dropdown" is selected
         if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
                                                 hierarchy_graph_children == ['graph_children']):
-            # Title setup
-            if tile_title:
-                title = tile_title
-            else:
-                if hierarchy_type == 'Level Filter':
-                    if arg_value[0] == 'Variable Names':
-                        title = '{}: {} vs {}'.format(get_label(hierarchy_level_dropdown), arg_value[1],
-                                                      get_label('Variable Names'))
-                    else:
-                        # Whole level graph title
-                        title = '{0}: {1} vs {0}'.format(get_label(hierarchy_level_dropdown), arg_value[1])
-                elif len(hierarchy_path) != 0:
-                    # Specific item's children graph title
-                    if LANGUAGE == 'en':
-                        title = '{}\'s {}'.format(hierarchy_path[-1], get_label('Children'))
-                    else:
-                        title = '{} {}'.format(get_label('Children of'), hierarchy_path[-1])
-                    if arg_value[0] == 'Variable Names':
-                        title = title + ': {} vs {}'.format(arg_value[1], get_label('Variable Names'))
-                    else:
-                        title = title + ': {} vs {}'.format(arg_value[1], hierarchy_path[-1])
-                else:
-                    if arg_value[0] == 'Variable Names':
-                        title = '{}: {} vs {}'.format(get_label("Root's Children"), arg_value[1],
-                                                      get_label('Variable Names'))
-                    else:
-                        # Root's children graph title
-                        title = '{}: {} vs {}'.format(get_label("Root's Children"), arg_value[1], get_label('Root'))
-
             # Axis and color logic
             if not group_by_item:
                 x_axis = 'Variable Name'
@@ -414,27 +437,12 @@ def get_bar_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
 
         # else, hierarchy type is specific item while "Graph all in Dropdown" is unselected
         else:
-            # Title setup
-            if tile_title:
-                title = tile_title
-            else:
-                # Generate title if there is no user entered title
-                if arg_value[0] == 'Variable Names':
-                    title = '{}: {} vs {}'.format(hierarchy_specific_dropdown, arg_value[1],
-                                                  get_label('Variable Names'))
-                else:
-                    title = '{}: {} vs {}'.format(hierarchy_specific_dropdown, arg_value[1], get_label('Time')) if\
-                        hierarchy_specific_dropdown else '{}: {} vs {}'.format(hierarchy_path[-1],
-                                                                               arg_value[1],get_label('Time'))
-
             color = 'Variable Name' if group_by_item else 'Partial Period'
             x = 'Date of Event' if group_by_item else 'Variable Name'
             xaxis = {'title': get_label('Time') if group_by_item else get_label('Variable Name')}
             legend_title_text = get_label('Variable Name') if group_by_item else get_label('Partial Period')
             text_keys = ['Date', 'Measure Value', 'Partial Period']
             data_list = ['x', 'y', 'customdata']
-
-        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
         # generate graph
         fig = px.bar(
@@ -461,23 +469,13 @@ def get_bar_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
 
     # else, filtered is empty, create default empty graph
     else:
-        # set title
         # if hierarchy toggle set to "Level Filter"
         if hierarchy_type == 'Level Filter':
             # if df empty because no hierarchy level selected, leave titles blank
             if not hierarchy_level_dropdown:
-                title = "" if not tile_title else tile_title
                 sub_title = "" if not tile_title else "No Data Specified"
             # else, hierarchy level selected but df empty because no data was found
             else:
-                if tile_title:
-                    title = tile_title
-                else:
-                    if arg_value[0] == 'Variable Names':
-                        title = '{}: {} vs {}'.format(get_label(hierarchy_level_dropdown), arg_value[1],
-                                                      get_label('Variable Names'))
-                    else:
-                        title = '{0}: {1} vs {0}'.format(get_label(hierarchy_level_dropdown), arg_value[1])
                 sub_title = "No Data Found"
 
         # else, hierarchy toggle set to "Specific Item"
@@ -486,44 +484,12 @@ def get_bar_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
             if hierarchy_graph_children != ['graph_children']:
                 # if a specific selection has been made then no data was found
                 if len(hierarchy_path) != 0:
-                    if tile_title:
-                        title = tile_title
-                    # Generate title if there is no user entered title
-                    else:
-                        if arg_value[0] == 'Variable Names':
-                            title = '{}: {} vs {}'.format(hierarchy_specific_dropdown, arg_value[1],
-                                                          get_label('Variable Names'))
-                        else:
-                            title = '{}: {} vs {}'.format(hierarchy_specific_dropdown, arg_value[1],
-                                                          get_label('Time')) if hierarchy_specific_dropdown else\
-                                '{}: {} vs {}'.format(hierarchy_path[-1], arg_value[1], get_label('Time'))
                     sub_title = "No Data Found"
                 # else, no specific selection was made, leave blank unless title is specified
                 else:
-                    title = "" if not tile_title else tile_title
                     sub_title = "" if not tile_title else "No Data Specified"
             # a specific selection has been made while "All in Dropdown" is selected, data was not found
             else:
-                if tile_title:
-                    title = tile_title
-                # if selection is not Root
-                elif len(hierarchy_path) != 0:
-                    # Specific item's children graph title
-                    if LANGUAGE == 'en':
-                        title = '{}\'s {}'.format(hierarchy_path[-1], get_label('Children'))
-                    else:
-                        title = '{} {}'.format(get_label('Children of'), hierarchy_path[-1])
-                    if arg_value[0] == 'Variable Names':
-                        title = title + ': {} vs {}'.format(arg_value[1], get_label('Variable Names'))
-                    else:
-                        title = title + ': {} vs {}'.format(arg_value[1], hierarchy_path[-1])
-                else:
-                    if arg_value[0] == 'Variable Names':
-                        title = '{}: {} vs {}'.format(get_label("Root's Children"), arg_value[1],
-                                                      get_label('Variable Names'))
-                    else:
-                        # Root's children graph title
-                        title = '{}: {} vs {}'.format(get_label("Root's Children"), arg_value[1], get_label('Root'))
                 sub_title = "No Data Found"
 
         title += '<br><sub>{} </sub>'.format(sub_title)
