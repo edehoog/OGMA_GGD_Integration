@@ -76,9 +76,9 @@ def set_partial_periods(fig, dataframe, graph_type):
     return fig
 
 
-# create a blank graph with an appropriate sub-title
-def get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown,
-                     hierarchy_path, hierarchy_graph_children):
+# get subtitle for empty graph
+def get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdown,
+                             hierarchy_path, hierarchy_graph_children):
     # if hierarchy toggle set to "Level Filter"
     if hierarchy_type == 'Level Filter':
         # if df empty because no hierarchy level selected, leave titles blank unless a title is manually set
@@ -100,7 +100,14 @@ def get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown
         # a specific selection has been made while "All in Dropdown" is selected, data was not found
         else:
             sub_title = "No Data Found"
+    return sub_title
 
+
+# create a blank graph with an appropriate sub-title
+def get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown,
+                     hierarchy_path, hierarchy_graph_children):
+    sub_title = get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdown,
+                                         hierarchy_path, hierarchy_graph_children)
     title += '<br><sub>{} </sub>'.format(sub_title)
     fig = px.line(
         title=title if sub_title != "" else None)
@@ -580,40 +587,70 @@ def get_box_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
     return graph
 
 
-def get_table_figure(arg_value, df, tile, tile_title):
+def get_table_figure(arg_value, dff, tile, hierarchy_specific_dropdown, hierarchy_level_dropdown, hierarchy_path,
+                     hierarchy_type, hierarchy_graph_children, tile_title):
     # arg_value[0] = tile index
     # arg_value[1] = page_size
 
-    table = {}
-
     # Clean dataframe to display nicely
-    df = df.dropna(how='all', axis=1)
+    dff = dff.dropna(how='all', axis=1)
 
-    # If dataframe has a link column Links should be displayed in markdown w/ the form (https://www.---------):
-    columns_for_dash_table = []
-    for i in df.columns:
-        if i == 'Link':
-            columns_for_dash_table.append(
-                {"name": i, "id": i, "type": 'text', 'presentation': 'markdown', "hideable": True})
+    # use manual title, if any
+    if tile_title:
+        title = tile_title
+    # if no manual title and filtering based on level, use level selection as title
+    elif hierarchy_type == 'Level Filter':
+        title = get_label(hierarchy_level_dropdown)
+    # else, no manual title and filtering based on specific item
+    else:
+        # if "graph all in dropdown" is selected
+        if hierarchy_graph_children == ['graph_children']:
+            # if not roots children
+            if len(hierarchy_path) != 0:
+                # Specific item's children graph title
+                if LANGUAGE == 'en':
+                    title = '{}\'s {}'.format(hierarchy_path[-1], get_label('Children'))
+                else:
+                    title = '{} {}'.format(get_label('Children of'), hierarchy_path[-1])
+            # Roots children graph title
+            else:
+                title = '{}'.format(get_label("Root's Children"))
+        # else, "graph all in dropdown" is unselected
         else:
-            columns_for_dash_table.append({"name": get_label(i), "id": i, "hideable": True})
-
-    cond_style = []
-    for col in df.columns:
-        name_length = len(get_label(col))
-        pixel = 50 + round(name_length * 6)
-        pixel = str(pixel) + "px"
-        cond_style.append({'if': {'column_id': col}, 'minWidth': pixel})
-    cond_style.append({'if': {'row_index': 'odd'}, 'backgroundColor': 'rgb(248, 248, 248)'})
-
-    if arg_value[1] is None:
-        arg_value[1] = 10
+            if hierarchy_specific_dropdown:
+                title = '{}'.format(hierarchy_specific_dropdown)
+            else:
+                if len(hierarchy_path) == 0:
+                    title = ""
+                else:
+                    title = '{}'.format(hierarchy_path[-1])
 
     # Create table
-    if not df.empty:
+    if not dff.empty:
+
+        # If dataframe has a link column Links should be displayed in markdown w/ the form (https://www.---------):
+        columns_for_dash_table = []
+        for i in dff.columns:
+            if i == 'Link':
+                columns_for_dash_table.append(
+                    {"name": i, "id": i, "type": 'text', 'presentation': 'markdown', "hideable": True})
+            else:
+                columns_for_dash_table.append({"name": get_label(i), "id": i, "hideable": True})
+
+        cond_style = []
+        for col in dff.columns:
+            name_length = len(get_label(col))
+            pixel = 50 + round(name_length * 6)
+            pixel = str(pixel) + "px"
+            cond_style.append({'if': {'column_id': col}, 'minWidth': pixel})
+        cond_style.append({'if': {'row_index': 'odd'}, 'backgroundColor': 'rgb(248, 248, 248)'})
+
+        if arg_value[1] is None:
+            arg_value[1] = 10
+
         table = html.Div([
             html.Div(style={'height': '30px'}),
-            html.Plaintext(tile_title,
+            html.Plaintext(title,
                            style={'font-family': 'Open Sans, verdana, arial, sans-serif', 'font-size': '17px',
                                   'white-space': 'pre', 'margin': '0', 'margin-left': '30px', 'cursor': 'default'}),
             html.Sub('Data Accessed on {}'.format(datetime.date(datetime.now())),
@@ -642,6 +679,24 @@ def get_table_figure(arg_value, df, tile, tile_title):
                 style_table={'margin-top': '10px', 'overflow': 'auto'},
             )], style={'height': '90%', 'width': 'auto', 'overflow-y': 'auto', 'overflow-x': 'hidden',
                        'margin-left': '10px', 'margin-right': '10px'})
+
+    # else, create a blank table placeholder with an appropriate subtitle
+    else:
+        sub_title = get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdown,
+                                             hierarchy_path, hierarchy_graph_children)
+        if sub_title != "":
+            table = html.Div([
+                html.Div(style={'height': '30px'}),
+                html.Plaintext(title,
+                               style={'font-family': 'Open Sans, verdana, arial, sans-serif', 'font-size': '17px',
+                                      'white-space': 'pre', 'margin': '0', 'margin-left': '30px', 'cursor': 'default'}),
+                html.Sub(sub_title,
+                         style={'margin-left': '30px', 'cursor': 'default'})
+            ], style={'height': '90%', 'width': 'auto', 'overflow-y': 'auto', 'overflow-x': 'hidden',
+                      'margin-left': '10px', 'margin-right': '10px'})
+        else:
+            table = {}
+
     return table
 
 
@@ -704,7 +759,8 @@ def __update_graph(df_name, graph_options, graph_type, graph_title, num_periods,
         changed_index = dash.callback_context.inputs_list[2]['id']['index']
         if search(r'\d+', changed_id) and int(search(r'\d+', changed_id).group()) != 4:
             changed_index = int(search(r'\d+', changed_id).group())
-        return get_table_figure(graph_options, filtered_df, changed_index, graph_title)
+        return get_table_figure(graph_options, filtered_df, changed_index, hierarchy_specific_dropdown, hierarchy_level_dropdown,
+                                list_of_names, hierarchy_toggle, hierarchy_graph_children, graph_title)
     # catch all
     else:
         return None
