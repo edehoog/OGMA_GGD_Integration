@@ -652,12 +652,13 @@ def get_table_figure(arg_value, dff, tile, hierarchy_specific_dropdown, hierarch
             arg_value[1] = 10
 
         table = html.Div([
-            html.Div(style={'height': '30px'}),
+            html.Div(style={'height': '28px'}),
             html.Plaintext(title,
                            style={'font-family': 'Open Sans, verdana, arial, sans-serif', 'font-size': '17px',
-                                  'white-space': 'pre', 'margin': '0', 'margin-left': '30px', 'cursor': 'default'}),
+                                  'white-space': 'pre', 'margin': '0', 'margin-left': 'calc(5% - 9px)', 'cursor': 'default'}),
             html.Sub('Data Accessed on {}'.format(datetime.date(datetime.now())),
-                     style={'margin-left': '30px', 'cursor': 'default'}),
+                     style={'margin-left': 'calc(5% - 9px)', 'cursor': 'default', 'font-size': '12px',
+                            'font-family': '"Open Sans", verdana, arial, sans-serif'}),
             dash_table.DataTable(
                 id={'type': 'datatable', 'index': tile},
                 columns=columns_for_dash_table,
@@ -690,12 +691,13 @@ def get_table_figure(arg_value, dff, tile, hierarchy_specific_dropdown, hierarch
         if sub_title == 'No Data Specified' and not tile_title:
             title = " "
         table = html.Div([
-            html.Div(style={'height': '30px'}),
+            html.Div(style={'height': '28px'}),
             html.Plaintext(title,
                            style={'font-family': 'Open Sans, verdana, arial, sans-serif', 'font-size': '17px',
-                                  'white-space': 'pre', 'margin': '0', 'margin-left': '30px', 'cursor': 'default'}),
+                                  'white-space': 'pre', 'margin': '0', 'margin-left': 'calc(5% - 9px)', 'cursor': 'default'}),
             html.Sub(sub_title,
-                     style={'margin-left': '30px', 'cursor': 'default'})
+                     style={'margin-left': 'calc(5% - 9px)', 'cursor': 'default', 'font-size': '12px',
+                            'font-family': '"Open Sans", verdana, arial, sans-serif'})
         ], style={'height': '90%', 'width': 'auto', 'overflow-y': 'auto', 'overflow-x': 'hidden',
                   'margin-left': '10px', 'margin-right': '10px'})
 
