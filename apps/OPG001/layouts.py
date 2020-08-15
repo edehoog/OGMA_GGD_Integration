@@ -106,7 +106,7 @@ def get_data_menu(tile, df_name):
             html.Div(get_data_set_picker(tile)),
             html.Div(get_hierarchy_layout(tile, df_name)),
             html.Div(get_date_picker(tile, df_name))
-        ], style={'width': '260px', 'height': '800px', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})]
+        ], style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})]
 
 
 # ****************************************************TAB LAYOUT******************************************************
@@ -199,8 +199,9 @@ def get_layout_dashboard():
                 html.A(
                     className='boxadd',
                     id='tab-add')],
+                id='tab-menu-header',
                 style={'border-bottom': '1px solid {}'.format(CLR['lightgray']), 'z-index': '99', 'width': '100%',
-                       'background-color': CLR['background1'], 'display': 'flex', 'min-height': '30px'}),
+                       'background-color': CLR['background1'], 'display': 'flex'}),
             # master nav bar
             html.Header([
                 html.Div([
@@ -248,8 +249,10 @@ def get_layout_dashboard():
                         id='tab-content')],
                     className='flex-container graph-container',
                     id='tab-content-wrapper',
-                    **{'data-active-tab': 0},)
-            ], style={'flex-grow': '1', 'max-height': 'calc(100vh - 85px)'})
+                    **{'data-active-tab': 0},
+                    style={'max-height': 'calc(100vh - 68px)'}
+                )
+            ], style={'flex-grow': '1'})
             # To show footer: calc(100vh - 15px)
             # To hide footer: calc(100vh)
         ], style={'display': 'flex', 'flex-direction': 'column', 'height': 'calc(100vh - 15px)', 'overflow': 'hidden',
@@ -287,7 +290,7 @@ def get_tile(tile):
         # flex container
         html.Div([
             html.Div(
-                id={'type': 'tile-index', 'index': tile}, #TODO: delete after swapping to using callback context
+                id={'type': 'tile-index', 'index': tile},  # TODO: delete after swapping to using callback context
                 **{'data-tile-index': tile}),
             html.Header([
                 dcc.Input(
@@ -316,11 +319,12 @@ def get_tile(tile):
                 html.I(
                     className='fa fa-link',
                     id={'type': 'tile-link', 'index': tile},
-                    style={'position': 'relative'}),
-                html.A(
-                    className='boxclose',
-                    style={'display': 'inline-block'},
-                    id={'type': 'tile-close', 'index': tile})]),
+                    style={'position': 'relative'})],
+                style={'margin-right': '25px'}),
+            html.A(
+                className='boxclose',
+                id={'type': 'tile-close', 'index': tile},
+                style={'position': 'absolute', 'right': '0', 'top': '0'}),
             html.Div(
                 style=VIEW_CONTENT_SHOW,
                 id={'type': 'tile-view-content', 'index': tile},
