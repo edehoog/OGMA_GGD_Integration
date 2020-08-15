@@ -710,10 +710,23 @@ for x in range(4):
             for obj in state_of_display:
                 list_of_names.append(obj['props']['children'])
 
-        # Apply data filtering
-        dff = data_filter(list_of_names, secondary_type, end_secondary, end_year,
-                          start_secondary, start_year, timeframe, fiscal_toggle, num_periods, period_type,
-                          hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children, df_name)
+        if hierarchy_toggle == 'Specific Item' and hierarchy_graph_children == ['graph_children']:
+            # If at a leaf node then display it's parents data
+            string_of_names = "root"
+            for x in list_of_names:
+                string_of_names += (', {}'.format(x))
+            # tree navigation logic
+            if not LOADED_DFS[df_name].TREE.get_node(string_of_names).data:
+                list_of_names = list_of_names[0:-1]
+
+        # If "Last ___ ____" is active and the num_periods is invalid (None), return an empty graph
+        if timeframe == 'to-current' and not num_periods:
+            return [], 0
+        # else, filter normally
+        else:
+            dff = data_filter(list_of_names, secondary_type, end_secondary, end_year, start_secondary, start_year,
+                              timeframe, fiscal_toggle, num_periods, period_type, hierarchy_toggle,
+                              hierarchy_level_dropdown, hierarchy_graph_children, df_name)
 
         # Reformat date column
         dff['Date of Event'] = dff['Date of Event'].transform(lambda x: x.strftime(format='%Y-%m-%d'))
