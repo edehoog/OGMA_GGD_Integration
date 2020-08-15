@@ -261,6 +261,10 @@ def get_layout_dashboard():
         html.Div(
             id='tile-closed-trigger',
             style={'display': 'none'}),
+        # tile-save-trigger-wrapper conditionally triggers the tile saving callback
+        html.Div(
+            id='tile-save-trigger-wrapper',
+            style={'display': 'none'}),
         # num-tile-2 and 3 temporarily store the number of tiles before they are inserted into the primary num-tiles
         html.Div(
             id='num-tiles-2',

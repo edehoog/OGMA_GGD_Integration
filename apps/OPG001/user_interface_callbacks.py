@@ -657,14 +657,35 @@ for x in range(4):
 
 # *************************************************SAVING************************************************************
 
+# tile saving trigger
+@app.callback(
+    Output('tile-save-trigger-wrapper', 'children'),
+    [Input({'type': 'save-button', 'index': ALL}, 'n_clicks'),
+     Input({'type': 'confirm-delete-button', 'index': ALL}, 'n_clicks')]
+)
+def _tile_save_trigger(save_clicks, delete_clicks):
+    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+    if changed_id == '.':
+        children = no_update
+    else:
+        changed_index = int(search(r'\d+', changed_id).group())
+        if 'save-button' in changed_id:
+            text = "save"
+        else:
+            text = "delete"
+        children = dcc.Dropdown(
+            id={'type': 'tile-save-trigger', 'index': 0},
+            value=text + ": " + str(changed_index))
+    return children
+
+
 # Tile saving
 for y in range(0, 4):
     @app.callback(
         # LAYOUT components
         [Output({'type': 'save-message', 'index': y}, 'children'),
          Output({'type': 'set-dropdown-options-trigger', 'index': y}, 'children')],
-        [Input({'type': 'save-button', 'index': ALL}, 'n_clicks'),
-         Input({'type': 'confirm-delete-button', 'index': ALL}, 'n_clicks')],
+        [Input({'type': 'tile-save-trigger', 'index': 0}, 'value')],
         [State({'type': 'select-layout-dropdown', 'index': y}, 'options'),
          State({'type': 'delete-layout-dropdown', 'index': ALL}, 'value'),
          # Tile features
@@ -708,7 +729,7 @@ for y in range(0, 4):
          State({'type': 'period-type', 'index': y}, 'value'),
          State({'type': 'start-year-input', 'index': y}, 'name')]
     )
-    def _save_tile(save_clicks, delete_clicks, select_layout_options, remove_layout, graph_title, link_state,
+    def _save_tile(trigger, select_layout_options, remove_layout, graph_title, link_state,
                    graph_type, args_list, df_name, master_df_name, master_year_start, master_year_end,
                    master_hierarchy_toggle, master_hierarchy_level_dropdown, master_hierarchy_specific_dropdown,
                    master_state_of_display, master_graph_children_toggle, master_hierarchy_specific_dropdown_options,
@@ -738,10 +759,7 @@ for y in range(0, 4):
 
         if type(state_of_display) == dict:
             state_of_display = [state_of_display]
-        changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
-        changed_index = 0
-        if changed_id != '.':
-            changed_index = int(search(r'\d+', changed_id).group())
+        changed_index = int(search(r'\d+', trigger).group())
         tile_index = int(dash.callback_context.states_list[3]['id']['index'])
 
         # saving logic
@@ -749,11 +767,11 @@ for y in range(0, 4):
         if tile_index != changed_index:
             return no_update, no_update
         # if this tile was the one that was triggered, proceed
-        elif '"type":"save-button"}.n_clicks' in changed_id or '"type":"confirm-delete-button"' in changed_id:
+        elif 'save' in trigger or 'delete' in trigger:
             graph_title = graph_title[changed_index]
             # this is probably the reason why we are getting the two output objects when we use all as the inputs
             # Checks to see if a title has been inputted and if the user has pressed the save button
-            if '"type":"save-button"}.n_clicks' in changed_id:
+            if 'save' in trigger:
                 if graph_title == '':
                     graph_title = 'Untitled Graph {}'.format(len(select_layout_options))
                 # if tile_index == changed_index:
@@ -811,7 +829,7 @@ for y in range(0, 4):
                 save_message = ''
 
             # deleting logic
-            if remove_layout != '' and '"type":"confirm-delete-button"' in changed_id:
+            if remove_layout != '' and 'delete' in trigger:
                 # calls the delete_layout function that removes the selected layout from the saved layouts file
                 remove_layout = remove_layout[changed_index]
                 delete_layout(remove_layout, saved_layouts)
