@@ -83,7 +83,7 @@ def get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdow
     if hierarchy_type == 'Level Filter':
         # if df empty because no hierarchy level selected, leave titles blank unless a title is manually set
         if not hierarchy_level_dropdown:
-            sub_title = "" if not tile_title else "No Data Specified"
+            sub_title = "No Data Specified"
         # else, hierarchy level selected but df empty because no data was found
         else:
             sub_title = "No Data Found"
@@ -96,7 +96,7 @@ def get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdow
                 sub_title = "No Data Found"
             # else, no specific selection was made, leave blank unless title is specified
             else:
-                sub_title = "" if not tile_title else "No Data Specified"
+                sub_title = "No Data Specified"
         # a specific selection has been made while "All in Dropdown" is selected, data was not found
         else:
             sub_title = "No Data Found"
@@ -108,9 +108,12 @@ def get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown
                      hierarchy_path, hierarchy_graph_children):
     sub_title = get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdown,
                                          hierarchy_path, hierarchy_graph_children)
-    title += '<br><sub>{} </sub>'.format(sub_title)
+    if sub_title == 'No Data Specified' and not tile_title:
+        title = '<br><sub>{} </sub>'.format(sub_title)
+    else:
+        title += '<br><sub>{} </sub>'.format(sub_title)
     fig = px.line(
-        title=title if sub_title != "" else None)
+        title=title)
     fig.update_layout(
         plot_bgcolor='rgba(0, 0, 0, 0)',
         paper_bgcolor='rgba(0, 0, 0, 0)')
@@ -684,18 +687,17 @@ def get_table_figure(arg_value, dff, tile, hierarchy_specific_dropdown, hierarch
     else:
         sub_title = get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdown,
                                              hierarchy_path, hierarchy_graph_children)
-        if sub_title != "":
-            table = html.Div([
-                html.Div(style={'height': '30px'}),
-                html.Plaintext(title,
-                               style={'font-family': 'Open Sans, verdana, arial, sans-serif', 'font-size': '17px',
-                                      'white-space': 'pre', 'margin': '0', 'margin-left': '30px', 'cursor': 'default'}),
-                html.Sub(sub_title,
-                         style={'margin-left': '30px', 'cursor': 'default'})
-            ], style={'height': '90%', 'width': 'auto', 'overflow-y': 'auto', 'overflow-x': 'hidden',
-                      'margin-left': '10px', 'margin-right': '10px'})
-        else:
-            table = {}
+        if sub_title == 'No Data Specified' and not tile_title:
+            title = " "
+        table = html.Div([
+            html.Div(style={'height': '30px'}),
+            html.Plaintext(title,
+                           style={'font-family': 'Open Sans, verdana, arial, sans-serif', 'font-size': '17px',
+                                  'white-space': 'pre', 'margin': '0', 'margin-left': '30px', 'cursor': 'default'}),
+            html.Sub(sub_title,
+                     style={'margin-left': '30px', 'cursor': 'default'})
+        ], style={'height': '90%', 'width': 'auto', 'overflow-y': 'auto', 'overflow-x': 'hidden',
+                  'margin-left': '10px', 'margin-right': '10px'})
 
     return table
 
