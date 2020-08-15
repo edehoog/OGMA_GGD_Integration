@@ -8,7 +8,6 @@ contains functions to generate graphs
 
 # External Packages
 from _datetime import datetime
-
 import plotly.express as px
 import dash_core_components as dcc
 import dash_table
@@ -74,6 +73,40 @@ def set_partial_periods(fig, dataframe, graph_type):
                         arrowhead=7,
                         ax=0,
                         ay=0)
+    return fig
+
+
+# create a blank graph with an appropriate sub-title
+def get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown,
+                     hierarchy_path, hierarchy_graph_children):
+    # if hierarchy toggle set to "Level Filter"
+    if hierarchy_type == 'Level Filter':
+        # if df empty because no hierarchy level selected, leave titles blank unless a title is manually set
+        if not hierarchy_level_dropdown:
+            sub_title = "" if not tile_title else "No Data Specified"
+        # else, hierarchy level selected but df empty because no data was found
+        else:
+            sub_title = "No Data Found"
+    # else, hierarchy toggle set to "Specific Item"
+    else:
+        # if a specific selection has been made while "All in Dropdown" is unselected
+        if hierarchy_graph_children != ['graph_children']:
+            # if a specific selection has been made then no data was found
+            if len(hierarchy_path) != 0:
+                sub_title = "No Data Found"
+            # else, no specific selection was made, leave blank unless title is specified
+            else:
+                sub_title = "" if not tile_title else "No Data Specified"
+        # a specific selection has been made while "All in Dropdown" is selected, data was not found
+        else:
+            sub_title = "No Data Found"
+
+    title += '<br><sub>{} </sub>'.format(sub_title)
+    fig = px.line(
+        title=title if sub_title != "" else None)
+    fig.update_layout(
+        plot_bgcolor='rgba(0, 0, 0, 0)',
+        paper_bgcolor='rgba(0, 0, 0, 0)')
     return fig
 
 
@@ -172,34 +205,8 @@ def get_line_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level
 
     # else, filtered is empty, create default empty graph
     else:
-        # if hierarchy toggle set to "Level Filter"
-        if hierarchy_type == 'Level Filter':
-            # if df empty because no hierarchy level selected, leave titles blank
-            if not hierarchy_level_dropdown:
-                sub_title = "" if not tile_title else "No Data Specified"
-            # else, hierarchy level selected but df empty because no data was found
-            else:
-                sub_title = "No Data Found"
-        # else, hierarchy toggle set to "Specific Item"
-        else:
-            # if a specific selection has been made while "All in Dropdown" is unselected
-            if hierarchy_graph_children != ['graph_children']:
-                # if a specific selection has been made then no data was found
-                if len(hierarchy_path) != 0:
-                    sub_title = "No Data Found"
-                # else, no specific selection was made, leave blank unless title is specified
-                else:
-                    sub_title = "" if not tile_title else "No Data Specified"
-            # a specific selection has been made while "All in Dropdown" is selected, data was not found
-            else:
-                sub_title = "No Data Found"
-
-        title += '<br><sub>{} </sub>'.format(sub_title)
-        fig = px.line(
-            title=title if sub_title != "" else None)
-        fig.update_layout(
-            plot_bgcolor='rgba(0, 0, 0, 0)',
-            paper_bgcolor='rgba(0, 0, 0, 0)')
+        fig = get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown,
+                               hierarchy_path, hierarchy_graph_children)
 
     graph = dcc.Graph(
         id='graph-display',
@@ -304,36 +311,8 @@ def get_scatter_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_le
 
     # else, filtered is empty, create default empty graph
     else:
-        # set title
-        # if hierarchy toggle set to "Level Filter"
-        if hierarchy_type == 'Level Filter':
-            # if df empty because no hierarchy level selected, leave titles blank
-            if not hierarchy_level_dropdown:
-                sub_title = "" if not tile_title else "No Data Specified"
-            # else, hierarchy level selected but df empty because no data was found
-            else:
-                sub_title = "No Data Found"
-
-        # else, hierarchy toggle set to "Specific Item"
-        else:
-            # if a specific selection has been made while "All in Dropdown" is unselected
-            if hierarchy_graph_children != ['graph_children']:
-                # if a specific selection has been made then no data was found
-                if len(hierarchy_path) != 0:
-                    sub_title = "No Data Found"
-                # else, no specific selection was made, leave blank unless title is specified
-                else:
-                    sub_title = "" if not tile_title else "No Data Specified"
-            # a specific selection has been made while "All in Dropdown" is selected, data was not found
-            else:
-                sub_title = "No Data Found"
-
-        title += '<br><sub>{} </sub>'.format(sub_title)
-        fig = px.line(
-            title=title if sub_title != "" else None)
-        fig.update_layout(
-            plot_bgcolor='rgba(0, 0, 0, 0)',
-            paper_bgcolor='rgba(0, 0, 0, 0)')
+        fig = get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown,
+                               hierarchy_path, hierarchy_graph_children)
 
     graph = dcc.Graph(
         id='graph-display',
@@ -469,35 +448,8 @@ def get_bar_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
 
     # else, filtered is empty, create default empty graph
     else:
-        # if hierarchy toggle set to "Level Filter"
-        if hierarchy_type == 'Level Filter':
-            # if df empty because no hierarchy level selected, leave titles blank
-            if not hierarchy_level_dropdown:
-                sub_title = "" if not tile_title else "No Data Specified"
-            # else, hierarchy level selected but df empty because no data was found
-            else:
-                sub_title = "No Data Found"
-
-        # else, hierarchy toggle set to "Specific Item"
-        else:
-            # if a specific selection has been made while "All in Dropdown" is unselected
-            if hierarchy_graph_children != ['graph_children']:
-                # if a specific selection has been made then no data was found
-                if len(hierarchy_path) != 0:
-                    sub_title = "No Data Found"
-                # else, no specific selection was made, leave blank unless title is specified
-                else:
-                    sub_title = "" if not tile_title else "No Data Specified"
-            # a specific selection has been made while "All in Dropdown" is selected, data was not found
-            else:
-                sub_title = "No Data Found"
-
-        title += '<br><sub>{} </sub>'.format(sub_title)
-        fig = px.line(
-            title=title if sub_title != "" else None)
-        fig.update_layout(
-            plot_bgcolor='rgba(0, 0, 0, 0)',
-            paper_bgcolor='rgba(0, 0, 0, 0)')
+        fig = get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown,
+                               hierarchy_path, hierarchy_graph_children)
 
     graph = dcc.Graph(
         id='graph-display',
@@ -615,35 +567,8 @@ def get_box_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
 
     # else, filtered is empty, create default empty graph
     else:
-        # if hierarchy toggle set to "Level Filter"
-        if hierarchy_type == 'Level Filter':
-            # if df empty because no hierarchy level selected, leave titles blank
-            if not hierarchy_level_dropdown:
-                sub_title = "" if not tile_title else "No Data Specified"
-            # else, hierarchy level selected but df empty because no data was found
-            else:
-                sub_title = "No Data Found"
-
-        # else, hierarchy toggle set to "Specific Item"
-        else:
-            # if a specific selection has been made while "All in Dropdown" is unselected
-            if hierarchy_graph_children != ['graph_children']:
-                # if a specific selection has been made then no data was found
-                if len(hierarchy_path) != 0:
-                    sub_title = "No Data Found"
-                # else, no specific selection was made, leave blank unless title is specified
-                else:
-                    sub_title = "" if not tile_title else "No Data Specified"
-            # a specific selection has been made while "All in Dropdown" is selected, data was not found
-            else:
-                sub_title = "No Data Found"
-
-        title += '<br><sub>{} </sub>'.format(sub_title)
-        fig = px.line(
-            title=title if sub_title != "" else None)
-        fig.update_layout(
-            plot_bgcolor='rgba(0, 0, 0, 0)',
-            paper_bgcolor='rgba(0, 0, 0, 0)')
+        fig = get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown,
+                               hierarchy_path, hierarchy_graph_children)
 
     graph = dcc.Graph(
         id='graph-display',
