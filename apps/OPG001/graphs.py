@@ -515,95 +515,13 @@ def get_box_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
     # arg_value[1] = variable selector
     # arg_value[2] = orientation toggle
     # arg_value[3] = data points toggle
+
+    # Specialty filtering
+    filtered_df = customize_menu_filter(dff, arg_value[0], arg_value[1])
+
+    # if hierarchy type is "Level Filter", or "Specific Item" while "Graph all in Dropdown" is selected
     if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
                                             hierarchy_graph_children == ['graph_children']):
-        return get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type, tile_title,
-                                  df_name)
-    else:
-        return get_box_plot_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy_path, tile_title)
-
-
-def get_box_plot_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy_path, tile_title):
-    # arg_value[0] = measure type selector
-    # arg_value[1] = variable selector
-    # arg_value[2] = orientation toggle
-    # arg_value[3] = data points toggle
-
-    # Specialty filtering
-    filtered_df = customize_menu_filter(dff, arg_value[0], arg_value[1])
-
-    if not filtered_df.empty:
-        # Title setup
-        if tile_title:
-            title = tile_title
-        else:
-            title = '{}: {} {}'.format(hierarchy_specific_dropdown, arg_value[0], get_label('Distribution')) \
-                if hierarchy_specific_dropdown else '{}: {} {}'.format(
-                hierarchy_path[-1], arg_value[0], get_label('Distribution'))
-        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
-
-        fig = px.box(
-            title=title,
-            data_frame=filtered_df,
-            x='Measure Value' if arg_value[2] == 'Horizontal' else None,
-            y='Measure Value' if arg_value[2] == 'Vertical' else None,
-            color='Variable Name',
-            points='all' if arg_value[3] else False)
-        fig.update_layout(
-            xaxis={'title': get_label('Measure Value')} if arg_value[2] == 'Horizontal' else None,
-            yaxis={'title': get_label('Measure Value')} if arg_value[2] == 'Vertical' else None,
-            legend_title_text=get_label('Variable Names'),
-            boxgap=0.1,
-            boxgroupgap=0.5,
-            overwrite=True,
-            plot_bgcolor='rgba(0, 0, 0, 0)',
-            paper_bgcolor='rgba(0, 0, 0, 0)')
-        filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
-            lambda j: get_label('TRUE') if j else get_label('FALSE'))
-
-        # Set custom hover text
-        text_keys = ['Measure Value', 'Partial Period']
-        data_list = ['x', 'customdata'] if arg_value[2] == 'Horizontal' else ['y', 'customdata']
-        fig.update_traces(
-            customdata=filtered_df['Partial Period'],
-            hovertemplate=make_hover_template(text_keys, data_list)
-        )
-    else:
-        fig = px.line().update_layout(
-            plot_bgcolor='rgba(0, 0, 0, 0)',
-            paper_bgcolor='rgba(0, 0, 0, 0)')
-    graph = dcc.Graph(
-        id='graph-display',
-        className='fill-container',
-        responsive=True,
-        config=dict(locale=LANGUAGE),
-        figure=fig)
-    return graph
-
-
-def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path, hierarchy_type, tile_title, df_name):
-    # arg_value[0] = measure type selector
-    # arg_value[1] = variable selector
-    # arg_value[2] = orientation toggle
-    # arg_value[3] = data points toggle
-
-    # Specialty filtering
-    filtered_df = customize_menu_filter(dff, arg_value[0], arg_value[1])
-
-    if arg_value[2] == 'Horizontal':
-        x_axis = 'Measure Value'
-        if hierarchy_type == 'Level Filter':
-            y_axis = hierarchy_level_dropdown
-        else:
-            y_axis = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
-    else:
-        if hierarchy_type == 'Level Filter':
-            x_axis = hierarchy_level_dropdown
-        else:
-            x_axis = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
-        y_axis = 'Measure Value'
-
-    if not filtered_df.empty:
         # Title setup
         if tile_title:
             title = tile_title
@@ -621,18 +539,65 @@ def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path,
             else:
                 # Roots children graph title
                 title = '{}: {} {}'.format(get_label("Root's Children"), arg_value[0], get_label('Distribution'))
+
+    # else, hierarchy type is specific item while "Graph all in Dropdown" is unselected
+    else:
+        # Title setup
+        if tile_title:
+            title = tile_title
+        else:
+            if hierarchy_specific_dropdown:
+                title = '{}: {} {}'.format(hierarchy_specific_dropdown, arg_value[0], get_label('Distribution'))
+            else:
+                if len(hierarchy_path) == 0:
+                    title = ""
+                else:
+                    title = '{}: {} {}'.format(hierarchy_path[-1], arg_value[0], get_label('Distribution'))
+
+    # if df is not empty, create graph
+    if not filtered_df.empty:
+
         title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
+        # if hierarchy type is "Level Filter", or "Specific Item" while "Graph all in Dropdown" is selected
+        if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
+                                                hierarchy_graph_children == ['graph_children']):
+            if arg_value[2] == 'Horizontal':
+                xaxis = 'Measure Value'
+                if hierarchy_type == 'Level Filter':
+                    yaxis = hierarchy_level_dropdown
+                else:
+                    yaxis = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
+            else:
+                if hierarchy_type == 'Level Filter':
+                    xaxis = hierarchy_level_dropdown
+                else:
+                    xaxis = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
+                yaxis = 'Measure Value'
+
+            x = xaxis
+            y = yaxis
+            xaxis = {'title': get_label(xaxis)}
+            yaxis = {'title': get_label(yaxis)}
+
+        # else, hierarchy type is specific item while "Graph all in Dropdown" is unselected
+        else:
+            x = 'Measure Value' if arg_value[2] == 'Horizontal' else None
+            y = 'Measure Value' if arg_value[2] == 'Vertical' else None
+            xaxis = {'title': get_label('Measure Value')} if arg_value[2] == 'Horizontal' else None
+            yaxis = {'title': get_label('Measure Value')} if arg_value[2] == 'Vertical' else None
+
+        # generate graph
         fig = px.box(
             title=title,
             data_frame=filtered_df,
-            x=x_axis,
-            y=y_axis,
+            x=x,
+            y=y,
             color='Variable Name',
             points='all' if arg_value[3] else False)
         fig.update_layout(
-            xaxis={'title': get_label(x_axis)},
-            yaxis={'title': get_label(y_axis)},
+            xaxis=xaxis,
+            yaxis=yaxis,
             legend_title_text=get_label('Variable Names'),
             boxgap=0.1,
             boxgroupgap=0.5,
@@ -641,57 +606,52 @@ def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path,
             paper_bgcolor='rgba(0, 0, 0, 0)')
         filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
             lambda j: get_label('TRUE') if j else get_label('FALSE'))
-
         # Set custom hover text
         text_keys = ['Measure Value', 'Partial Period']
         data_list = ['x', 'customdata'] if arg_value[2] == 'Horizontal' else ['y', 'customdata']
         fig.update_traces(
             customdata=filtered_df['Partial Period'],
-            hovertemplate=make_hover_template(text_keys, data_list)
-        )
+            hovertemplate=make_hover_template(text_keys, data_list))
+
+    # else, filtered is empty, create default empty graph
     else:
         # if hierarchy toggle set to "Level Filter"
         if hierarchy_type == 'Level Filter':
             # if df empty because no hierarchy level selected, leave titles blank
             if not hierarchy_level_dropdown:
-                title = "" if not tile_title else tile_title
                 sub_title = "" if not tile_title else "No Data Specified"
             # else, hierarchy level selected but df empty because no data was found
             else:
-                title = '{}: {} {}'.format(get_label(hierarchy_level_dropdown), arg_value[0],
-                                           get_label('Distribution')) if not tile_title else tile_title
                 sub_title = "No Data Found"
-        # else, hierarchy toggle set to "Specific Item" with "Graph All in Dropdown" selected
+
+        # else, hierarchy toggle set to "Specific Item"
         else:
-            # if tile has been manually set, use as title
-            if tile_title:
-                title = tile_title
-            # a specific selection has been made
-            elif len(hierarchy_path) != 0:
-                # Specific item's children graph title
-                if LANGUAGE == 'en':
-                    title = '{}\'s {}'.format(hierarchy_path[-1], get_label('Children'))
+            # if a specific selection has been made while "All in Dropdown" is unselected
+            if hierarchy_graph_children != ['graph_children']:
+                # if a specific selection has been made then no data was found
+                if len(hierarchy_path) != 0:
+                    sub_title = "No Data Found"
+                # else, no specific selection was made, leave blank unless title is specified
                 else:
-                    title = '{} {}'.format(get_label('Children of'), hierarchy_path[-1])
-                title = title + ': {} {}'.format(arg_value[0], get_label('Distribution'))
+                    sub_title = "" if not tile_title else "No Data Specified"
+            # a specific selection has been made while "All in Dropdown" is selected, data was not found
             else:
-                # Roots children graph title
-                title = '{}: {} {}'.format(get_label("Root's Children"), arg_value[0], get_label('Distribution'))
-            sub_title = "No Data Found"
+                sub_title = "No Data Found"
 
         title += '<br><sub>{} </sub>'.format(sub_title)
-
         fig = px.line(
             title=title if sub_title != "" else None)
         fig.update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
+
     graph = dcc.Graph(
         id='graph-display',
         className='fill-container',
         responsive=True,
         config=dict(locale=LANGUAGE),
         figure=fig)
+
     return graph
 
 
