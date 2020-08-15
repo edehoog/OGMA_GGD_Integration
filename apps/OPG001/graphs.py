@@ -77,7 +77,6 @@ def set_partial_periods(fig, dataframe, graph_type):
     return fig
 
 
-# TODO: BUG FIX THIS!
 # line graph layout
 def get_line_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_dropdown, hierarchy_path,
                     hierarchy_type, hierarchy_graph_children, tile_title, df_name):
@@ -117,9 +116,13 @@ def get_line_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level
             title = tile_title
         else:
             # Generate title if there is no user entered title
-            title = '{}: {} vs {}'.format(hierarchy_specific_dropdown, arg_value[1],
-                                          get_label('Time')) if hierarchy_specific_dropdown else \
-                '{}: {} vs {}'.format(hierarchy_path[-1], arg_value[1], get_label('Time'))
+            if hierarchy_specific_dropdown:
+                title = '{}: {} vs {}'.format(hierarchy_specific_dropdown, arg_value[1], get_label('Time'))
+            else:
+                if len(hierarchy_path) == 0:
+                    title = ""
+                else:
+                    title = '{}: {} vs {}'.format(hierarchy_path[-1], arg_value[1], get_label('Time'))
 
     # if df is not empty, create graph
     if not filtered_df.empty:
