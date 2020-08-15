@@ -597,18 +597,13 @@ def _show_data_menu(_tile, _data_clicks, _close_clicks, _load_clicks, link_state
     sidemenu_styles = [None, None, None, None, None]
 
     for i in range(5):
-        if '"type":"select-layout-dropdown"' in changed_id:
-            sidemenu_styles[i] = DATA_CONTENT_HIDE
-        elif sidemenu_style_states == DATA_CONTENT_HIDE:
-            sidemenu_styles[i] = no_update
-        else:
-            sidemenu_styles[i] = DATA_CONTENT_HIDE
+        sidemenu_styles[i] = no_update if sidemenu_style_states == DATA_CONTENT_HIDE else DATA_CONTENT_HIDE
 
     # if a tile's data button is clicked, display that tiles' data menu
-    if '"type":"tile-data"}.n_clicks' in changed_id:
+    if '"type":"tile-data"}.n_clicks' in changed_id or '"type":"select-layout-dropdown"}.value' in changed_id:
         changed_index = int(search(r'\d+', changed_id).group())
-        # if tile is slaved to master display master data side-menu
-        if link_state[changed_index] == 'fa fa-link':
+        # if tile is slaved to master display master data side-menu and a layout was not selected, display master data
+        if link_state[changed_index] == 'fa fa-link' and '"type":"select-layout-dropdown"}.value' not in changed_id:
             # check for spam clicking
             if sidemenu_style_states[4] == DATA_CONTENT_SHOW:
                 raise PreventUpdate
