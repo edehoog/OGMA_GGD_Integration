@@ -65,6 +65,20 @@ def _generate_layout(href, pathname, query_string):
         return [get_layout_dashboard()]
 
 
+# Handles Resizing of ContentWrapper, uses tab-content-wrapper n-clicks as a throw away output
+# takes x,y,z and throw away inputs to trigger when tabs are modified
+app.clientside_callback(
+    ClientsideFunction(
+        namespace='clientside',
+        function_name='resizeContentWrapper'
+    ),
+    Output('tab-content-wrapper', 'n_clicks'),
+    [Input({'type': 'dashboard-tab', 'index': ALL}, 'n_clicks'),
+     Input({'type': 'dashboard-tab-close', 'index': ALL}, 'n_clicks'),
+     Input('tab-add', 'n_clicks')]
+)
+
+
 # NEW and DELETE button functionality
 @app.callback(
     [Output('div-body', 'children'),
@@ -1072,16 +1086,3 @@ for y in range(0, 4):
                        saved_layouts[selected_layout]['Secondary End'], title
         else:
             raise PreventUpdate
-
-# Handles Resizing of ContentWrapper, uses tab-content-wrapper n-clicks as a throw away output
-# takes x,y,z and throw away inputs to trigger when tabs are modified
-app.clientside_callback(
-    ClientsideFunction(
-        namespace='clientside',
-        function_name='resizeContentWrapper'
-    ),
-    Output('tab-content-wrapper', 'n_clicks'),
-    [Input({'type': 'dashboard-tab', 'index': ALL}, 'n_clicks'),
-     Input({'type': 'dashboard-tab-close', 'index': ALL}, 'n_clicks'),
-     Input('tab-add', 'n_clicks')]
-)
