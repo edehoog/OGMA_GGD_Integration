@@ -625,11 +625,9 @@ for x in range(4):
     @app.callback(
         Output({'type': 'tile', 'index': x}, 'className'),
         [Input({'type': 'data-tile-style', 'index': ALL}, 'style')],
-        [State({'type': 'data-tile-style', 'index': x}, 'style'),
-         State({'type': 'data-tile-style', 'index': 4}, 'style'),
-         State({'type': 'tile-link', 'index': x}, 'className')]
+        [State({'type': 'tile-link', 'index': x}, 'className')]
     )
-    def _highlight_slaved_tiles(_sidebar_styles, sidebar_style, master_sidebar_style, link_state):
+    def _highlight_slaved_tiles(sidebar_styles, link_state):
         """
         :param _sidebar_styles: Detects hiding/showing of data side-menus
         :param sidebar_style: State of the style of the data side-menu
@@ -642,9 +640,13 @@ for x in range(4):
         if changed_id == '.':
             raise PreventUpdate
 
+        index = int(dash.callback_context.outputs_list['id']['index'])
+        sidebar_style = sidebar_styles[index]
+        master_sidebar_style = sidebar_styles[4]
+
         if ('"type":"data-tile-style"}.style' in changed_id) and (sidebar_style == DATA_CONTENT_SHOW
-                                                            or (master_sidebar_style == DATA_CONTENT_SHOW
-                                                                and link_state == 'fa fa-link')):
+                                                                  or (master_sidebar_style == DATA_CONTENT_SHOW
+                                                                      and link_state == 'fa fa-link')):
             tile_class = 'tile-highlight'
         else:
             tile_class = 'tile-container'
