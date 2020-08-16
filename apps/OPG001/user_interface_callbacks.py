@@ -510,15 +510,15 @@ def _change_link(selected_layout, _link_clicks, link_state):
 
 # clear/copy tile data
 @app.callback(
-    [Output({'type': 'data-tile', 'index': 0}, 'children'),
-     Output({'type': 'data-tile', 'index': 1}, 'children'),
-     Output({'type': 'data-tile', 'index': 2}, 'children'),
-     Output({'type': 'data-tile', 'index': 3}, 'children')],
+    [Output({'type': 'data-tile-content', 'index': 0}, 'children'),
+     Output({'type': 'data-tile-content', 'index': 1}, 'children'),
+     Output({'type': 'data-tile-content', 'index': 2}, 'children'),
+     Output({'type': 'data-tile-content', 'index': 3}, 'children')],
     [Input('tile-closed-trigger', 'data-'),
      Input({'type': 'tile-link', 'index': ALL}, 'className'),
      Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),
      Input({'type': 'data-set', 'index': 3}, 'value')],
-    [State({'type': 'data-tile', 'index': ALL}, 'children')]
+    [State({'type': 'data-tile-content', 'index': ALL}, 'children')]
 )
 def _clear_and_copy_data_menu(closed_tile, links_style, selected_layout, df_name, data_states):
     """
@@ -564,17 +564,17 @@ def _clear_and_copy_data_menu(closed_tile, links_style, selected_layout, df_name
 
 # display or hide side menu for selected tile
 @app.callback(
-    [Output({'type': 'data-tile', 'index': 0}, 'style'),
-     Output({'type': 'data-tile', 'index': 1}, 'style'),
-     Output({'type': 'data-tile', 'index': 2}, 'style'),
-     Output({'type': 'data-tile', 'index': 3}, 'style'),
-     Output({'type': 'data-tile', 'index': 4}, 'style')],
+    [Output({'type': 'data-tile-style', 'index': 0}, 'style'),
+     Output({'type': 'data-tile-style', 'index': 1}, 'style'),
+     Output({'type': 'data-tile-style', 'index': 2}, 'style'),
+     Output({'type': 'data-tile-style', 'index': 3}, 'style'),
+     Output({'type': 'data-tile-style', 'index': 4}, 'style')],
     [Input({'type': 'tile', 'index': ALL}, 'dir'),
      Input({'type': 'tile-data', 'index': ALL}, 'n_clicks'),
      Input({'type': 'data-menu-close', 'index': ALL}, 'n_clicks'),
-     Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value')],
-    [State({'type': 'tile-link', 'index': ALL}, 'className'),
-     State({'type': 'data-tile', 'index': ALL}, 'style')]
+     Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),
+     Input({'type': 'tile-link', 'index': ALL}, 'className'),],
+    [State({'type': 'data-tile-style', 'index': ALL}, 'style')]
 )
 def _show_data_menu(_tile, _data_clicks, _close_clicks, _load_clicks, link_state, sidemenu_style_states):
     """
@@ -600,7 +600,9 @@ def _show_data_menu(_tile, _data_clicks, _close_clicks, _load_clicks, link_state
         sidemenu_styles[i] = no_update if sidemenu_style_states == DATA_CONTENT_HIDE else DATA_CONTENT_HIDE
 
     # if a tile's data button is clicked, display that tiles' data menu
-    if '"type":"tile-data"}.n_clicks' in changed_id or '"type":"select-layout-dropdown"}.value' in changed_id:
+    if ('"type":"tile-data"}.n_clicks' in changed_id
+            or '"type":"select-layout-dropdown"}.value' in changed_id
+            or '"type":"tile-link"}.className' in changed_id):
         changed_index = int(search(r'\d+', changed_id).group())
         # if tile is slaved to master display master data side-menu and a layout was not selected, display master data
         if link_state[changed_index] == 'fa fa-link' and '"type":"select-layout-dropdown"}.value' not in changed_id:
@@ -622,9 +624,9 @@ def _show_data_menu(_tile, _data_clicks, _close_clicks, _load_clicks, link_state
 for x in range(4):
     @app.callback(
         Output({'type': 'tile', 'index': x}, 'className'),
-        [Input({'type': 'data-tile', 'index': ALL}, 'style')],
-        [State({'type': 'data-tile', 'index': x}, 'style'),
-         State({'type': 'data-tile', 'index': 4}, 'style'),
+        [Input({'type': 'data-tile-style', 'index': ALL}, 'style')],
+        [State({'type': 'data-tile-style', 'index': x}, 'style'),
+         State({'type': 'data-tile-style', 'index': 4}, 'style'),
          State({'type': 'tile-link', 'index': x}, 'className')]
     )
     def _highlight_slaved_tiles(_sidebar_styles, sidebar_style, master_sidebar_style, link_state):
@@ -640,7 +642,7 @@ for x in range(4):
         if changed_id == '.':
             raise PreventUpdate
 
-        if ('"type":"data-tile"}.style' in changed_id) and (sidebar_style == DATA_CONTENT_SHOW
+        if ('"type":"data-tile-style"}.style' in changed_id) and (sidebar_style == DATA_CONTENT_SHOW
                                                             or (master_sidebar_style == DATA_CONTENT_SHOW
                                                                 and link_state == 'fa fa-link')):
             tile_class = 'tile-highlight'

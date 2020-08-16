@@ -103,10 +103,12 @@ def get_data_menu(tile, df_name):
                 className='boxclose',
                 style={'position': 'relative', 'left': '3px'},
                 id={'type': 'data-menu-close', 'index': tile}),
-            html.Div(get_data_set_picker(tile)),
-            html.Div(get_hierarchy_layout(tile, df_name)),
-            html.Div(get_date_picker(tile, df_name))
-        ], style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})]
+            html.Div([
+                html.Div(get_data_set_picker(tile)),
+                html.Div(get_hierarchy_layout(tile, df_name)),
+                html.Div(get_date_picker(tile, df_name))],
+                id={'type': 'data-tile-content', 'index': tile})],
+            style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})]
 
 
 # ****************************************************TAB LAYOUT******************************************************
@@ -120,11 +122,11 @@ def get_default_tab_content():
             style={'display': 'none'},
             **{'data-num-tiles': 1}),
         # data side menu divs
-        html.Div(get_data_menu(0, DATA_SETS[0]), id={'type': 'data-tile', 'index': 0}, style=DATA_CONTENT_HIDE),
-        html.Div(get_data_menu(1, DATA_SETS[0]), id={'type': 'data-tile', 'index': 1}, style=DATA_CONTENT_HIDE),
-        html.Div(get_data_menu(2, DATA_SETS[0]), id={'type': 'data-tile', 'index': 2}, style=DATA_CONTENT_HIDE),
-        html.Div(get_data_menu(3, DATA_SETS[0]), id={'type': 'data-tile', 'index': 3}, style=DATA_CONTENT_HIDE),
-        html.Div(get_data_menu(4, DATA_SETS[0]), id={'type': 'data-tile', 'index': 4}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(0, DATA_SETS[0]), id={'type': 'data-tile-style', 'index': 0}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(1, DATA_SETS[0]), id={'type': 'data-tile-style', 'index': 1}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(2, DATA_SETS[0]), id={'type': 'data-tile-style', 'index': 2}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(3, DATA_SETS[0]), id={'type': 'data-tile-style', 'index': 3}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(4, DATA_SETS[0]), id={'type': 'data-tile-style', 'index': 4}, style=DATA_CONTENT_HIDE),
         # div wrapper for body content
         html.Div([
             # body div
