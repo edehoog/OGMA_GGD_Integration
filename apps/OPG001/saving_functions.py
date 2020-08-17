@@ -114,7 +114,6 @@ def save_layout_to_file(layouts):
     :param layouts: the dictionary containing all of the saved layouts
     """
     j = json.dumps(layouts, sort_keys=True)
-    print('j {}'.format(j))
     if j:
         with open('apps/OPG001/saved_layouts.json', 'w') as file:
             file.write(j)

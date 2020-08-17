@@ -675,17 +675,27 @@ for x in range(4):
 )
 def _tile_save_trigger(save_clicks, delete_clicks):
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
     if changed_id == '.':
-        children = no_update
+        raise PreventUpdate
+
+    changed_index = int(search(r'\d+', changed_id).group())
+
+    # if 'save-button' in changed id while its n_clicks == 0, do not update
+    if '"type":"save-button"}.n_clicks' in changed_id and save_clicks[changed_index] == 0:
+        raise PreventUpdate
+
+    # if 'delete-button' in changed id while its n_clicks == 0, do not update
+    if '"type":"confirm-delete-button"}.n_clicks' in changed_id and delete_clicks[changed_index] == 0:
+        raise PreventUpdate
+
+    if 'save-button' in changed_id:
+        text = "save"
     else:
-        changed_index = int(search(r'\d+', changed_id).group())
-        if 'save-button' in changed_id:
-            text = "save"
-        else:
-            text = "delete"
-        children = dcc.Dropdown(
-            id={'type': 'tile-save-trigger', 'index': 0},
-            value=text + ": " + str(changed_index))
+        text = "delete"
+    children = dcc.Dropdown(
+        id={'type': 'tile-save-trigger', 'index': 0},
+        value=text + ": " + str(changed_index))
     return children
 
 
@@ -839,7 +849,7 @@ for y in range(0, 4):
                 save_message = ''
 
             # deleting logic
-            if remove_layout != '' and 'delete' in trigger:
+            if remove_layout[changed_index] != '' and 'delete' in trigger:
                 # calls the delete_layout function that removes the selected layout from the saved layouts file
                 remove_layout = remove_layout[changed_index]
                 delete_layout(remove_layout, saved_layouts)

@@ -392,7 +392,8 @@ def get_tile(tile):
                         ], style={'width': '400px'}),
                     html.Button(
                         id={'type': 'confirm-delete-button', 'index': tile},
-                        children=get_label('Confirm Delete'))
+                        children=get_label('Confirm Delete'),
+                        n_clicks=0)
                 ], style={'display': 'inline-block'})
             ], style=LAYOUT_CONTENT_HIDE, id={'type': 'tile-layouts-content', 'index': tile},
                 className='customize-content')
