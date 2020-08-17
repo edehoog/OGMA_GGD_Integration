@@ -399,7 +399,7 @@ def get_bar_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierarc
             y=get_label('Measure Value'),
             color=get_label('Variable Name') if group_by_item else get_label('Partial Period'),
             barmode='group',
-            hover_data=[get_label('Variable Name'), get_label('Partial Period')])
+            hover_data=[get_label('Partial Period')] if group_by_item else [get_label('Date of Event')])
         fig.update_layout(
             xaxis={'title': get_label('Time') if group_by_item else get_label('Variable Name')},
             yaxis={'title': arg_value[1]},
@@ -462,18 +462,17 @@ def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pat
                     title = '{}: {} vs {}'.format(get_label("Root's Children"), arg_value[1], get_label('Root'))
         title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
 
+        if hierarchy_type == 'Level Filter':
+            used_level = hierarchy_level_dropdown
+        else:
+            used_level = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
+
         # Axis and color logic
         if not group_by_item:
             x_axis = 'Variable Name'
-            if hierarchy_type == 'Level Filter':
-                color = hierarchy_level_dropdown
-            else:
-                color = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
-        elif hierarchy_type == 'Level Filter':
-            x_axis = hierarchy_level_dropdown
-            color = 'Variable Name'
+            color = used_level
         else:
-            x_axis = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
+            x_axis = used_level
             color = 'Variable Name'
 
         filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
@@ -481,7 +480,7 @@ def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pat
 
         filtered_df.rename(columns={i: get_label(i) for i in
                                     ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period',
-                                     LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]]}, inplace=True)
+                                     used_level]}, inplace=True)
 
         fig = px.bar(
             title=title,
@@ -490,7 +489,7 @@ def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pat
             y=get_label('Measure Value'),
             color=get_label(color),
             barmode='group',
-            hover_data=[get_label('Variable Name'), get_label('Partial Period')])
+            hover_data=[get_label('Date of Event'), get_label('Variable Name'), get_label('Partial Period')])
         fig.update_layout(
             xaxis={'title': get_label(x_axis)},
             yaxis={'title': arg_value[1]},
@@ -560,8 +559,7 @@ def get_box_plot_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy
             y=get_label('Measure Value') if arg_value[2] == 'Vertical' else None,
             color=get_label('Variable Name'),
             points='all' if arg_value[3] else False,
-            hover_data=[get_label('Date of Event'), get_label('Measure Value'),
-                        get_label('Variable Name'), get_label('Partial Period')])
+            hover_data=[get_label('Date of Event'), get_label('Variable Name'), get_label('Partial Period')])
         fig.update_layout(
             xaxis={'title': get_label('Measure Value')} if arg_value[2] == 'Horizontal' else None,
             yaxis={'title': get_label('Measure Value')} if arg_value[2] == 'Vertical' else None,
@@ -592,18 +590,16 @@ def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path,
 
     # Specialty filtering
     filtered_df = customize_menu_filter(dff, arg_value[0], arg_value[1])
+    if hierarchy_type == 'Level Filter':
+        used_level = hierarchy_level_dropdown
+    else:
+        used_level = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
 
     if arg_value[2] == 'Horizontal':
         x_axis = 'Measure Value'
-        if hierarchy_type == 'Level Filter':
-            y_axis = hierarchy_level_dropdown
-        else:
-            y_axis = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
+        y_axis = used_level
     else:
-        if hierarchy_type == 'Level Filter':
-            x_axis = hierarchy_level_dropdown
-        else:
-            x_axis = LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
+        x_axis = used_level
         y_axis = 'Measure Value'
 
     if not filtered_df.empty:
@@ -630,17 +626,16 @@ def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path,
             lambda j: get_label('TRUE') if j else get_label('FALSE'))
 
         filtered_df.rename(columns={i: get_label(i) for i in
-                                    ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period',
-                                     x_axis, y_axis]}, inplace=True)
+                                    ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period', used_level]},
+                           inplace=True)
         fig = px.box(
             title=title,
             data_frame=filtered_df,
             x=get_label(x_axis),
             y=get_label(y_axis),
-            color=get_label('Variable Name'),
+            color=filtered_df[get_label('Variable Name')],
             points='all' if arg_value[3] else False,
-            hover_data=[get_label('Date of Event'), get_label('Measure Value'),
-                        get_label('Variable Name'), get_label('Partial Period')])
+            hover_data=[get_label('Date of Event'), get_label('Variable Name'), get_label('Partial Period')])
         fig.update_layout(
             xaxis={'title': get_label(x_axis)},
             yaxis={'title': get_label(y_axis)},
