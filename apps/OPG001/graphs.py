@@ -391,6 +391,9 @@ def get_bar_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierarc
         filtered_df.rename(columns={i: get_label(i) for i in
                                     ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period']},
                            inplace=True)
+        if not group_by_item:
+            filtered_df[get_label('Date of Event')] = \
+                filtered_df[get_label('Date of Event')].transform(lambda x: x.strftime(format='%Y-%m-%d'))
 
         fig = px.bar(
             title=title,
@@ -481,7 +484,8 @@ def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pat
         filtered_df.rename(columns={i: get_label(i) for i in
                                     ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period',
                                      used_level]}, inplace=True)
-
+        filtered_df[get_label('Date of Event')] = \
+            filtered_df[get_label('Date of Event')].transform(lambda x: x.strftime(format='%Y-%m-%d'))
         fig = px.bar(
             title=title,
             data_frame=filtered_df,
@@ -551,6 +555,8 @@ def get_box_plot_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy
         filtered_df.rename(columns={i: get_label(i) for i in
                                     ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period']},
                            inplace=True)
+        filtered_df[get_label('Date of Event')] = \
+            filtered_df[get_label('Date of Event')].transform(lambda x: x.strftime(format='%Y-%m-%d'))
 
         fig = px.box(
             title=title,
@@ -628,6 +634,9 @@ def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path,
         filtered_df.rename(columns={i: get_label(i) for i in
                                     ['Date of Event', 'Measure Value', 'Variable Name', 'Partial Period', used_level]},
                            inplace=True)
+        filtered_df[get_label('Date of Event')] = \
+            filtered_df[get_label('Date of Event')].transform(lambda x: x.strftime(format='%Y-%m-%d'))
+
         fig = px.box(
             title=title,
             data_frame=filtered_df,
