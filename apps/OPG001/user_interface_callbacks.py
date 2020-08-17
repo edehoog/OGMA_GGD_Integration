@@ -19,8 +19,7 @@ from urllib.parse import parse_qsl
 
 # Internal Packages
 from apps.OPG001.layouts import get_line_graph_menu, get_bar_graph_menu, get_scatter_graph_menu, get_table_graph_menu, \
-    get_tile_layout, change_index, get_data_menu, get_box_plot_menu, get_default_tab_content, get_layout_dashboard, \
-    get_layout_graph
+    get_tile_layout, change_index, get_box_plot_menu, get_default_tab_content, get_layout_dashboard, get_layout_graph
 from apps.OPG001.app import app
 from apps.OPG001.data import VIEW_CONTENT_HIDE, VIEW_CONTENT_SHOW, CUSTOMIZE_CONTENT_HIDE, CUSTOMIZE_CONTENT_SHOW, \
     DATA_CONTENT_HIDE, DATA_CONTENT_SHOW, get_label, LAYOUT_CONTENT_SHOW, \
@@ -524,45 +523,50 @@ def _change_link(selected_layout, _link_clicks, link_state):
 
 # clear/copy tile data
 @app.callback(
-    [Output({'type': 'data-tile-content', 'index': 0}, 'children'),
-     Output({'type': 'data-tile-content', 'index': 1}, 'children'),
-     Output({'type': 'data-tile-content', 'index': 2}, 'children'),
-     Output({'type': 'data-tile-content', 'index': 3}, 'children')],
+    [Output({'type': 'data-tile', 'index': 0}, 'children'),
+     Output({'type': 'data-tile', 'index': 1}, 'children'),
+     Output({'type': 'data-tile', 'index': 2}, 'children'),
+     Output({'type': 'data-tile', 'index': 3}, 'children'),
+     Output({'type': 'data-tile', 'index': 4}, 'children'),
+     Output({'type': 'data-tile', 'index': 0}, 'style'),
+     Output({'type': 'data-tile', 'index': 1}, 'style'),
+     Output({'type': 'data-tile', 'index': 2}, 'style'),
+     Output({'type': 'data-tile', 'index': 3}, 'style'),
+     Output({'type': 'data-tile', 'index': 4}, 'style')],
     [Input('tile-closed-trigger', 'data-'),
      Input({'type': 'tile-link', 'index': ALL}, 'className'),
      Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),
-     Input({'type': 'data-set', 'index': 3}, 'value')],
-    [State({'type': 'data-tile-content', 'index': ALL}, 'children')]
+     Input({'type': 'tile-data', 'index': ALL}, 'n_clicks'),
+     Input({'type': 'data-menu-close', 'index': ALL}, 'n_clicks')],
+    [State({'type': 'data-tile', 'index': ALL}, 'children'),
+     State({'type': 'data-tile', 'index': ALL}, 'style')]
 )
-def _clear_and_copy_data_menu(closed_tile, links_style, selected_layout, df_name, data_states):
+def _clear_and_copy_data_menu(closed_tile, links_style, selected_layout, data_clicks, data_close_clicks, data_states,
+                              sidemenu_style_states):
     """
     :param closed_tile: Detects when a tile has been deleted and encodes the index of the deleted tile
     param links_style: State of all link/unlink icons and detects user clicking a link icon
     :param data_states: State of all data side-menus
     :return: Data side-menus for all 5 side-menus
     """
+
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
-    # if NEW button was clicked, prevent update
-    if '.' == changed_id or selected_layout is None:
+    # if changed id == '.' due to NEW being requested, preserve data menu display.
+    if changed_id == '.':
         raise PreventUpdate
 
-    data = [no_update, no_update, no_update, no_update]
+    # initialize return variables, data is NONE and sidemenus are hidden by default
+    data = [None] * 5
+    sidemenu_styles = [DATA_CONTENT_HIDE] * 5
 
-    # link button for a tile was toggled
-    if '"type":"tile-link"}.className' in changed_id:
-        changed_index = int(search(r'\d+', changed_id).group())
-        selected = selected_layout[changed_index]
-        # unlinked --> linked: prevent update for all data menus except fourth to trigger display/hide data menu
-        if links_style[changed_index] == 'fa fa-link':
-            data[3] = data_states[3]
-        # if linked --> unlinked: copy master tile data to unique tile data
-        elif links_style[changed_index] == 'fa fa-unlink' and selected == '':
-            master_copy = copy.deepcopy(data_states[4])
-            data[changed_index] = change_index(master_copy, changed_index)
+    # if 'data-menu-close' requested, close all data menus
+    if 'data-menu-close' in changed_id:
+        pass
 
-    # if a tile was deleted clear tile 4 data and shift data for tiles following the deleted tile and < index 4 left
-    elif changed_id == 'tile-closed-trigger.data-':
+    # if 'tile-closed-trigger' requested
+    elif 'tile-closed-trigger.data-' == changed_id:
+        # shuffle data tiles
         data_copy = copy.deepcopy(data_states)
         flag = False
         for i in range(4):
@@ -570,78 +574,81 @@ def _clear_and_copy_data_menu(closed_tile, links_style, selected_layout, df_name
                 flag = True
             if flag and not i == 3:
                 data[i] = change_index(data_copy[i + 1], i)
-            elif flag and i == 3:
-                data[3] = get_data_menu(3, df_name)
+        # if a data menu is open and the only tile was not deleted, select the new open data menu
+        if sidemenu_style_states.count(DATA_CONTENT_SHOW) > 0 and len(links_style) != 0:
+            active_tile = sidemenu_style_states.index(DATA_CONTENT_SHOW)
+            # if the master data menu is active and there are any linked tiles, the master data menu stays open
+            if active_tile == 4 and links_style.count('fa fa-link') > 0:
+                sidemenu_styles[4] = DATA_CONTENT_SHOW
+            # else, the master data menu is not active while any linked tiles exist
+            else:
+                deleted_tile = int(closed_tile)
+                # if the master data menu is active and there are no linked tiles, the linked tile was deleted
+                if active_tile == 4:
+                    active_tile = deleted_tile
+                if deleted_tile == active_tile:
+                    if active_tile == len(links_style):
+                        new_active_tile = active_tile - 1
+                    else:
+                        new_active_tile = active_tile
+                elif deleted_tile > active_tile:
+                    new_active_tile = active_tile
+                else:
+                    new_active_tile = active_tile - 1
+                if links_style[new_active_tile] == 'fa fa-link':
+                    sidemenu_styles[4] = DATA_CONTENT_SHOW
+                else:
+                    sidemenu_styles[new_active_tile] = DATA_CONTENT_SHOW
 
-    return data[0], data[1], data[2], data[3],
-
-
-# display or hide side menu for selected tile
-@app.callback(
-    [Output({'type': 'data-tile-style', 'index': 0}, 'style'),
-     Output({'type': 'data-tile-style', 'index': 1}, 'style'),
-     Output({'type': 'data-tile-style', 'index': 2}, 'style'),
-     Output({'type': 'data-tile-style', 'index': 3}, 'style'),
-     Output({'type': 'data-tile-style', 'index': 4}, 'style')],
-    [Input({'type': 'tile', 'index': ALL}, 'dir'),
-     Input({'type': 'tile-data', 'index': ALL}, 'n_clicks'),
-     Input({'type': 'data-menu-close', 'index': ALL}, 'n_clicks'),
-     Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),
-     Input({'type': 'tile-link', 'index': ALL}, 'className'),],
-    [State({'type': 'data-tile-style', 'index': ALL}, 'style')]
-)
-def _show_data_menu(_tile, _data_clicks, _close_clicks, _load_clicks, link_state, sidemenu_style_states):
-    """
-    :param _tile: Detects NEW/DELETE changes to div body
-    :param _data_clicks: Detects user clicking DATA button within tile
-    :param _close_clicks: Detects user clicking close ('x') button in the top right of a tile
-    :param _load_clicks: Detects user loading a saved tile
-    :param link_state: State of all link/unlink icons
-    :param sidemenu_style_states: State of all data side-menu styles, either DATA_CONTENT_SHOW or DATA_CONTENT_HIDE
-    :return: Styles to display or hide appropriate data side-menu
-    """
-    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
-
-    # if no data submenu is active AND data display not requested - no update
-    if ((sidemenu_style_states.count(DATA_CONTENT_SHOW) == 0 and '"type":"tile-data"}.n_clicks' not in changed_id)
-            or _load_clicks is None):
-        raise PreventUpdate
-
-    # by default all data sidebars remain hidden, previously displayed side-menu is the only DATA_CONTENT_HIDE entry
-    sidemenu_styles = [None, None, None, None, None]
-
-    for i in range(5):
-        sidemenu_styles[i] = no_update if sidemenu_style_states == DATA_CONTENT_HIDE else DATA_CONTENT_HIDE
-
-    # if a tile's data button is clicked, display that tiles' data menu
-    if ('"type":"tile-data"}.n_clicks' in changed_id
-            or '"type":"select-layout-dropdown"}.value' in changed_id
-            or '"type":"tile-link"}.className' in changed_id):
+    # else, 'data', 'tile-link', or 'select-layout' requested
+    else:
         changed_index = int(search(r'\d+', changed_id).group())
-        # if tile is slaved to master display master data side-menu and a layout was not selected, display master data
-        if link_state[changed_index] == 'fa fa-link' and '"type":"select-layout-dropdown"}.value' not in changed_id:
-            # check for spam clicking
-            if sidemenu_style_states[4] == DATA_CONTENT_SHOW:
-                raise PreventUpdate
-            sidemenu_styles[4] = DATA_CONTENT_SHOW
-        # if tile is not linked to master display unique data side-menu
+        # if 'tile-link' requested
+        if '"type":"tile-link"}.className' in changed_id:
+            selected = selected_layout[changed_index]
+            # if linked --> unlinked: copy master tile data to unique tile data
+            if links_style[changed_index] == 'fa fa-unlink' and selected == '':
+                master_copy = copy.deepcopy(data_states[4])
+                data[changed_index] = change_index(master_copy, changed_index)
+        # if tile is slaved to master and a layout was not selected, display master data
+        if links_style[changed_index] == 'fa fa-link' and '"type":"select-layout-dropdown"}.value' not in changed_id:
+            # if 'data' requested or a data menu is already open, display master data
+            if '"type":"tile-data"}.n_clicks' in changed_id or sidemenu_style_states.count(DATA_CONTENT_SHOW) > 0:
+                sidemenu_styles[4] = DATA_CONTENT_SHOW
+        # if tile is not linked to master or a layout was selected, display unique data side-menu
         else:
-            # check for spam clicking
-            if sidemenu_style_states[changed_index] == DATA_CONTENT_SHOW:
-                raise PreventUpdate
-            sidemenu_styles[changed_index] = DATA_CONTENT_SHOW
+            # if 'data' requested or a data menu is already open, display tile data
+            if '"type":"tile-data"}.n_clicks' in changed_id or sidemenu_style_states.count(DATA_CONTENT_SHOW) > 0:
+                sidemenu_styles[changed_index] = DATA_CONTENT_SHOW
 
-    return sidemenu_styles[0], sidemenu_styles[1], sidemenu_styles[2], sidemenu_styles[3], sidemenu_styles[4]
+    # determine returns
+    for i in range(5):
+        # if the data was not changed, do not update
+        if data[i] is None:
+            data[i] = no_update
+        # if the style of a data tile has not changed, do not update
+        if sidemenu_styles[i] == sidemenu_style_states[i]:
+            # for all tiles besides master data tile do not update if style has not changed
+            if i != 4:
+                sidemenu_styles[i] = no_update
+            # if master data is SHOWN, do not prevent update to force trigger highlight tiles callback
+            elif sidemenu_styles[4] != DATA_CONTENT_SHOW:
+                sidemenu_styles[4] = no_update
+
+    return (data[0], data[1], data[2], data[3], data[4],
+            sidemenu_styles[0], sidemenu_styles[1], sidemenu_styles[2], sidemenu_styles[3], sidemenu_styles[4])
 
 
 # highlight tiles slaved to displayed data sidebar
 for x in range(4):
     @app.callback(
         Output({'type': 'tile', 'index': x}, 'className'),
-        [Input({'type': 'data-tile-style', 'index': ALL}, 'style')],
-        [State({'type': 'tile-link', 'index': x}, 'className')]
+        [Input({'type': 'data-tile', 'index': ALL}, 'style')],
+        [State({'type': 'data-tile', 'index': x}, 'style'),
+         State({'type': 'data-tile', 'index': 4}, 'style'),
+         State({'type': 'tile-link', 'index': x}, 'className')]
     )
-    def _highlight_slaved_tiles(sidebar_styles, link_state):
+    def _highlight_slaved_tiles(sidebar_styles, sidebar_style, master_sidebar_style, link_state):
         """
         :param _sidebar_styles: Detects hiding/showing of data side-menus
         :param sidebar_style: State of the style of the data side-menu
@@ -649,18 +656,11 @@ for x in range(4):
         :param link_state: State of the link/unlink icon
         :return: Highlights tiles slaved to the displayed date side-menu
         """
-        changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
-
-        if changed_id == '.':
+        if sidebar_styles.count(DATA_CONTENT_SHOW) == 0:
             raise PreventUpdate
 
-        index = int(dash.callback_context.outputs_list['id']['index'])
-        sidebar_style = sidebar_styles[index]
-        master_sidebar_style = sidebar_styles[4]
-
-        if ('"type":"data-tile-style"}.style' in changed_id) and (sidebar_style == DATA_CONTENT_SHOW
-                                                                  or (master_sidebar_style == DATA_CONTENT_SHOW
-                                                                      and link_state == 'fa fa-link')):
+        if sidebar_style == DATA_CONTENT_SHOW or (
+                master_sidebar_style == DATA_CONTENT_SHOW and link_state == 'fa fa-link'):
             tile_class = 'tile-highlight'
         else:
             tile_class = 'tile-container'
