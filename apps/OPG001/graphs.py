@@ -117,9 +117,7 @@ def get_line_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierar
             color=get_label('Variable Name'),
             hover_data=[get_label('Variable Name'), get_label('Partial Period')])
         fig.update_layout(
-            xaxis={'title': get_label('Time')},
             yaxis={'title': arg_value[1]},
-            legend_title_text=get_label('Variable Names'),
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)'
@@ -187,9 +185,7 @@ def get_line_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pa
             line_group=get_label('Variable Name'),
             hover_data=[get_label('Variable Name'), get_label('Partial Period')])
         fig.update_layout(
-            xaxis={'title': get_label('Time')},
             yaxis={'title': arg_value[1]},
-            legend_title_text=get_label(color),
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
@@ -255,9 +251,7 @@ def get_scatter_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hie
             color=get_label('Variable Name'),
             hover_data=[get_label('Variable Name'), get_label('Partial Period')])
         fig.update_layout(
-            xaxis={'title': get_label('Time')},
             yaxis={'title': arg_value[1]},
-            legend_title_text=get_label('Variable Names'),
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)'
@@ -326,9 +320,7 @@ def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy
             color=get_label(color),
             hover_data=[get_label('Variable Name'), get_label('Partial Period')])
         fig.update_layout(
-            xaxis={'title': get_label('Time')},
             yaxis={'title': arg_value[1]},
-            legend_title_text=get_label(color),
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)'
@@ -404,9 +396,7 @@ def get_bar_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierarc
             barmode='group',
             hover_data=[get_label('Partial Period')] if group_by_item else [get_label('Date of Event')])
         fig.update_layout(
-            xaxis={'title': get_label('Time') if group_by_item else get_label('Variable Name')},
             yaxis={'title': arg_value[1]},
-            legend_title_text=get_label('Variable Name') if group_by_item else get_label('Partial Period'),
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
@@ -489,15 +479,13 @@ def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pat
         fig = px.bar(
             title=title,
             data_frame=filtered_df,
-            x=filtered_df[get_label(x_axis)],
+            x=get_label(x_axis),
             y=get_label('Measure Value'),
             color=get_label(color),
             barmode='group',
             hover_data=[get_label('Date of Event'), get_label('Variable Name'), get_label('Partial Period')])
         fig.update_layout(
-            xaxis={'title': get_label(x_axis)},
             yaxis={'title': arg_value[1]},
-            legend_title_text=get_label(color),
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
@@ -567,9 +555,6 @@ def get_box_plot_specific(arg_value, dff, hierarchy_specific_dropdown, hierarchy
             points='all' if arg_value[3] else False,
             hover_data=[get_label('Date of Event'), get_label('Variable Name'), get_label('Partial Period')])
         fig.update_layout(
-            xaxis={'title': get_label('Measure Value')} if arg_value[2] == 'Horizontal' else None,
-            yaxis={'title': get_label('Measure Value')} if arg_value[2] == 'Vertical' else None,
-            legend_title_text=get_label('Variable Names'),
             boxgap=0.1,
             boxgroupgap=0.5,
             overwrite=True,
@@ -646,9 +631,6 @@ def get_box_plot_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_path,
             points='all' if arg_value[3] else False,
             hover_data=[get_label('Date of Event'), get_label('Variable Name'), get_label('Partial Period')])
         fig.update_layout(
-            xaxis={'title': get_label(x_axis)},
-            yaxis={'title': get_label(y_axis)},
-            legend_title_text=get_label('Variable Names'),
             boxgap=0.1,
             boxgroupgap=0.5,
             overwrite=True,
