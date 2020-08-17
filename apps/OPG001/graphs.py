@@ -26,13 +26,13 @@ from apps.OPG001.data import get_label, data_filter, LANGUAGE, customize_menu_fi
 # mark partial periods on graph
 def set_partial_periods(fig, dataframe, graph_type):
     # Annotate partial data points
-    partial_data_points = dataframe[dataframe['Partial Period']]
+    partial_data_points = dataframe[dataframe[get_label('Partial Period')] == get_label('TRUE')]
     index_vals = list(partial_data_points.index.values)
     partial_pos = {}  # Key: x_val, Value: list of y_vals
     for i in range(len(partial_data_points)):
         # Co-ordinates of marker to be labeled
-        x_val = partial_data_points.loc[index_vals[i], 'Date of Event']
-        y_val = partial_data_points.loc[index_vals[i], 'Measure Value']
+        x_val = partial_data_points.loc[index_vals[i], get_label('Date of Event')]
+        y_val = partial_data_points.loc[index_vals[i], get_label('Measure Value')]
         if x_val in partial_pos:
             # Add y_val to list associated with x_val
             current_y_list = partial_pos[x_val]
@@ -124,7 +124,7 @@ def get_line_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierar
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)'
         )
-        # fig = set_partial_periods(fig, filtered_df, 'Line')
+        fig = set_partial_periods(fig, filtered_df, 'Line')
     else:
         # Empty graph
         fig = px.line().update_layout(
@@ -193,7 +193,7 @@ def get_line_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pa
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
-        # fig = set_partial_periods(fig, filtered_df, 'Line')
+        fig = set_partial_periods(fig, filtered_df, 'Line')
     else:
         # Empty graph
         fig = px.line().update_layout(
@@ -262,7 +262,7 @@ def get_scatter_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hie
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)'
         )
-        # fig = set_partial_periods(fig, filtered_df, 'Scatter')
+        fig = set_partial_periods(fig, filtered_df, 'Scatter')
     else:
         # Empty graph
         fig = px.line().update_layout(
@@ -333,7 +333,7 @@ def get_scatter_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)'
         )
-        # fig = set_partial_periods(fig, filtered_df, 'Scatter')
+        fig = set_partial_periods(fig, filtered_df, 'Scatter')
     else:
         fig = px.line().update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
@@ -410,7 +410,7 @@ def get_bar_figure_specific(arg_value, dff, hierarchy_specific_dropdown, hierarc
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
-        # fig = set_partial_periods(fig, filtered_df, 'Bar')
+        fig = set_partial_periods(fig, filtered_df, 'Bar')
     else:
         fig = px.line().update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
@@ -501,7 +501,7 @@ def get_bar_figure_multi(arg_value, dff, hierarchy_level_dropdown, hierarchy_pat
             overwrite=True,
             plot_bgcolor='rgba(0, 0, 0, 0)',
             paper_bgcolor='rgba(0, 0, 0, 0)')
-        # fig = set_partial_periods(fig, filtered_df, 'Bar')
+        fig = set_partial_periods(fig, filtered_df, 'Bar')
     else:
         fig = px.line().update_layout(
             plot_bgcolor='rgba(0, 0, 0, 0)',
