@@ -521,7 +521,7 @@ def _change_link(selected_layout, _link_clicks, link_state):
     return link_state
 
 
-# clear/copy tile data
+# manage data sidemenu appearance and content
 @app.callback(
     [Output({'type': 'data-tile', 'index': 0}, 'children'),
      Output({'type': 'data-tile', 'index': 1}, 'children'),
@@ -541,7 +541,7 @@ def _change_link(selected_layout, _link_clicks, link_state):
     [State({'type': 'data-tile', 'index': ALL}, 'children'),
      State({'type': 'data-tile', 'index': ALL}, 'style')]
 )
-def _clear_and_copy_data_menu(closed_tile, links_style, selected_layout, data_clicks, data_close_clicks, data_states,
+def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_clicks, data_close_clicks, data_states,
                               sidemenu_style_states):
     """
     :param closed_tile: Detects when a tile has been deleted and encodes the index of the deleted tile
@@ -656,9 +656,6 @@ for x in range(4):
         :param link_state: State of the link/unlink icon
         :return: Highlights tiles slaved to the displayed date side-menu
         """
-        if sidebar_styles.count(DATA_CONTENT_SHOW) == 0:
-            raise PreventUpdate
-
         if sidebar_style == DATA_CONTENT_SHOW or (
                 master_sidebar_style == DATA_CONTENT_SHOW and link_state == 'fa fa-link'):
             tile_class = 'tile-highlight'
