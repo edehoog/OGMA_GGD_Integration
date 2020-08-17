@@ -163,7 +163,8 @@ for x in range(4):
 for x in range(4):
     @app.callback(
         [Output({'type': 'hierarchy_display_button', 'index': x}, 'children'),
-         Output({'type': 'hierarchy_specific_dropdown_container', 'index': x}, 'children')],
+         Output({'type': 'hierarchy_specific_dropdown_container', 'index': x}, 'children'),
+         Output({'type': 'graph_children_toggle', 'index': x}, 'options')],
         [Input({'type': 'data-set', 'index': x}, 'value'),
          Input({'type': 'hierarchy_specific_dropdown', 'index': x}, 'value'),
          Input({'type': 'hierarchy_revert', 'index': x}, 'n_clicks'),
@@ -204,11 +205,6 @@ for x in range(4):
         # Ensures that state_of_display is a list of dictionaries
         if type(state_of_display) == dict:
             state_of_display = [state_of_display]
-
-        # Creates a string of names for tree navigation
-        string_of_names = "root"
-        for i in state_of_display:
-            string_of_names += (', {}'.format(i['props']['children']))
 
         # If revert is pressed and nothing is in history, do nothing.
         # If revert is pressed and history contains a value, pop it into prev_selected which will redraw dropdown
@@ -259,13 +255,19 @@ for x in range(4):
             display_button = history
             dropdown = generate_dropdown(changed_index, df_name, history)
 
-        return display_button, dropdown
+        # check if leaf node, if so say graph all siblings instead of graph all in dropdown
+        if 'options=[]' not in str(dropdown):
+            options = [{'label': get_label('Graph All in Dropdown'), 'value': 'graph_children'}]
+        else:
+            options = [{'label': get_label('Graph All Siblings'), 'value': 'graph_children'}]
+        return display_button, dropdown, options
 
 
 # updates the hierarchy dropdown and hierarchy button path for the master data menu
 @app.callback(
     [Output({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
-     Output({'type': 'hierarchy_specific_dropdown_container', 'index': 4}, 'children')],
+     Output({'type': 'hierarchy_specific_dropdown_container', 'index': 4}, 'children'),
+     Output({'type': 'graph_children_toggle', 'index': 4}, 'options')],
     [Input({'type': 'data-set', 'index': 4}, 'value'),
      Input({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'value'),
      Input({'type': 'hierarchy_revert', 'index': 4}, 'n_clicks'),
@@ -294,11 +296,6 @@ def _print_choice_to_display_and_modify_dropdown(df_name, dropdown_val, _n_click
     # Ensures that state_of_display is a list of dictionaries
     if type(state_of_display) == dict:
         state_of_display = [state_of_display]
-
-    # Creates a string of names for tree navigation
-    string_of_names = "root"
-    for i in state_of_display:
-        string_of_names += (', {}'.format(i['props']['children']))
 
     # If revert is pressed and nothing is in history, do nothing.
     # If revert is pressed and history contains a value, pop it into prev_selected which will redraw dropdown
@@ -344,7 +341,12 @@ def _print_choice_to_display_and_modify_dropdown(df_name, dropdown_val, _n_click
         display_button = history
         dropdown = generate_dropdown(changed_index, df_name, history)
 
-    return display_button, dropdown
+    # check if leaf node, if so say graph all siblings instead of graph all in dropdown
+    if 'options=[]' not in str(dropdown):
+        options = [{'label': get_label('Graph All in Dropdown'), 'value': 'graph_children'}]
+    else:
+        options = [{'label': get_label('Graph All Siblings'), 'value': 'graph_children'}]
+    return display_button, dropdown, options
 
 
 # swaps between displaying the SPECIFIC and LEVEL hierarchy menus
