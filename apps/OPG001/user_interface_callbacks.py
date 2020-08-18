@@ -488,12 +488,16 @@ def _change_link(selected_layout, _link_clicks, link_state):
      Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),
      Input({'type': 'tile-data', 'index': ALL}, 'n_clicks'),
      Input({'type': 'data-menu-close', 'index': ALL}, 'n_clicks'),
-     Input({'type': 'data-set', 'index': ALL}, 'value'),],
+     Input({'type': 'data-set', 'index': 0}, 'value'),
+     Input({'type': 'data-set', 'index': 1}, 'value'),
+     Input({'type': 'data-set', 'index': 2}, 'value'),
+     Input({'type': 'data-set', 'index': 3}, 'value'),
+     Input({'type': 'data-set', 'index': 4}, 'value')],
     [State({'type': 'data-tile', 'index': ALL}, 'children'),
      State({'type': 'data-tile', 'index': ALL}, 'style')]
 )
-def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_clicks, data_close_clicks, df_names,
-                           data_states, sidemenu_style_states):
+def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_clicks, data_close_clicks, df_name_0,
+                           df_name_1, df_name_2, df_name_3, df_name_4, data_states, sidemenu_style_states):
     """
     :param closed_tile: Detects when a tile has been deleted and encodes the index of the deleted tile
     param links_style: State of all link/unlink icons and detects user clicking a link icon
@@ -555,7 +559,9 @@ def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_click
     # elif 'data-set' in changed id, reset data tile with new df set as active, keep shown, and trigger graph update
     elif '"type":"data-set"}.value' in changed_id:
         changed_index = int(search(r'\d+', changed_id).group())
-        data[changed_index] = get_data_menu(changed_index, df_names[changed_index])
+        df_names = [df_name_0, df_name_1, df_name_2, df_name_3, df_name_4]
+        df_name = df_names[changed_index]
+        data[changed_index] = get_data_menu(changed_index, df_name)
         sidemenu_styles[changed_index] = DATA_CONTENT_SHOW
         graph_triggers[changed_index] = 1
 
@@ -997,7 +1003,12 @@ def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashbo
     [Output({'type': 'tile-title', 'index': MATCH}, 'value'),
      Output({'type': 'tile-customize-content', 'index': MATCH}, 'children'),
      Output({'type': 'data-tile-inner', 'index': MATCH}, 'children'),
-     Output({'type': 'reset-selected-layout', 'index': MATCH}, 'data-')],
+     Output({'type': 'reset-selected-layout', 'index': MATCH}, 'data-'),
+     Output({'type': 'start-year-input', 'index': MATCH}, 'name'),
+     Output({'type': 'start-year-input', 'index': MATCH}, 'value'),
+     Output({'type': 'end-year-input', 'index': MATCH}, 'value'),
+     Output({'type': 'start-secondary-input', 'index': MATCH}, 'value'),
+     Output({'type': 'end-secondary-input', 'index': MATCH}, 'value')],
     [Input({'type': 'select-layout-dropdown', 'index': MATCH}, 'value')],
     [State({'type': 'tile-customize-content', 'index': MATCH}, 'children')])
 def _load_tile_layout(selected_layout, customize_content):
@@ -1107,35 +1118,15 @@ def _load_tile_layout(selected_layout, customize_content):
                              LOADED_DFS[df_name].MAX_DATE_UNF.strftime('%m/%d/%Y'))
     # show and set 'Select Range' inputs if selected, else leave hidden and unset
     if saved_layouts[selected_layout]['Input Method'] == 'select-range':
-        # set shown
-        data_content[3]['props']['children'][7]['props']['style'] = {'width': '100%', 'height': '100%', 'margin-top': '8px'}
-        # set select range active tab
         tab = saved_layouts[selected_layout]['Selected Tab']
-        if tab == 'Year':
-            i = 0
-        elif tab == 'Quarter':
-            i = 1
-        elif tab == 'Month':
-            i = 2
-        else:
-            i = 3
-        # set selected button tab style as selected, set others as unselected
-        data_content[3]['props']['children'][7]['props']['children'][0]['props']['children'][i]['props']['className'] =\
-            'date-picker-nav-selected'
-        # disable selected button tab
-        data_content[3]['props']['children'][7]['props']['children'][0]['props']['children'][i]['props']['disabled'] =\
-            True
-        # set select range inputs
-        data_content[3]['props']['children'][7]['props']['children'][0]['props']['children'][4]['props']['value'] = \
-            saved_layouts[selected_layout]['Start Year']
-        data_content[3]['props']['children'][7]['props']['children'][0]['props']['children'][5]['props']['value'] = \
-            saved_layouts[selected_layout]['End Year']
-        data_content[3]['props']['children'][7]['props']['children'][0]['props']['children'][6]['props']['value'] = \
-            saved_layouts[selected_layout]['Secondary Start']
-        data_content[3]['props']['children'][7]['props']['children'][0]['props']['children'][7]['props']['value'] = \
-            saved_layouts[selected_layout]['Secondary End']
+        start_year = saved_layouts[selected_layout]['Start Year']
+        end_year = saved_layouts[selected_layout]['End Year']
+        start_secondary = saved_layouts[selected_layout]['Secondary Start']
+        end_secondary = saved_layouts[selected_layout]['Secondary End']
+    else:
+        tab = start_year = end_year = start_secondary = end_secondary = no_update
 
-    return selected_layout, customize_content, data_content, 1
+    return selected_layout, customize_content, data_content, 1, tab, start_year, end_year, start_secondary, end_secondary
 
 
 # resets selected layout dropdown value to ''
