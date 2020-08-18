@@ -48,7 +48,7 @@ for x in range(4):
     @app.callback(
         Output({'type': 'graph_display', 'index': x}, 'children'),
         # Tile data set trigger
-        [Input({'type': 'update-graph-trigger', 'index': x}, 'data-'),
+        [Input({'type': 'data-set-trigger', 'index': x}, 'data-'),
          # Customize menu inputs
          Input({'type': 'args-value: {}'.replace("{}", str(x)), 'index': ALL}, 'value'),
          Input({'type': 'graph-type-dropdown', 'index': x}, 'value'),
@@ -62,7 +62,7 @@ for x in range(4):
          Input({'type': 'num-periods', 'index': x}, 'value'),
          Input({'type': 'period-type', 'index': x}, 'value'),
          # Master data set trigger
-         Input({'type': 'update-graph-trigger', 'index': 4}, 'data-'),
+         Input({'type': 'data-set-trigger', 'index': 4}, 'data-'),
          # Date Picker master inputs
          Input({'type': 'date-picker-trigger', 'index': 4}, 'data-boolean'),
          Input({'type': 'num-periods', 'index': 4}, 'value'),
@@ -107,7 +107,7 @@ for x in range(4):
                       master_start_secondary, master_end_secondary, graph_display, df_names):
 
         changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
-        print("update graph triggered, changed id = " + changed_id)
+
         # if not in view tab, or new/delete while the graph already exists, prevent update
         if view_state == 'tile-nav' or (changed_id == '.' and graph_display):
             raise PreventUpdate

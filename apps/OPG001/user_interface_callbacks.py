@@ -378,14 +378,17 @@ for x in range(0, 4):
 for x in range(4):
     @app.callback(
         Output({'type': 'div-graph-options', 'index': x}, 'children'),
-        [Input({'type': 'data-set', 'index': x}, 'value'),
-         Input({'type': 'data-set', 'index': 4}, 'value'),
+        [Input({'type': 'data-set-trigger', 'index': x}, 'data-'),
+         Input({'type': 'data-set-trigger', 'index': 4}, 'data-'),
          Input({'type': 'graph-type-dropdown', 'index': x}, 'value')],
         [State({'type': 'tile-link', 'index': x}, 'className'),
          State({'type': 'div-graph-options', 'index': x}, 'children'),
-         State({'type': 'tile', 'index': ALL}, 'className')]
+         State({'type': 'tile', 'index': ALL}, 'className'),
+         State({'type': 'data-set', 'index': x}, 'value'),
+         State({'type': 'data-set', 'index': 4}, 'value')]
     )
-    def _update_graph_menu(df_name, master_df_name, selected_graph_type, link_state, graph_options_state, input_tiles):
+    def _update_graph_menu(df_trigger, master_df_trigger, selected_graph_type, link_state, graph_options_state,
+                           input_tiles, df_name, master_df_name):
         """
         :param selected_graph_type: Selected graph type, ie. 'bar', 'line', etc.
         :param graph_options_state: State of the current graph options div
@@ -399,7 +402,7 @@ for x in range(4):
 
         # if graph type dropdown value changed or dataset changed or tile was created provide graph menu
         if ('"type":"graph-type-dropdown"}.value' in changed_id
-                or '"type":"data-set"}.value' in changed_id
+                or '"type":"data-set-trigger"}.data-' in changed_id
                 or not graph_options_state):
             # if graph type dropdown value changed or data set changed the tile id is x
             if '"type":"graph-type-dropdown"}.value' in changed_id or '"type":"data-set"}.value' in changed_id:
@@ -478,11 +481,11 @@ def _change_link(selected_layout, _link_clicks, link_state):
      Output({'type': 'data-tile', 'index': 2}, 'style'),
      Output({'type': 'data-tile', 'index': 3}, 'style'),
      Output({'type': 'data-tile', 'index': 4}, 'style'),
-     Output({'type': 'update-graph-trigger', 'index': 0}, 'data-'),
-     Output({'type': 'update-graph-trigger', 'index': 1}, 'data-'),
-     Output({'type': 'update-graph-trigger', 'index': 2}, 'data-'),
-     Output({'type': 'update-graph-trigger', 'index': 3}, 'data-'),
-     Output({'type': 'update-graph-trigger', 'index': 4}, 'data-')],
+     Output({'type': 'data-set-trigger', 'index': 0}, 'data-'),
+     Output({'type': 'data-set-trigger', 'index': 1}, 'data-'),
+     Output({'type': 'data-set-trigger', 'index': 2}, 'data-'),
+     Output({'type': 'data-set-trigger', 'index': 3}, 'data-'),
+     Output({'type': 'data-set-trigger', 'index': 4}, 'data-')],
     [Input('tile-closed-trigger', 'data-'),
      Input({'type': 'tile-link', 'index': ALL}, 'className'),
      Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),

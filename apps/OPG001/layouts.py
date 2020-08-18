@@ -290,21 +290,21 @@ def get_layout_dashboard():
             # To hide footer: calc(100vh)
         ], style={'display': 'flex', 'flex-direction': 'column', 'height': 'calc(100vh - 15px)', 'overflow': 'hidden',
                   'border-bottom': '1px solid {}'.format(CLR['lightgray'])}),
-        # update-graph-trigger is used by manage_sidemenus to force a graph refresh on df change
+        # data-set-trigger is triggered by manage_sidemenus and is used by callbacks after it in the callback order
         html.Div(
-            id={'type': 'update-graph-trigger', 'index': 0},
+            id={'type': 'data-set-trigger', 'index': 0},
             style={'display': 'none'}),
         html.Div(
-            id={'type': 'update-graph-trigger', 'index': 1},
+            id={'type': 'data-set-trigger', 'index': 1},
             style={'display': 'none'}),
         html.Div(
-            id={'type': 'update-graph-trigger', 'index': 2},
+            id={'type': 'data-set-trigger', 'index': 2},
             style={'display': 'none'}),
         html.Div(
-            id={'type': 'update-graph-trigger', 'index': 3},
+            id={'type': 'data-set-trigger', 'index': 3},
             style={'display': 'none'}),
         html.Div(
-            id={'type': 'update-graph-trigger', 'index': 4},
+            id={'type': 'data-set-trigger', 'index': 4},
             style={'display': 'none'}),
         # tile-closed-trigger stores index of deleted tile
         html.Div(
