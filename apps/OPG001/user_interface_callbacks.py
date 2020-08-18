@@ -380,15 +380,14 @@ for x in range(4):
         Output({'type': 'div-graph-options', 'index': x}, 'children'),
         [Input({'type': 'data-set-trigger', 'index': x}, 'data-'),
          Input({'type': 'data-set-trigger', 'index': 4}, 'data-'),
-         Input({'type': 'graph-type-dropdown', 'index': x}, 'value')],
-        [State({'type': 'tile-link', 'index': x}, 'className'),
-         State({'type': 'div-graph-options', 'index': x}, 'children'),
-         State({'type': 'tile', 'index': ALL}, 'className'),
+         Input({'type': 'graph-type-dropdown', 'index': x}, 'value'),
+         Input({'type': 'tile-link', 'index': x}, 'className')],
+        [State({'type': 'div-graph-options', 'index': x}, 'children'),
          State({'type': 'data-set', 'index': x}, 'value'),
          State({'type': 'data-set', 'index': 4}, 'value')]
     )
     def _update_graph_menu(df_trigger, master_df_trigger, selected_graph_type, link_state, graph_options_state,
-                           input_tiles, df_name, master_df_name):
+                           df_name, master_df_name):
         """
         :param selected_graph_type: Selected graph type, ie. 'bar', 'line', etc.
         :param graph_options_state: State of the current graph options div
@@ -397,38 +396,40 @@ for x in range(4):
         """
         changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
+        # if link state has changed from linked --> unlinked the data has not changed, prevent update
+        if '"type":"tile-link"}.className' in changed_id and link_state == 'fa fa-unlink':
+            raise PreventUpdate
+
+        # if changed id == '.' and the graph menu already exists, prevent update
+        if changed_id == '.' and graph_options_state:
+            raise PreventUpdate
+
         if link_state == 'fa fa-link':
             df_name = master_df_name
 
-        # if graph type dropdown value changed or dataset changed or tile was created provide graph menu
-        if ('"type":"graph-type-dropdown"}.value' in changed_id
-                or '"type":"data-set-trigger"}.data-' in changed_id
-                or not graph_options_state):
-            # if graph type dropdown value changed or data set changed the tile id is x
-            if '"type":"graph-type-dropdown"}.value' in changed_id or '"type":"data-set"}.value' in changed_id:
-                tile = int(dash.callback_context.inputs_list[0]['id']['index'])
-            # if tile was created the tile id is the index of the last tile
-            else:
-                tile = len(input_tiles) - 1
-            # apply graph selection and generate menu
-            if selected_graph_type == 'Line':
-                menu = get_line_graph_menu(tile=tile, x=X_AXIS_OPTIONS[0], y=LOADED_DFS[df_name].DATA_OPTIONS[0],
-                                           measure_type=LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0], df_name=df_name)
-            elif selected_graph_type == 'Bar':
-                menu = get_bar_graph_menu(tile=tile, x=BAR_X_AXIS_OPTIONS[0], y=LOADED_DFS[df_name].DATA_OPTIONS[0],
+        tile = int(dash.callback_context.inputs_list[0]['id']['index'])
+
+        # apply graph selection and generate menu
+        if selected_graph_type == 'Line':
+            menu = get_line_graph_menu(tile=tile, x=X_AXIS_OPTIONS[0], y=LOADED_DFS[df_name].DATA_OPTIONS[0],
+                                       measure_type=LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0], df_name=df_name)
+
+        elif selected_graph_type == 'Bar':
+            menu = get_bar_graph_menu(tile=tile, x=BAR_X_AXIS_OPTIONS[0], y=LOADED_DFS[df_name].DATA_OPTIONS[0],
+                                      measure_type=LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0], df_name=df_name)
+
+        elif selected_graph_type == 'Scatter':
+            menu = get_scatter_graph_menu(tile=tile, x=X_AXIS_OPTIONS[0], y=LOADED_DFS[df_name].DATA_OPTIONS[0],
                                           measure_type=LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0], df_name=df_name)
-            elif selected_graph_type == 'Scatter':
-                menu = get_scatter_graph_menu(tile=tile, x=X_AXIS_OPTIONS[0], y=LOADED_DFS[df_name].DATA_OPTIONS[0],
-                                              measure_type=LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0], df_name=df_name)
-            elif selected_graph_type == 'Table':
-                menu = get_table_graph_menu(tile=tile, number_of_columns=15)
-            elif selected_graph_type == 'Box Plot':
-                menu = get_box_plot_menu(tile=tile, axis_measure=LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0],
-                                         graphed_variables=LOADED_DFS[df_name].DATA_OPTIONS[0],
-                                         graph_orientation='Horizontal', df_name=df_name)
-            else:
-                raise PreventUpdate
-        # else, make no changes
+
+        elif selected_graph_type == 'Table':
+            menu = get_table_graph_menu(tile=tile, number_of_columns=15)
+
+        elif selected_graph_type == 'Box Plot':
+            menu = get_box_plot_menu(tile=tile, axis_measure=LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0],
+                                     graphed_variables=LOADED_DFS[df_name].DATA_OPTIONS[0],
+                                     graph_orientation='Horizontal', df_name=df_name)
+
         else:
             raise PreventUpdate
 
