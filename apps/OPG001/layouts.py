@@ -107,7 +107,7 @@ def recursive_to_plotly_json(document):
 
 
 # get Data set picker for data menu
-def get_data_set_picker(tile):
+def get_data_set_picker(tile, df_name):
     """
     :param tile: Index of the created data side-menu.
     :return: Drop down of the possible data sets.
@@ -119,7 +119,7 @@ def get_data_set_picker(tile):
         dcc.Dropdown(
             id={'type': 'data-set', 'index': tile},
             options=[{'label': i, 'value': i} for i in DATA_SETS],
-            value=DATA_SETS[0],
+            value=df_name,
             clearable=False)]
 
 
@@ -135,7 +135,7 @@ def get_data_menu(tile, df_name):
                 className='boxclose',
                 style={'position': 'relative', 'left': '3px'},
                 id={'type': 'data-menu-close', 'index': tile}),
-            html.Div(get_data_set_picker(tile)),
+            html.Div(get_data_set_picker(tile, df_name)),
             html.Div(get_hierarchy_layout(tile, df_name)),
             html.Div(get_date_picker(tile, df_name))],
             id={'type': 'data-tile-inner', 'index': tile},
@@ -290,6 +290,22 @@ def get_layout_dashboard():
             # To hide footer: calc(100vh)
         ], style={'display': 'flex', 'flex-direction': 'column', 'height': 'calc(100vh - 15px)', 'overflow': 'hidden',
                   'border-bottom': '1px solid {}'.format(CLR['lightgray'])}),
+        # update-graph-trigger is used by manage_sidemenus to force a graph refresh on df change
+        html.Div(
+            id={'type': 'update-graph-trigger', 'index': 0},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'update-graph-trigger', 'index': 1},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'update-graph-trigger', 'index': 2},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'update-graph-trigger', 'index': 3},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'update-graph-trigger', 'index': 4},
+            style={'display': 'none'}),
         # tile-closed-trigger stores index of deleted tile
         html.Div(
             id='tile-closed-trigger',

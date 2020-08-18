@@ -477,17 +477,23 @@ def _change_link(selected_layout, _link_clicks, link_state):
      Output({'type': 'data-tile', 'index': 1}, 'style'),
      Output({'type': 'data-tile', 'index': 2}, 'style'),
      Output({'type': 'data-tile', 'index': 3}, 'style'),
-     Output({'type': 'data-tile', 'index': 4}, 'style')],
+     Output({'type': 'data-tile', 'index': 4}, 'style'),
+     Output({'type': 'update-graph-trigger', 'index': 0}, 'data-'),
+     Output({'type': 'update-graph-trigger', 'index': 1}, 'data-'),
+     Output({'type': 'update-graph-trigger', 'index': 2}, 'data-'),
+     Output({'type': 'update-graph-trigger', 'index': 3}, 'data-'),
+     Output({'type': 'update-graph-trigger', 'index': 4}, 'data-')],
     [Input('tile-closed-trigger', 'data-'),
      Input({'type': 'tile-link', 'index': ALL}, 'className'),
      Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),
      Input({'type': 'tile-data', 'index': ALL}, 'n_clicks'),
-     Input({'type': 'data-menu-close', 'index': ALL}, 'n_clicks')],
+     Input({'type': 'data-menu-close', 'index': ALL}, 'n_clicks'),
+     Input({'type': 'data-set', 'index': ALL}, 'value'),],
     [State({'type': 'data-tile', 'index': ALL}, 'children'),
      State({'type': 'data-tile', 'index': ALL}, 'style')]
 )
-def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_clicks, data_close_clicks, data_states,
-                              sidemenu_style_states):
+def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_clicks, data_close_clicks, df_names,
+                           data_states, sidemenu_style_states):
     """
     :param closed_tile: Detects when a tile has been deleted and encodes the index of the deleted tile
     param links_style: State of all link/unlink icons and detects user clicking a link icon
@@ -504,6 +510,7 @@ def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_click
     # initialize return variables, data is NONE and sidemenus are hidden by default
     data = [None] * 5
     sidemenu_styles = [DATA_CONTENT_HIDE] * 5
+    graph_triggers = [no_update] * 5
 
     # if 'data-menu-close' requested, close all data menus
     if 'data-menu-close' in changed_id:
@@ -545,6 +552,13 @@ def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_click
                 else:
                     sidemenu_styles[new_active_tile] = DATA_CONTENT_SHOW
 
+    # elif 'data-set' in changed id, reset data tile with new df set as active, keep shown, and trigger graph update
+    elif '"type":"data-set"}.value' in changed_id:
+        changed_index = int(search(r'\d+', changed_id).group())
+        data[changed_index] = get_data_menu(changed_index, df_names[changed_index])
+        sidemenu_styles[changed_index] = DATA_CONTENT_SHOW
+        graph_triggers[changed_index] = 1
+
     # else, 'data', 'tile-link', or 'select-layout' requested
     else:
         changed_index = int(search(r'\d+', changed_id).group())
@@ -580,7 +594,8 @@ def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_click
                 sidemenu_styles[4] = no_update
 
     return (data[0], data[1], data[2], data[3], data[4],
-            sidemenu_styles[0], sidemenu_styles[1], sidemenu_styles[2], sidemenu_styles[3], sidemenu_styles[4])
+            sidemenu_styles[0], sidemenu_styles[1], sidemenu_styles[2], sidemenu_styles[3], sidemenu_styles[4],
+            graph_triggers[0], graph_triggers[1], graph_triggers[2], graph_triggers[3], graph_triggers[4])
 
 
 # highlight tiles slaved to displayed data sidebar
@@ -1120,7 +1135,7 @@ def _load_tile_layout(selected_layout, customize_content):
         data_content[3]['props']['children'][7]['props']['children'][0]['props']['children'][7]['props']['value'] = \
             saved_layouts[selected_layout]['Secondary End']
 
-    return selected_layout, customize_content, data_content, 0
+    return selected_layout, customize_content, data_content, 1
 
 
 # resets selected layout dropdown value to ''
