@@ -169,21 +169,18 @@ for x in range(4):
          Input({'type': 'hierarchy_specific_dropdown', 'index': x}, 'value'),
          Input({'type': 'hierarchy_revert', 'index': x}, 'n_clicks'),
          Input({'type': 'hierarchy_to_top', 'index': x}, 'n_clicks'),
-         Input({'type': 'button: {}'.replace("{}", str(x)), 'index': ALL}, 'n_clicks'),
-         Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value')],
+         Input({'type': 'button: {}'.replace("{}", str(x)), 'index': ALL}, 'n_clicks')],
         [State({'type': 'hierarchy_display_button', 'index': x}, 'children')]
     )
     def _print_choice_to_display_and_modify_dropdown(df_name, dropdown_val, _n_clicks_r, _n_clicks_tt,
-                                                     n_clicks_click_history, selected_layout, state_of_display):
+                                                     n_clicks_click_history, state_of_display):
 
         changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
 
-        if (('"type":"select-layout-dropdown"}.value' in changed_id and selected_layout is None)
-                or changed_id == '.'
-                or not search(r'\d+', changed_id)):
+        # if page loaded - prevent update
+        if changed_id == '.':
             raise PreventUpdate
-        tile = int(dash.callback_context.inputs_list[0]['id']['index'])
-        selected = ''
+
         changed_index = None
 
         if 'button: ' in changed_id:
@@ -192,15 +189,6 @@ for x in range(4):
                     changed_index = i
         else:
             changed_index = int(search(r'\d+', changed_id).group())
-            if changed_index < 4:
-                selected = selected_layout[changed_index] if selected_layout[changed_index] is not None else ''
-                if selected != '' and saved_layouts[selected]['Hierarchy Toggle'] == 'Level Filter' \
-                        and 'data-set' not in changed_id and 'select-layout-dropdown' in changed_id:
-                    raise PreventUpdate
-
-        if 'select-layout-dropdown' in changed_id and selected != '':
-            state_of_display = saved_layouts[selected]['State Of Display']
-            dropdown_val = saved_layouts[selected]['Hiearchy Specific Value']
 
         # Ensures that state_of_display is a list of dictionaries
         if type(state_of_display) == dict:
@@ -218,7 +206,7 @@ for x in range(4):
                 display_button = []
                 dropdown = generate_dropdown(changed_index, df_name)
 
-        elif 'hierarchy_to_top' in changed_id or ('data-set' in changed_id and selected_layout is None):
+        elif 'hierarchy_to_top' in changed_id or 'data-set' in changed_id:
             display_button = []
             dropdown = generate_dropdown(changed_index, df_name)
 
@@ -236,11 +224,6 @@ for x in range(4):
                 display_button = state_of_display + [
                     (generate_history_button(dropdown_val, len(state_of_display), changed_index))]
                 dropdown = generate_dropdown(changed_index, df_name, state_of_display, dropdown_val)
-
-        elif 'select-layout-dropdown' in changed_id and selected != '':
-            df_name = saved_layouts[selected]['Data Set']
-            display_button = state_of_display
-            dropdown = generate_dropdown(tile, df_name, state_of_display, dropdown_val)
 
         # If update triggered due to creation of a button do not update anything
         elif all(i == 0 for i in n_clicks_click_history):

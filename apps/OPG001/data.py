@@ -19,6 +19,8 @@ GRAPH_OPTIONS = ['Line', 'Bar', 'Scatter', 'Box Plot', 'Table']
 
 X_AXIS_OPTIONS = ['Time']
 
+BAR_X_AXIS_OPTIONS = ['Specific Item', 'Variable Names']
+
 CLR = {'text1': 'black',
        'text2': '#EED5DD',
        'black': 'black',

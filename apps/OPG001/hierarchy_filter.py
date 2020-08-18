@@ -45,10 +45,7 @@ def generate_history_button(name, index, tile):
 
 # get hierarchy layout
 def get_hierarchy_layout(tile, df_name):
-    return html.Div(
-        # Hierarchy Filter Div - Wrapper
-        style={'height': 'auto'},
-        children=[
+    return [
             html.H6(
                 "{}:".format('Hierarchy'),
                 style={'color': CLR['text1'], 'margin-top': '20px', 'display': 'inline-block', 'text-align': 'none'}),
@@ -72,12 +69,10 @@ def get_hierarchy_layout(tile, df_name):
             # Hierarchy Specific Filter Menu
             html.Div([
                 html.Div(
-                html.Div(
                     children=[],
                     id={'type': 'hierarchy_display_button', 'index': tile},
                     style={'display': 'inline-block', 'overflow-x': 'scroll', 'width': '100%', 'whiteSpace': 'nowrap',
-                           'height': '60px'})
-                , id={'type': 'hierarchy_display_button_wrapper', 'index': tile}),
+                           'height': '60px'}),
                 dcc.Checklist(
                     id={'type': 'graph_children_toggle', 'index': tile},
                     options=[{'label': get_label('Graph All in Dropdown'), 'value': 'graph_children'}],
@@ -103,4 +98,4 @@ def get_hierarchy_layout(tile, df_name):
                     style={'display': 'flex'})],
                 id={'type': 'hierarchy_specific_filter', 'index': tile},
                 style={'display': 'none'})
-        ])
+        ]
