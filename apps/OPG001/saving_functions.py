@@ -14,12 +14,26 @@ import pyodbc
 # Internal Packages
 import config
 
+# Contents:
+#   SAVING FUNCTIONS
+#       - save_layout_state()
+#       - save_dashboard_state()
+#       - get_dashboard_attributes()
+#       - load_saved_graphs()
+#       - load_saved_dashboards()
+#       - save_layout_to_file()
+#       - save_layout_to_db
+#       - save_dashboard_to_file()
+#       - delete_layout()
+#       - delete_dashboard()
+
 
 # dict to save all of the saved graphs
 saved_layouts = {}
 
 # dict to save all of the saved dashboards
 saved_dashboards = {}
+
 
 # maps the name of the graph to the attributes you want to store
 def save_layout_state(name, attributes):
@@ -122,7 +136,6 @@ def save_layout_to_file(layouts):
 
 
 def save_layout_to_db(graph_title):
-
     if config.CONNECTION_STRING is None:
         return
 

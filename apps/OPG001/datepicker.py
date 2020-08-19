@@ -13,6 +13,13 @@ import dash_html_components as html
 # Internal Modules
 from apps.OPG001.data import CLR, get_label, LANGUAGE, LOADED_DFS
 
+# Contents:
+#   DATE-PICKER LAYOUT
+#       - get_date_picker()
+#   DATE-PICKER FUNCTIONS
+#       - get_date_box()
+#       - get_secondary_data()
+#       - get_date_functions()
 
 # ********************************************DATE-PICKER LAYOUT**************************************************
 
