@@ -440,7 +440,6 @@ for x in range(4):
             update_graph_trigger = 1
         else:
             update_graph_trigger = no_update
-        print("update graph menu finished, changed id = " + changed_id)
 
         return menu, update_graph_trigger
 
