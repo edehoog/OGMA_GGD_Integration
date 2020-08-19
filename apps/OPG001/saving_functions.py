@@ -16,7 +16,6 @@ from flask import session
 import config
 from server import get_conn
 
-
 # dict to save all of the saved graphs
 saved_layouts = {}
 
