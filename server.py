@@ -116,7 +116,10 @@ def before_request_func():
         del cursor
 
         # redirect without the query params to prevent errors on refresh
-        return redirect(request.path)
+        if request.args.get('reportName'):
+            return redirect(request.path + '?reportName=' + request.args.get('reportName'))
+        else:
+            return redirect(request.path)
 
     # validate session
     sessionid = session['sessionID']

@@ -9,9 +9,11 @@ stores all functions used for saving graph meta data and dashboard meta data
 import os
 import json
 import pyodbc
+from flask import session
 
 # Internal Packages
 import config
+from server import get_conn
 
 # dict to save all of the saved graphs
 saved_layouts = {}
@@ -120,57 +122,19 @@ def save_layout_to_db(graph_title):
     if config.CONNECTION_STRING is None:
         return
 
-    conn = pyodbc.connect(
-        'DRIVER={SQL Server};SERVER=PANDA\\DEV_COLLATION_01;DATABASE=OPEN_Dev_NB;Trusted_Connection=yes',
-        autocommit=True);
+    conn = get_conn()
     j = json.dumps(saved_layouts[graph_title], sort_keys=True)
-    report_name = 'Report_Ext_' + graph_title.replace(' ', '_')
 
     query = """\
-    declare @p_parent_char_id int
     declare @p_result_status varchar(255)
-    exec dbo.opp_char_ancestors_popt2 {}, \'{}\', 1, \'{}\', \'{}\', @p_parent_char_id output, @p_result_status output
-    select @p_parent_char_id as parent_char_id, @p_result_status as result_status
-    """.format(297509564, 'Create',
-               'LocalSystemChar|System||SystemChar|Templates||Templates|TemplatesReportDesigner||TemplatesReportDesigner|CustomReports||CustomReports|' + report_name + '||',
-               'PYTHON_DASH')
+    exec dbo.opp_addgeteditdeletefind_extdashboardreports {}, \'{}\', \'{}\', \'{}\', \'{}\', \'{}\', \'{}\', @p_result_status output
+    select @p_result_status as result_status
+    """.format(session['sessionID'], 'Add', graph_title, 'Dash', j, 'application/json', 'json')
 
     cursor = conn.cursor()
     cursor.execute(query)
 
-    results = cursor.fetchone()
-
-    # ignore result status for now
-
-    parent_char_id = results.parent_char_id
-
-    query = """\
-    declare @p_char_id int
-    declare @p_result_status varchar(255)
-    exec dbo.opp_create_char {}, @p_char_id output, {}, null, null, 1, null, 1,
-    \'{}\', \'{}\', null, \'{}\', \'{}\', null, null, null, null, null, null, null, null, null, null, null, \'{}\',
-    @p_result_status output
-    select @p_char_id as char_id, @p_result_status as result_status
-    """.format(297509564, parent_char_id, report_name, 'layoutFile', 'Dash', report_name + '.xml', 'PYTHON_DASH')
-
-    cursor.execute(query)
-
-    results = cursor.fetchone()
-
-    # ignore result status for now
-
-    char_id = results.char_id
-
-    query = """\
-    declare @p_result_status varchar(255)
-    exec dbo.opp_addgeteditdeletefind_clob {}, \'Add\', {}, \'{}\', \'application/json\', \'{}\', null, null, null, null, null, null,
-    @p_result_status output
-    select @p_result_status as result_status
-    """.format(297509564, char_id, report_name + '.xml', j)
-
-    cursor.execute(query)
-
-    results = cursor.fetchone()
+    # results = cursor.fetchone()
 
     # ignore result status for now
 
