@@ -179,8 +179,14 @@ for x in range(4):
 
         changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
 
-        # if page loaded - prevent update
+        # if page loaded - prevent update, or if the selection is a leaf node, set text "graph all siblings"
         if changed_id == '.':
+            string_of_names = "root"
+            if state_of_display:
+                for x in state_of_display:
+                    string_of_names += (', {}'.format(x['props']['children']))
+            if LOADED_DFS[df_name].TREE.get_node(string_of_names).is_leaf():
+                return no_update, no_update, [{'label': get_label('Graph All Siblings'), 'value': 'graph_children'}]
             raise PreventUpdate
 
         changed_index = None
@@ -245,6 +251,7 @@ for x in range(4):
             options = [{'label': get_label('Graph All in Dropdown'), 'value': 'graph_children'}]
         else:
             options = [{'label': get_label('Graph All Siblings'), 'value': 'graph_children'}]
+
         return display_button, dropdown, options
 
 
