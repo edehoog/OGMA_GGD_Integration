@@ -377,17 +377,16 @@ for x in range(0, 4):
 # update graph menu to match selected graph type
 for x in range(4):
     @app.callback(
-        Output({'type': 'div-graph-options', 'index': x}, 'children'),
-        [Input({'type': 'data-set-trigger', 'index': x}, 'data-'),
-         Input({'type': 'data-set-trigger', 'index': 4}, 'data-'),
+        [Output({'type': 'div-graph-options', 'index': x}, 'children'),
+         Output({'type': 'update-graph-trigger', 'index': x}, 'data-')],
+        [Input({'type': 'graph-menu-trigger', 'index': x}, 'data-'),
          Input({'type': 'graph-type-dropdown', 'index': x}, 'value'),
          Input({'type': 'tile-link', 'index': x}, 'className')],
         [State({'type': 'div-graph-options', 'index': x}, 'children'),
          State({'type': 'data-set', 'index': x}, 'value'),
          State({'type': 'data-set', 'index': 4}, 'value')]
     )
-    def _update_graph_menu(df_trigger, master_df_trigger, selected_graph_type, link_state, graph_options_state,
-                           df_name, master_df_name):
+    def _update_graph_menu(df_trigger, selected_graph_type, link_state, graph_options_state, df_name, master_df_name):
         """
         :param selected_graph_type: Selected graph type, ie. 'bar', 'line', etc.
         :param graph_options_state: State of the current graph options div
@@ -399,6 +398,10 @@ for x in range(4):
         # if link state has changed from linked --> unlinked the data has not changed, prevent update
         if '"type":"tile-link"}.className' in changed_id and link_state == 'fa fa-unlink':
             raise PreventUpdate
+
+        # if link state from unlinked --> linked and the data set has not changed, don't update menu, still update graph
+        if '"type":"tile-link"}.className' in changed_id and link_state == 'fa fa-link' and df_name == master_df_name:
+            return no_update, 1
 
         # if changed id == '.' and the graph menu already exists, prevent update
         if changed_id == '.' and graph_options_state:
@@ -433,7 +436,13 @@ for x in range(4):
         else:
             raise PreventUpdate
 
-        return menu
+        if '"type":"tile-link"}.className' in changed_id or 'graph-menu-trigger"}.data-' in changed_id:
+            update_graph_trigger = 1
+        else:
+            update_graph_trigger = no_update
+        print("update graph menu finished, changed id = " + changed_id)
+
+        return menu, update_graph_trigger
 
 
 # ************************************************DATA SIDE-MENU******************************************************
@@ -482,11 +491,10 @@ def _change_link(selected_layout, _link_clicks, link_state):
      Output({'type': 'data-tile', 'index': 2}, 'style'),
      Output({'type': 'data-tile', 'index': 3}, 'style'),
      Output({'type': 'data-tile', 'index': 4}, 'style'),
-     Output({'type': 'data-set-trigger', 'index': 0}, 'data-'),
-     Output({'type': 'data-set-trigger', 'index': 1}, 'data-'),
-     Output({'type': 'data-set-trigger', 'index': 2}, 'data-'),
-     Output({'type': 'data-set-trigger', 'index': 3}, 'data-'),
-     Output({'type': 'data-set-trigger', 'index': 4}, 'data-')],
+     Output({'type': 'graph-menu-trigger', 'index': 0}, 'data-'),
+     Output({'type': 'graph-menu-trigger', 'index': 1}, 'data-'),
+     Output({'type': 'graph-menu-trigger', 'index': 2}, 'data-'),
+     Output({'type': 'graph-menu-trigger', 'index': 3}, 'data-')],
     [Input('tile-closed-trigger', 'data-'),
      Input({'type': 'tile-link', 'index': ALL}, 'className'),
      Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),
@@ -513,6 +521,10 @@ def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_click
 
     # if changed id == '.' due to NEW being requested, preserve data menu display.
     if changed_id == '.':
+        raise PreventUpdate
+
+    # if 'tile-data' in changed id but n_clicks == 0, meaning a tile was created from blank display, prevent update
+    if '{"index":0,"type":"tile-data"}.n_clicks' == changed_id and not data_clicks[0]:
         raise PreventUpdate
 
     # initialize return variables, data is NONE and sidemenus are hidden by default
@@ -567,7 +579,13 @@ def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_click
         df_name = df_names[changed_index]
         data[changed_index] = get_data_menu(changed_index, df_name)
         sidemenu_styles[changed_index] = DATA_CONTENT_SHOW
-        graph_triggers[changed_index] = 1
+        # trigger update for all tiles that are linked to the active data menu
+        if changed_index == 4:
+            for i in range(len(links_style)):
+                if links_style[i] == 'fa fa-link':
+                    graph_triggers[i] = df_name
+        else:
+            graph_triggers[changed_index] = df_name
 
     # else, 'data', 'tile-link', or 'select-layout' requested
     else:
@@ -605,7 +623,7 @@ def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_click
 
     return (data[0], data[1], data[2], data[3], data[4],
             sidemenu_styles[0], sidemenu_styles[1], sidemenu_styles[2], sidemenu_styles[3], sidemenu_styles[4],
-            graph_triggers[0], graph_triggers[1], graph_triggers[2], graph_triggers[3], graph_triggers[4])
+            graph_triggers[0], graph_triggers[1], graph_triggers[2], graph_triggers[3])
 
 
 # highlight tiles slaved to displayed data sidebar
@@ -665,6 +683,7 @@ def _manage_tile_saves_trigger(save_clicks, delete_clicks):
     children = dcc.Dropdown(
         id={'type': 'tile-save-trigger', 'index': 0},
         value=text + ": " + str(changed_index))
+
     return children
 
 

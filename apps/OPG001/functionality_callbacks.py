@@ -47,11 +47,8 @@ from apps.OPG001.saving_functions import saved_layouts
 for x in range(4):
     @app.callback(
         Output({'type': 'graph_display', 'index': x}, 'children'),
-        # Tile data set trigger
-        [Input({'type': 'data-set-trigger', 'index': x}, 'data-'),
-         # Customize menu inputs
-         Input({'type': 'args-value: {}'.replace("{}", str(x)), 'index': ALL}, 'value'),
-         Input({'type': 'graph-type-dropdown', 'index': x}, 'value'),
+        # Update graph trigger
+        [Input({'type': 'update-graph-trigger', 'index': x}, 'data-'),
          # View menu inputs
          Input({'type': 'tile-view', 'index': x}, 'className'),
          Input({'type': 'tile-title', 'index': x}, 'value'),
@@ -61,8 +58,6 @@ for x in range(4):
          Input({'type': 'date-picker-trigger', 'index': x}, 'data-boolean'),
          Input({'type': 'num-periods', 'index': x}, 'value'),
          Input({'type': 'period-type', 'index': x}, 'value'),
-         # Master data set trigger
-         Input({'type': 'data-set-trigger', 'index': 4}, 'data-'),
          # Date Picker master inputs
          Input({'type': 'date-picker-trigger', 'index': 4}, 'data-boolean'),
          Input({'type': 'num-periods', 'index': 4}, 'value'),
@@ -96,21 +91,25 @@ for x in range(4):
          State({'type': 'graph_display', 'index': x}, 'children'),
          # Data set states
          State({'type': 'data-set', 'index': x}, 'value'),
-         State({'type': 'data-set', 'index': 4}, 'value')]
+         State({'type': 'data-set', 'index': 4}, 'value'),
+         # Customize menu states
+         State({'type': 'args-value: {}'.replace("{}", str(x)), 'index': ALL}, 'value'),
+         State({'type': 'graph-type-dropdown', 'index': x}, 'value')]
     )
-    def _update_graph(df_trigger, arg_value, graph_type, view_state, tile_title, link_state, _datepicker_trigger,
-                      num_periods, period_type, master_df_trigger, _master_datepicker_trigger, master_num_periods,
+    def _update_graph(df_trigger, view_state, tile_title, link_state, _datepicker_trigger,
+                      num_periods, period_type, _master_datepicker_trigger, master_num_periods,
                       master_period_type, hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children,
                       state_of_display, master_state_of_display, master_hierarchy_toggle,
                       master_hierarchy_level_dropdown, master_hierarchy_graph_children, secondary_type, timeframe,
                       fiscal_toggle, start_year, end_year, start_secondary, end_secondary, master_secondary_type,
                       master_timeframe, master_fiscal_toggle, master_start_year, master_end_year,
-                      master_start_secondary, master_end_secondary, graph_display, df_name, master_df_name):
+                      master_start_secondary, master_end_secondary, graph_display, df_name, master_df_name,
+                      arg_value, graph_type):
 
         changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
 
         # if not in view tab, or new/delete while the graph already exists, prevent update
-        if view_state == 'tile-nav' or (changed_id == '.' and graph_display):
+        if view_state == 'tile-nav tile-nav--view' or (changed_id == '.' and graph_display):
             raise PreventUpdate
 
         # checks if graph menu has been loaded yet - prevents update if not
@@ -168,15 +167,15 @@ for x in range(4):
         [Output({'type': 'hierarchy_display_button', 'index': x}, 'children'),
          Output({'type': 'hierarchy_specific_dropdown_container', 'index': x}, 'children'),
          Output({'type': 'graph_children_toggle', 'index': x}, 'options')],
-        [Input({'type': 'data-set', 'index': x}, 'value'),
-         Input({'type': 'hierarchy_specific_dropdown', 'index': x}, 'value'),
+        [Input({'type': 'hierarchy_specific_dropdown', 'index': x}, 'value'),
          Input({'type': 'hierarchy_revert', 'index': x}, 'n_clicks'),
          Input({'type': 'hierarchy_to_top', 'index': x}, 'n_clicks'),
          Input({'type': 'button: {}'.replace("{}", str(x)), 'index': ALL}, 'n_clicks')],
-        [State({'type': 'hierarchy_display_button', 'index': x}, 'children')]
+        [State({'type': 'hierarchy_display_button', 'index': x}, 'children'),
+         State({'type': 'data-set', 'index': x}, 'value')]
     )
-    def _print_choice_to_display_and_modify_dropdown(df_name, dropdown_val, _n_clicks_r, _n_clicks_tt,
-                                                     n_clicks_click_history, state_of_display):
+    def _print_choice_to_display_and_modify_dropdown(dropdown_val, _n_clicks_r, _n_clicks_tt,
+                                                     n_clicks_click_history, state_of_display, df_name):
 
         changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
 
@@ -254,15 +253,15 @@ for x in range(4):
     [Output({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
      Output({'type': 'hierarchy_specific_dropdown_container', 'index': 4}, 'children'),
      Output({'type': 'graph_children_toggle', 'index': 4}, 'options')],
-    [Input({'type': 'data-set', 'index': 4}, 'value'),
-     Input({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'value'),
+    [Input({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'value'),
      Input({'type': 'hierarchy_revert', 'index': 4}, 'n_clicks'),
      Input({'type': 'hierarchy_to_top', 'index': 4}, 'n_clicks'),
      Input({'type': 'button: {}'.replace("{}", str(4)), 'index': ALL}, 'n_clicks')],
-    [State({'type': 'hierarchy_display_button', 'index': 4}, 'children')]
+    [State({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
+     State({'type': 'data-set', 'index': 4}, 'value')]
 )
-def _print_choice_to_display_and_modify_dropdown(df_name, dropdown_val, _n_clicks_r, _n_clicks_tt,
-                                                 n_clicks_click_history, state_of_display):
+def _print_choice_to_display_and_modify_dropdown(dropdown_val, _n_clicks_r, _n_clicks_tt,
+                                                 n_clicks_click_history, state_of_display, df_name):
 
     changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
 
@@ -332,6 +331,7 @@ def _print_choice_to_display_and_modify_dropdown(df_name, dropdown_val, _n_click
         options = [{'label': get_label('Graph All in Dropdown'), 'value': 'graph_children'}]
     else:
         options = [{'label': get_label('Graph All Siblings'), 'value': 'graph_children'}]
+
     return display_button, dropdown, options
 
 
@@ -356,8 +356,7 @@ def _show_filter_based_on_hierarchy_toggle(hierarchy_toggle):
 @app.callback(
     [Output({'type': 'div-date-range-selection', 'index': MATCH}, 'children'),
      Output({'type': 'date-picker-trigger', 'index': MATCH}, 'data-boolean')],
-    [Input({'type': 'data-set', 'index': MATCH}, 'value'),
-     Input({'type': 'radio-timeframe', 'index': MATCH}, 'value'),
+    [Input({'type': 'radio-timeframe', 'index': MATCH}, 'value'),
      Input({'type': 'fiscal-year-toggle', 'index': MATCH}, 'value'),
      Input({'type': 'date-picker-year-button', 'index': MATCH}, 'n_clicks'),
      Input({'type': 'date-picker-quarter-button', 'index': MATCH}, 'n_clicks'),
@@ -367,11 +366,12 @@ def _show_filter_based_on_hierarchy_toggle(hierarchy_toggle):
      Input({'type': 'end-year-input', 'index': MATCH}, 'value'),
      Input({'type': 'start-secondary-input', 'index': MATCH}, 'value'),
      Input({'type': 'end-secondary-input', 'index': MATCH}, 'value')],
-    [State({'type': 'start-year-input', 'index': MATCH}, 'name')]
+    [State({'type': 'start-year-input', 'index': MATCH}, 'name'),
+     State({'type': 'data-set', 'index': MATCH}, 'value')]
 )
-def update_date_picker(df_name, input_method, fiscal_toggle, _year_button_clicks, _quarter_button_clicks,
+def update_date_picker(input_method, fiscal_toggle, _year_button_clicks, _quarter_button_clicks,
                        _month_button_clicks, _week_button_clicks, start_year_selection, end_year_selection,
-                       start_secondary_selection, end_secondary_selection, tab):
+                       start_secondary_selection, end_secondary_selection, tab, df_name):
 
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 

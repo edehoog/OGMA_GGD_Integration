@@ -290,21 +290,36 @@ def get_layout_dashboard():
             # To hide footer: calc(100vh)
         ], style={'display': 'flex', 'flex-direction': 'column', 'height': 'calc(100vh - 15px)', 'overflow': 'hidden',
                   'border-bottom': '1px solid {}'.format(CLR['lightgray'])}),
-        # data-set-trigger is triggered by manage_sidemenus and is used by callbacks after it in the callback order
+        # graph-menu-trigger is triggered by manage_sidemenus and triggers update_graph_menu. Represents a change in df.
         html.Div(
-            id={'type': 'data-set-trigger', 'index': 0},
+            id={'type': 'graph-menu-trigger', 'index': 0},
+            **{'data-df_name': DATA_SETS[0]},
             style={'display': 'none'}),
         html.Div(
-            id={'type': 'data-set-trigger', 'index': 1},
+            id={'type': 'graph-menu-trigger', 'index': 1},
+            **{'data-df_name': DATA_SETS[0]},
             style={'display': 'none'}),
         html.Div(
-            id={'type': 'data-set-trigger', 'index': 2},
+            id={'type': 'graph-menu-trigger', 'index': 2},
+            **{'data-df_name': DATA_SETS[0]},
             style={'display': 'none'}),
         html.Div(
-            id={'type': 'data-set-trigger', 'index': 3},
+            id={'type': 'graph-menu-trigger', 'index': 3},
+            **{'data-df_name': DATA_SETS[0]},
+            style={'display': 'none'}),
+        # update-graph-trigger is triggered by update_graph_menu and triggers update_graph. Represents a change in df or
+        # link state
+        html.Div(
+            id={'type': 'update-graph-trigger', 'index': 0},
             style={'display': 'none'}),
         html.Div(
-            id={'type': 'data-set-trigger', 'index': 4},
+            id={'type': 'update-graph-trigger', 'index': 1},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'update-graph-trigger', 'index': 2},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'update-graph-trigger', 'index': 3},
             style={'display': 'none'}),
         # tile-closed-trigger stores index of deleted tile
         html.Div(
