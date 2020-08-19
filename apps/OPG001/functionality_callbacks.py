@@ -95,7 +95,8 @@ for x in range(4):
          State({'type': 'end-secondary-input', 'index': 4}, 'value'),
          State({'type': 'graph_display', 'index': x}, 'children'),
          # Data set states
-         State({'type': 'data-set', 'index': ALL}, 'value')]
+         State({'type': 'data-set', 'index': x}, 'value'),
+         State({'type': 'data-set', 'index': 4}, 'value')]
     )
     def _update_graph(df_trigger, arg_value, graph_type, view_state, tile_title, link_state, _datepicker_trigger,
                       num_periods, period_type, master_df_trigger, _master_datepicker_trigger, master_num_periods,
@@ -104,7 +105,7 @@ for x in range(4):
                       master_hierarchy_level_dropdown, master_hierarchy_graph_children, secondary_type, timeframe,
                       fiscal_toggle, start_year, end_year, start_secondary, end_secondary, master_secondary_type,
                       master_timeframe, master_fiscal_toggle, master_start_year, master_end_year,
-                      master_start_secondary, master_end_secondary, graph_display, df_names):
+                      master_start_secondary, master_end_secondary, graph_display, df_name, master_df_name):
 
         changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
 
@@ -139,11 +140,7 @@ for x in range(4):
             hierarchy_graph_children = master_hierarchy_graph_children
             num_periods = master_num_periods
             period_type = master_period_type
-            df_name = df_names[4]
-
-        else:
-            tile = int(dash.callback_context.inputs_list[0]['id']['index'])
-            df_name = df_names[tile]
+            df_name = master_df_name
 
         # prevent update if invalid selections exist - should be handled by update_datepicker, but double check
         if not start_year or not end_year or not start_secondary or not end_secondary or \
