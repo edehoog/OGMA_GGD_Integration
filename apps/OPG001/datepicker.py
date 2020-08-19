@@ -18,7 +18,7 @@ from apps.OPG001.data import CLR, get_label, LANGUAGE, LOADED_DFS
 
 # datepicker layout
 def get_date_picker(tile, df_name):
-    children = html.Div([
+    children = [
         html.H6(
             '{}:'.format(get_label("Calendar Type")),
             style={'margin-top': '20px', 'color': CLR['text1']}),
@@ -100,14 +100,14 @@ def get_date_picker(tile, df_name):
                     id={'type': 'end-secondary-input', 'index': tile},
                     value=1),
             ], style={'width': '0', 'height': '0', 'overflow': 'hidden'})
-        ], id={'type': 'div-date-range-selection', 'index': tile}),
+        ], id={'type': 'div-date-range-selection', 'index': tile},
+            style={'padding-bottom': '20px'}),
         # date picker trigger boolean for use in chaining update_date_picker to update_graph
         html.Div(
             id={'type': 'date-picker-trigger', 'index': tile},
             **{'data-boolean': True},
-            style={'display': 'none'}
-        ),
-    ], style={'padding-bottom': '20px'})
+            style={'display': 'none'})]
+
     return children
 
 

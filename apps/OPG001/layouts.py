@@ -7,6 +7,7 @@ stores all layouts excluding hierarchy filter layout
 ######################################################################################################################
 
 # External Packages
+import inspect
 import dash_core_components as dcc
 import dash_html_components as html
 from dash.exceptions import PreventUpdate
@@ -17,7 +18,7 @@ import json
 import config
 from server import get_conn
 from apps.OPG001.app import app
-from apps.OPG001.data import GRAPH_OPTIONS, CLR, DATA_CONTENT_HIDE, VIEW_CONTENT_SHOW, \
+from apps.OPG001.data import GRAPH_OPTIONS, CLR, DATA_CONTENT_HIDE, VIEW_CONTENT_SHOW, BAR_X_AXIS_OPTIONS, \
     CUSTOMIZE_CONTENT_HIDE, X_AXIS_OPTIONS, get_label, LANGUAGE, LAYOUT_CONTENT_HIDE, LOADED_DFS, DATA_SETS
 from apps.OPG001.hierarchy_filter import get_hierarchy_layout
 from apps.OPG001.datepicker import get_date_picker
@@ -75,11 +76,43 @@ def change_index(document, new_index):
     return _change_index(document=document, new_index=new_index)
 
 
+def recursive_to_plotly_json(document):
+
+    document = document.to_plotly_json()
+    inspect.getmembers(html, inspect.isclass)
+    html_classes = tuple(x[1] for x in inspect.getmembers(html, inspect.isclass))
+    dcc_classes = tuple(x[1] for x in inspect.getmembers(dcc, inspect.isclass))
+
+    def _recursive_to_plotly_json(inner_document):
+        if isinstance(inner_document, list):
+            i = 0
+            for list_items in inner_document:
+                if isinstance(list_items, (html_classes, dcc_classes)):
+                    list_items = list_items.to_plotly_json()
+                    inner_document[i] = list_items
+                _recursive_to_plotly_json(
+                    inner_document=list_items
+                )
+                i += 1
+        elif isinstance(inner_document, dict):
+            for dict_key, dict_value in inner_document.items():
+                if isinstance(dict_value, (html_classes, dcc_classes)):
+                    dict_value = dict_value.to_plotly_json()
+                    inner_document[dict_key] = dict_value
+                _recursive_to_plotly_json(
+                    inner_document=dict_value
+                )
+
+        return inner_document
+
+    return _recursive_to_plotly_json(inner_document=document)
+
+
 # ************************************************DATA SIDE MENU******************************************************
 
 
 # get Data set picker for data menu
-def get_data_set_picker(tile):
+def get_data_set_picker(tile, df_name):
     """
     :param tile: Index of the created data side-menu.
     :return: Drop down of the possible data sets.
@@ -91,7 +124,7 @@ def get_data_set_picker(tile):
         dcc.Dropdown(
             id={'type': 'data-set', 'index': tile},
             options=[{'label': i, 'value': i} for i in DATA_SETS],
-            value=DATA_SETS[0],
+            value=df_name,
             clearable=False)]
 
 
@@ -102,16 +135,16 @@ def get_data_menu(tile, df_name):
     :param df_name: Name of the data set being used.
     :return: Default layout of a data side-menu with index values matching the specified tile index.
     """
-    return [
-        html.Div([
+    return html.Div([
             html.A(
                 className='boxclose',
                 style={'position': 'relative', 'left': '3px'},
                 id={'type': 'data-menu-close', 'index': tile}),
-            html.Div(get_data_set_picker(tile)),
+            html.Div(get_data_set_picker(tile, df_name)),
             html.Div(get_hierarchy_layout(tile, df_name)),
-            html.Div(get_date_picker(tile, df_name))
-        ], style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})]
+            html.Div(get_date_picker(tile, df_name))],
+            id={'type': 'data-tile-inner', 'index': tile},
+            style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})
 
 
 # ****************************************************TAB LAYOUT******************************************************
@@ -258,7 +291,8 @@ def get_layout_dashboard():
                              dcc.Dropdown(id='delete-dashboard',
                                           options=[{'label': key, 'value': key} for key in saved_dashboards],
                                           clearable=False,
-                                          style={'width': '250px', 'font-size': '13px'},
+                                          style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box',
+                                                 'height': '35px'},
                                           value='',
                                           placeholder=get_label('Delete a dashboard layout...'))
                          ], style={'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'}),
@@ -294,9 +328,57 @@ def get_layout_dashboard():
             # To hide footer: calc(100vh)
         ], style={'display': 'flex', 'flex-direction': 'column', 'height': 'calc(100vh - 15px)', 'overflow': 'hidden',
                   'border-bottom': '1px solid {}'.format(CLR['lightgray'])}),
+        # graph-menu-trigger is triggered by manage_sidemenus and triggers update_graph_menu. Represents a change in df.
+        html.Div(
+            id={'type': 'graph-menu-trigger', 'index': 0},
+            **{'data-df_name': DATA_SETS[0]},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'graph-menu-trigger', 'index': 1},
+            **{'data-df_name': DATA_SETS[0]},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'graph-menu-trigger', 'index': 2},
+            **{'data-df_name': DATA_SETS[0]},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'graph-menu-trigger', 'index': 3},
+            **{'data-df_name': DATA_SETS[0]},
+            style={'display': 'none'}),
+        # update-graph-trigger is triggered by update_graph_menu and triggers update_graph. Represents a change in df or
+        # link state
+        html.Div(
+            id={'type': 'update-graph-trigger', 'index': 0},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'update-graph-trigger', 'index': 1},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'update-graph-trigger', 'index': 2},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'update-graph-trigger', 'index': 3},
+            style={'display': 'none'}),
         # tile-closed-trigger stores index of deleted tile
         html.Div(
             id='tile-closed-trigger',
+            style={'display': 'none'}),
+        # tile-save-trigger-wrapper conditionally triggers the tile saving callback
+        html.Div(
+            id='tile-save-trigger-wrapper',
+            style={'display': 'none'}),
+        # reset-selected-layout-trigger resets the selected layout dropdown value to ''
+        html.Div(
+            id={'type': 'reset-selected-layout', 'index': 0},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'reset-selected-layout', 'index': 1},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'reset-selected-layout', 'index': 2},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'reset-selected-layout', 'index': 3},
             style={'display': 'none'}),
         # num-tile-2 and 3 temporarily store the number of tiles before they are inserted into the primary num-tiles
         html.Div(
@@ -375,13 +457,13 @@ def get_tile(tile):
                 html.P(
                     "{}:".format(get_label('Graph Type')),
                     style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
-                html.Div([
+                html.Div(
                     dcc.Dropdown(
                         id={'type': 'graph-type-dropdown', 'index': tile},
                         clearable=False,
                         options=[{'label': get_label(i), 'value': i} for i in GRAPH_OPTIONS], value=GRAPH_OPTIONS[0],
-                        style={'max-width': '405px', 'width': '100%', 'font-size': '13px'})
-                ], style={'margin-left': '15px'}),
+                        style={'max-width': '405px', 'width': '100%', 'font-size': '13px'}),
+                    style={'margin-left': '15px'}),
                 html.Div(
                     children=get_line_graph_menu(tile, X_AXIS_OPTIONS[0], LOADED_DFS[DATA_SETS[0]].DATA_OPTIONS[0],
                                                  LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0], DATA_SETS[0]),
@@ -426,7 +508,8 @@ def get_tile(tile):
                         ], style={'width': '400px'}),
                     html.Button(
                         id={'type': 'confirm-delete-button', 'index': tile},
-                        children=get_label('Confirm Delete'))
+                        children=get_label('Confirm Delete'),
+                        n_clicks=0)
                 ], style={'display': 'inline-block'})
             ], style=LAYOUT_CONTENT_HIDE, id={'type': 'tile-layouts-content', 'index': tile},
                 className='customize-content')
@@ -659,9 +742,6 @@ def get_bar_graph_menu(tile, x, y, measure_type, df_name):
     # (args-value: {})[1] = y-axis (measure type)
     # (args-value: {})[2] = graphed variables
 
-    # BAR_X_AXIS_OPTIONS = X_AXIS_OPTIONS + ['Variable Names']
-    bar_group_options = ['Specific Item', 'Variable Names']
-
     return [
         html.P(
             "{}:".format(get_label('Graph Options')),
@@ -677,7 +757,7 @@ def get_bar_graph_menu(tile, x, y, measure_type, df_name):
                 html.Div([
                     dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 0},
-                        options=[{'label': get_label(i), 'value': i} for i in bar_group_options],
+                        options=[{'label': get_label(i), 'value': i} for i in BAR_X_AXIS_OPTIONS],
                         value=x,
                         clearable=False,
                         style={'font-size': '13px'})],
