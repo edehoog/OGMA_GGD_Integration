@@ -10,8 +10,13 @@ stores all layouts excluding hierarchy filter layout
 import dash_core_components as dcc
 import dash_html_components as html
 from dash.exceptions import PreventUpdate
+from flask import session
+import json
 
 # Internal Modules
+import config
+from server import get_conn
+from apps.OPG001.app import app
 from apps.OPG001.data import GRAPH_OPTIONS, CLR, DATA_CONTENT_HIDE, VIEW_CONTENT_SHOW, \
     CUSTOMIZE_CONTENT_HIDE, X_AXIS_OPTIONS, get_label, LANGUAGE, LAYOUT_CONTENT_HIDE, LOADED_DFS, DATA_SETS
 from apps.OPG001.hierarchy_filter import get_hierarchy_layout
@@ -146,25 +151,58 @@ def get_layout():
                      html.Div(id='page-content')])
 
 
-# displayed in place of dashboard if ?rdID=1234 is appended to end of URL
-def get_layout_graph():
-    graph = __update_graph('Other DF Test (V1)',
-                           ['Time', 'Count', ['Other Test', 'Test', 'Stuff']],
-                           'Line',
-                           'Test 1',
-                           '5',
-                           'last-years',
-                           'Level Filter',
-                           'H2',
+def get_layout_graph(report_name):
+
+    if config.CONNECTION_STRING is None:
+        return PreventUpdate
+
+    conn = get_conn()
+    # j = json.dumps(saved_layouts[graph_title], sort_keys=True)
+
+    query = """\
+    declare @p_report_layout varchar(max)
+    declare @p_result_status varchar(255)
+    exec dbo.opp_addgeteditdeletefind_extdashboardreports {}, \'{}\', \'{}\', null, null, null, null, @p_result_status output
+    select @p_result_status as result_status
+    """.format(session['sessionID'], 'Get', report_name)
+
+    cursor = conn.cursor()
+    cursor.execute(query)
+
+    clob = cursor.fetchone()
+    cursor.nextset()
+    results = cursor.fetchone()
+
+    if results.result_status != 'OK':
+        cursor.close()
+        del cursor
+        print(results.result_status)
+        return PreventUpdate
+
+    j = json.loads(clob.clob_text)
+
+    graph_title = clob.ref_desc
+
+    cursor.close()
+    del cursor
+
+    graph = __update_graph(j['Data Set'],
+                           j['Args List'],
+                           j['Graph Type'],
+                           graph_title,
+                           j['Time period'],
+                           j['Period Type'],
+                           j['Hierarchy Toggle'],
+                           j['Hierarchy Level Value'],
                            [],  # hierarchy_graph_children,
                            [],  # state_of_display,
                            None,  # secondary_type,
-                           'all-time',
-                           'Gregorian',
-                           '1',
-                           '1',
-                           '1',
-                           '1')
+                           j['Input Method'],
+                           j['Fiscal Toggle'],
+                           j['Start Year'],
+                           j['End Year'],
+                           j['Secondary Start'],
+                           j['Secondary End'])
 
     if graph is None:
         raise PreventUpdate

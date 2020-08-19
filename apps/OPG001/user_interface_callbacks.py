@@ -56,11 +56,14 @@ def _generate_layout(href, pathname, query_string):
     # print('HREF:', href)
     # print('PATHAME:', pathname)
     # print('SEARCH:', query_string)
+
     if not query_string:
         query_string = '?'
+
     query_params = dict(parse_qsl(query_string.strip('?')))
-    if 'rdID' in query_params and query_params['rdID']:
-        return [get_layout_graph()]
+
+    if 'reportName' in query_params and query_params['reportName']:
+        return[get_layout_graph(query_params['reportName'])]
     else:
         return [get_layout_dashboard()]
 
