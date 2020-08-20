@@ -452,4 +452,4 @@ for i in DATA_SETS:
     LOADED_DFS[i] = DataSet(i)
     # Build hierarchy tree
     LOADED_DFS[i].TREE = LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS), 2)
-    LOADED_DFS[i].VARIABLE_TREE = LOADED_DFS[i].generate_tree(3, 8)
+
