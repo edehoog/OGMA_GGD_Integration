@@ -17,7 +17,6 @@ import json
 # Internal Modules
 import config
 from server import get_conn
-from apps.OPG001.app import app
 from apps.OPG001.data import GRAPH_OPTIONS, CLR, DATA_CONTENT_HIDE, VIEW_CONTENT_SHOW, BAR_X_AXIS_OPTIONS, \
     CUSTOMIZE_CONTENT_HIDE, X_AXIS_OPTIONS, get_label, LANGUAGE, LAYOUT_CONTENT_HIDE, LOADED_DFS, DATA_SETS
 from apps.OPG001.hierarchy_filter import get_hierarchy_layout
@@ -29,6 +28,7 @@ from apps.OPG001.saving_functions import saved_layouts, saved_dashboards
 # Contents:
 #   HELPER FUNCTION(S)
 #       - change_index()
+#       - recursive_to_plotly_json()
 #   DATA SIDE MENU
 #       - get_data_set_picker()
 #       - get_data_menu()

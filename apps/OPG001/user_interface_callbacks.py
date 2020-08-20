@@ -45,8 +45,7 @@ from apps.OPG001.saving_functions import saved_layouts, delete_layout, save_layo
 #       - _update_graph_menu()
 #   DATA SIDE-MENU
 #       - _change_link()
-#       - _clear_and_copy_data_menu()
-#       - _show_data_menu()
+#       - _manage_data_sidemenus()
 #       - _highlight_slaved_tiles()
 #   SAVING
 #       - _save_tile()
@@ -54,6 +53,7 @@ from apps.OPG001.saving_functions import saved_layouts, delete_layout, save_layo
 #       - _save_dashboard()
 #   LOADING
 #       - _load_tile_layout()
+#       - _reset_selected_layout()
 
 
 # *************************************************MAIN LAYOUT********************************************************
@@ -1169,7 +1169,7 @@ def _load_tile_layout(selected_layout, customize_content):
     Output({'type': 'select-layout-dropdown', 'index': MATCH}, 'value'),
     [Input({'type': 'reset-selected-layout', 'index': MATCH}, 'data-')]
 )
-def reset_selected_layout(trigger):
+def _reset_selected_layout(trigger):
 
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 

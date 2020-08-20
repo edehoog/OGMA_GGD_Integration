@@ -23,6 +23,7 @@ from apps.OPG001.data import CLR, get_label, LANGUAGE, LOADED_DFS
 
 # ********************************************DATE-PICKER LAYOUT**************************************************
 
+
 # datepicker layout
 def get_date_picker(tile, df_name):
     children = [
