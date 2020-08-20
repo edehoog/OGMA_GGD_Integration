@@ -39,7 +39,7 @@ def generate_dropdown(tile, df_name, state_of_display=None, dropdown_value=None)
         id={'type': 'hierarchy_specific_dropdown', 'index': tile},
         options=options,
         multi=False,
-        placeholder='{}...'.format('Select'))
+        placeholder='{}...'.format(get_label('Select')))
 
 
 # helper function to generate a hierarchy button for hierarchy path
@@ -85,7 +85,7 @@ def get_hierarchy_layout(tile, df_name, hierarchy_toggle, level_value, hierarchy
                     multi=False,
                     value=level_value,
                     style={'color': 'black', 'width': '100%', 'textAlign': 'center', 'margin-top': '10px'},
-                    placeholder='{}...'.format('Select'))],
+                    placeholder='{}...'.format(get_label('Select')))],
                 id={'type': 'hierarchy_level_filter', 'index': tile},
                 style={} if hierarchy_toggle == 'Level Filter' else {'display': 'none'}),
             # Hierarchy Specific Filter Menu

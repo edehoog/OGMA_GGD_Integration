@@ -116,9 +116,9 @@ def get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown
     sub_title = get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdown,
                                          hierarchy_path, hierarchy_graph_children)
     if sub_title == 'No Data Specified' and not tile_title:
-        title = '<br><sub>{} </sub>'.format(sub_title)
+        title = '<br><sub>{} </sub>'.format(get_label(sub_title))
     else:
-        title += '<br><sub>{} </sub>'.format(sub_title)
+        title += '<br><sub>{} </sub>'.format(get_label(sub_title))
     fig = px.line(
         title=title)
     fig.update_layout(
@@ -177,14 +177,14 @@ def get_line_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level
     # if df is not empty, create graph
     if not filtered_df.empty:
 
-        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
+        title += '<br><sub>{} {} </sub>'.format(get_label('Data Accessed on'), datetime.date(datetime.now()))
 
         # if hierarchy type is "Level Filter", or "Specific Item" while "Graph all in Dropdown" is selected
         if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
                                                 hierarchy_graph_children == ['graph_children']):
             color = hierarchy_level_dropdown if hierarchy_type == 'Level Filter' else \
                 LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
-            line_group = 'Variable Name'
+            line_group = get_label('Variable Name')
             legend_title_text = get_label(hierarchy_level_dropdown) if hierarchy_type == 'Level Filter' else \
                 get_label(LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)])
             filtered_df.rename(columns={color: get_label(color)}, inplace=True)
@@ -280,7 +280,7 @@ def get_scatter_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_le
     # if df is not empty, create graph
     if not filtered_df.empty:
 
-        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
+        title += '<br><sub>{} {} </sub>'.format(get_label('Data Accessed on'), datetime.date(datetime.now()))
 
         # if hierarchy type is "Level Filter", or "Specific Item" while "Graph all in Dropdown" is selected
         if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
@@ -398,7 +398,7 @@ def get_bar_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
     if not filtered_df.empty:
 
         group_by_item = arg_value[0] != 'Variable Names'
-        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
+        title += '<br><sub>{} {} </sub>'.format(get_label('Data Accessed on'), datetime.date(datetime.now()))
 
         # if hierarchy type is "Level Filter", or "Specific Item" while "Graph all in Dropdown" is selected
         if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
@@ -426,8 +426,8 @@ def get_bar_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
             x = x_axis
             legend_title_text = get_label(color)
 
-            filtered_df[get_label('Date of Event')] = \
-                filtered_df[get_label('Date of Event')].transform(lambda i: i.strftime(format='%Y-%m-%d'))
+            filtered_df['Date of Event'] = \
+                filtered_df['Date of Event'].transform(lambda i: i.strftime(format='%Y-%m-%d'))
 
         # else, hierarchy type is specific item while "Graph all in Dropdown" is unselected
         else:
@@ -435,8 +435,8 @@ def get_bar_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
             x = 'Date of Event' if group_by_item else 'Variable Name'
             legend_title_text = get_label('Variable Name') if group_by_item else get_label('Partial Period')
             if not group_by_item:
-                filtered_df[get_label('Date of Event')] = \
-                    filtered_df[get_label('Date of Event')].transform(lambda i: i.strftime(format='%Y-%m-%d'))
+                filtered_df['Date of Event'] = \
+                    filtered_df['Date of Event'].transform(lambda i: i.strftime(format='%Y-%m-%d'))
             hover_data = [get_label('Partial Period')] if group_by_item else [get_label('Date of Event')]
 
         filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
@@ -525,7 +525,7 @@ def get_box_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
     # if df is not empty, create graph
     if not filtered_df.empty:
 
-        title += '<br><sub>Data Accessed on {} </sub>'.format(datetime.date(datetime.now()))
+        title += '<br><sub>{} {} </sub>'.format(get_label('Data Accessed on'), datetime.date(datetime.now()))
 
         # if hierarchy type is "Level Filter", or "Specific Item" while "Graph all in Dropdown" is selected
         if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
@@ -557,8 +557,7 @@ def get_box_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
             xaxis = {'title': get_label('Measure Value')} if arg_value[2] == 'Horizontal' else None
             yaxis = {'title': get_label('Measure Value')} if arg_value[2] == 'Vertical' else None
 
-        filtered_df[get_label('Date of Event')] = \
-            filtered_df[get_label('Date of Event')].transform(lambda i: i.strftime(format='%Y-%m-%d'))
+        filtered_df['Date of Event'] = filtered_df['Date of Event'].transform(lambda i: i.strftime(format='%Y-%m-%d'))
 
         filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
             lambda j: get_label('TRUE') if j else get_label('FALSE'))
@@ -669,7 +668,7 @@ def get_table_figure(arg_value, dff, tile, hierarchy_specific_dropdown, hierarch
                            style={'font-family': 'Open Sans, verdana, arial, sans-serif', 'font-size': '17px',
                                   'white-space': 'pre', 'margin': '0', 'margin-left': 'calc(5% - 9px)',
                                   'cursor': 'default'}),
-            html.Sub('Data Accessed on {}'.format(datetime.date(datetime.now())),
+            html.Sub('{} {}'.format(get_label('Data Accessed on'), datetime.date(datetime.now())),
                      style={'margin-left': 'calc(5% - 9px)', 'cursor': 'default', 'font-size': '12px',
                             'font-family': '"Open Sans", verdana, arial, sans-serif'}),
             dash_table.DataTable(

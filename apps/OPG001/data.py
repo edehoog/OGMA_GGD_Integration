@@ -386,7 +386,7 @@ def customize_menu_filter(dff, measure_type, variable_names):
 
 # This uses pandas categories to shrink the data
 def create_categories(dff, hierarchy_columns):
-    to_category = ['Variable Name', 'Calendar Entry Type', 'Measure Type', 'OPG 001 Time Series Measures']
+    to_category = ['Calendar Entry Type', 'Measure Type', 'OPG 001 Time Series Measures']
     to_category = hierarchy_columns + to_category
     for i in to_category:
         dff[i] = pd.Categorical(dff[i])
@@ -413,7 +413,7 @@ def get_label(key):
     return key_row.iloc[0]['Displayed Text']
 
 
-LANGUAGE_DF = pd.read_csv('apps/OPG001/test_data/Language Data.csv')
+LANGUAGE_DF = pd.read_csv('apps/OPG001/test_data/Language Data JG.csv')
 # Apparently will be passed in via the server
 # 'en' = English
 # 'fr' = French
