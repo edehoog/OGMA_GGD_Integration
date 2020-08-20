@@ -59,6 +59,7 @@ from apps.OPG001.saving_functions import saved_layouts, delete_layout, save_layo
 # *************************************************MAIN LAYOUT********************************************************
 
 # determine layout on callback
+# https://community.plotly.com/t/dash-on-multi-page-site-app-route-flask-to-dash/4582/11
 @app.callback(Output('page-content', 'children'),
               [Input('url', 'href')],
               [State('url', 'pathname'), State('url', 'search')])
