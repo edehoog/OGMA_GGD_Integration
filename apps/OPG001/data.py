@@ -395,6 +395,8 @@ def get_table_columns(dff):
 def get_label(key):
     key_row = LANGUAGE_DF[LANGUAGE_DF['Key'] == key]
     key_row = key_row[key_row['Language'] == LANGUAGE]
+    if key is None:
+        return None
     if len(key_row) != 1:
         return 'Key Error: {}'.format(key)
     return key_row.iloc[0]['Displayed Text']
