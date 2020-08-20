@@ -20,7 +20,7 @@ from urllib.parse import parse_qsl
 # Internal Packages
 from apps.OPG001.layouts import get_line_graph_menu, get_bar_graph_menu, get_scatter_graph_menu, get_table_graph_menu, \
     get_tile_layout, change_index, get_box_plot_menu, get_default_tab_content, get_layout_dashboard, get_layout_graph,\
-    get_data_menu, recursive_to_plotly_json
+    get_data_menu, get_customize_content
 from apps.OPG001.app import app
 from apps.OPG001.data import VIEW_CONTENT_HIDE, VIEW_CONTENT_SHOW, CUSTOMIZE_CONTENT_HIDE, CUSTOMIZE_CONTENT_SHOW, \
     DATA_CONTENT_HIDE, DATA_CONTENT_SHOW, get_label, LAYOUT_CONTENT_SHOW, \
@@ -793,42 +793,24 @@ for y in range(0, 4):
                 # Outputs a new input element with no value
                 else:
                     # elements to save are all of the attributes that effect what the graph is displaying
-                    # this is for level filter
-                    if hierarchy_toggle == 'Level Filter':
-                        elements_to_save = {'Graph Type': graph_type,
-                                            'Args List': args_list,
-                                            'Fiscal Toggle': fiscal_toggle,
-                                            'Start Year': year_start,
-                                            'End Year': year_end,
-                                            'Secondary Start': secondary_start,
-                                            'Secondary End': secondary_end,
-                                            'Input Method': input_method,
-                                            'Time period': x_time_period,
-                                            'Period Type': period_type,
-                                            'Selected Tab': tab,
-                                            'Hierarchy Toggle': hierarchy_toggle,
-                                            'Hierarchy Level Value': hierarchy_level_dropdown,
-                                            'Tile Index': tile_index,
-                                            'Data Set': df_name}
-                    else:
-                        elements_to_save = {'Graph Type': graph_type,
-                                            'Args List': args_list,
-                                            'Fiscal Toggle': fiscal_toggle,
-                                            'Start Year': year_start,
-                                            'End Year': year_end,
-                                            'Secondary Start': secondary_start,
-                                            'Secondary End': secondary_end,
-                                            'Input Method': input_method,
-                                            'Time period': x_time_period,
-                                            'Period Type': period_type,
-                                            'Selected Tab': tab,
-                                            'Hierarchy Toggle': hierarchy_toggle,
-                                            'Hiearchy Specific Value': hierarchy_specific_dropdown,
-                                            'Hierarchy Graph All Toggle': graph_children_toggle,
-                                            'Hierarchy Dropdown Options': hierarchy_specific_dropdown_options,
-                                            'Tile Index': tile_index,
-                                            'State Of Display': state_of_display,
-                                            'Data Set': df_name}
+                    elements_to_save = {'Graph Type': graph_type,
+                                        'Args List': args_list,
+                                        'Fiscal Toggle': fiscal_toggle,
+                                        'Input Method': input_method,
+                                        'Time period': x_time_period,
+                                        'Period Type': period_type,
+                                        'Hierarchy Toggle': hierarchy_toggle,
+                                        'Hierarchy Level Value': hierarchy_level_dropdown,
+                                        'Data Set': df_name,
+                                        'Hierarchy Graph All Toggle': graph_children_toggle,
+                                        'State Of Display': state_of_display}
+                    # if input method is 'select-range', add the states of the select range inputs
+                    if input_method == 'select-range':
+                        elements_to_save['Selected Tab'] = tab
+                        elements_to_save['Start Year'] = year_start
+                        elements_to_save['End Year'] = year_end
+                        elements_to_save['Secondary Start'] = secondary_start
+                        elements_to_save['Secondary End'] = secondary_end
                     # calls the save_graph_state function to save the graph to the sessions dictionary
                     save_layout_state(graph_title, elements_to_save)
                     # saves the graph title and layout to the file where you are storing all of the saved layouts
@@ -928,10 +910,6 @@ def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashbo
             tile_index_save = tile_index[num]
             link_state_save = link_state[num]
             graph_type_save = graph_type[num]
-            args_list_0_save = args_list_0
-            args_list_1_save = args_list_1
-            args_list_2_save = args_list_2
-            args_list_3_save = args_list_3
             year_start_save = year_start[num]
             year_end_save = year_end[num]
             hierarchy_toggle_save = hierarchy_toggle[num]
@@ -948,13 +926,13 @@ def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashbo
             graph_children_toggle_save = graph_children_toggle[num]
             hierarchy_specific_dropdown_options_save = hierarchy_specific_dropdown_options[num]
             if num == 0:
-                args_list = args_list_0_save
+                args_list = args_list_0
             elif num == 1:
-                args_list = args_list_1_save
+                args_list = args_list_1
             elif num == 2:
-                args_list = args_list_2_save
+                args_list = args_list_2
             else:
-                args_list = args_list_3_save
+                args_list = args_list_3
             if hierarchy_toggle == 'Level Filter':
                 elements_to_save.append({'Graph Type': graph_type_save,
                                          'Args List': args_list,
@@ -1034,9 +1012,8 @@ def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashbo
      Output({'type': 'end-year-input', 'index': MATCH}, 'value'),
      Output({'type': 'start-secondary-input', 'index': MATCH}, 'value'),
      Output({'type': 'end-secondary-input', 'index': MATCH}, 'value')],
-    [Input({'type': 'select-layout-dropdown', 'index': MATCH}, 'value')],
-    [State({'type': 'tile-customize-content', 'index': MATCH}, 'children')])
-def _load_tile_layout(selected_layout, customize_content):
+    [Input({'type': 'select-layout-dropdown', 'index': MATCH}, 'value')])
+def _load_tile_layout(selected_layout):
 
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
@@ -1046,11 +1023,10 @@ def _load_tile_layout(selected_layout, customize_content):
     changed_index = int(search(r'\d+', changed_id).group())
 
     df_name = saved_layouts[selected_layout]['Data Set']
-    graph_type = saved_layouts[selected_layout]['Graph Type']
-    data_content = recursive_to_plotly_json(get_data_menu(changed_index, df_name))
-    data_content = data_content['props']['children']
 
-    #  --------- set values for customize menu ---------
+    #  --------- create customize menu ---------
+
+    graph_type = saved_layouts[selected_layout]['Graph Type']
 
     if graph_type == 'Line' or graph_type == 'Scatter' or graph_type == 'Bar':
         x = str(saved_layouts[selected_layout]['Args List'][0])
@@ -1075,72 +1051,33 @@ def _load_tile_layout(selected_layout, customize_content):
     else:
         raise PreventUpdate
 
-    customize_content[1]['props']['children']['props']['value'] = graph_type
-    customize_content[2]['props']['children'] = graph_menu
+    customize_content = get_customize_content(tile=changed_index, graph_type=graph_type, graph_menu=graph_menu)
 
-    #  --------- set values for data set picker ---------
+    #  --------- create data sidemenu ---------
 
-    # path: [1]['props']['children']
-
-    # set data set value
-    data_content[1]['props']['children'][1]['props']['value'] = df_name
-
-    # --------- set values for hierarchy  ---------
-
-    # path: [2]['props']['children']
-
+    # set hierarchy toggle value (level vs specific)
     hierarchy_toggle = saved_layouts[selected_layout]['Hierarchy Toggle']
-
-    # if saved tab is 'Level Filter'
-    if hierarchy_toggle == 'Level Filter':
-
-        level_value = saved_layouts[selected_layout]['Hierarchy Level Value']
-
-        # set saved level value
-        data_content[2]['props']['children'][2]['props']['children'][0]['props']['value'] = level_value
-        # set saved level options
-        data_content[2]['props']['children'][2]['props']['children'][0]['props']['options'] =\
-            [{'label': get_label(x), 'value': x} for x in LOADED_DFS[df_name].HIERARCHY_LEVELS]
-
-    # else, saved tab is 'Specific Item'
-    else:
-
-        hierarchy_button_path = saved_layouts[selected_layout]['State Of Display']
-        graph_all_toggle = saved_layouts[selected_layout]['Hierarchy Graph All Toggle']
-        dd_options = saved_layouts[selected_layout]['Hierarchy Dropdown Options']
-
-        # set 'Specific Item' as active tab
-        data_content[2]['props']['children'][1]['props']['value'] = hierarchy_toggle
-        # hide 'Level Filter' menu
-        data_content[2]['props']['children'][2]['props']['style'] = {'display': 'none'}
-        # show 'Specific Item' menu
-        data_content[2]['props']['children'][3]['props']['style'] = {}
-        # set hierarchy path
-        data_content[2]['props']['children'][3]['props']['children'][0]['props']['children'] = hierarchy_button_path
-        # set 'graph all in dropdown' value
-        data_content[2]['props']['children'][3]['props']['children'][1]['props']['value'] = graph_all_toggle
-        # set dropdown options
-        (data_content[2]['props']['children'][3]['props']['children'][2]['props']['children'][1]['props']['children']
-            ['props']['options']) = dd_options
-
-    # --------- set values for date picker ---------
-
-    # path: [3]['props']['children']
-
+    # set level value selection
+    level_value = saved_layouts[selected_layout]['Hierarchy Level Value']
+    # set specific item hierarchy button path
+    hierarchy_button_path = saved_layouts[selected_layout]['State Of Display']
+    # set the value of "Graph All" checkbox
+    graph_all_toggle = saved_layouts[selected_layout]['Hierarchy Graph All Toggle']
     # set gregorian/fiscal toggle value
-    data_content[3]['props']['children'][1]['props']['value'] = saved_layouts[selected_layout]['Fiscal Toggle']
+    fiscal_toggle = saved_layouts[selected_layout]['Fiscal Toggle']
     # set timeframe radio buttons selection
-    data_content[3]['props']['children'][3]['props']['value'] = saved_layouts[selected_layout]['Input Method']
+    input_method = saved_layouts[selected_layout]['Input Method']
     # set num periods
-    data_content[3]['props']['children'][4]['props']['children'][0]['props']['value'] =\
-        saved_layouts[selected_layout]['Time period']
+    num_periods = saved_layouts[selected_layout]['Time period']
     # set period type
-    data_content[3]['props']['children'][5]['props']['children'][0]['props']['value'] =\
-        saved_layouts[selected_layout]['Period Type']
-    # set available timeframe
-    data_content[3]['props']['children'][6]['props']['children'] = \
-        "{}: {} - {}".format(get_label('Available'), LOADED_DFS[df_name].MIN_DATE_UNF.strftime('%m/%d/%Y'),
-                             LOADED_DFS[df_name].MAX_DATE_UNF.strftime('%m/%d/%Y'))
+    period_type = saved_layouts[selected_layout]['Period Type']
+
+    data_content = get_data_menu(tile=changed_index, df_name=df_name, mode='tile-loading',
+                                 hierarchy_toggle=hierarchy_toggle, level_value=level_value,
+                                 hierarchy_button_path=hierarchy_button_path, graph_all_toggle=graph_all_toggle,
+                                 fiscal_toggle=fiscal_toggle, input_method=input_method, num_periods=num_periods,
+                                 period_type=period_type)
+
     # show and set 'Select Range' inputs if selected, else leave hidden and unset
     if saved_layouts[selected_layout]['Input Method'] == 'select-range':
         tab = saved_layouts[selected_layout]['Selected Tab']

@@ -129,22 +129,29 @@ def get_data_set_picker(tile, df_name):
 
 
 # get DATA side-menu
-def get_data_menu(tile, df_name):
-    """
-    :param tile: Index of the created data side-menu.
-    :param df_name: Name of the data set being used.
-    :return: Default layout of a data side-menu with index values matching the specified tile index.
-    """
-    return html.Div([
+def get_data_menu(tile, df_name, mode='Default', hierarchy_toggle='Level Filter', level_value=None,
+                  hierarchy_button_path=None, graph_all_toggle=None, fiscal_toggle='Gregorian', input_method='all-time',
+                  num_periods='5', period_type='last-years'):
+
+    tile_loading_wrapper = [
             html.A(
                 className='boxclose',
                 style={'position': 'relative', 'left': '3px'},
                 id={'type': 'data-menu-close', 'index': tile}),
             html.Div(get_data_set_picker(tile, df_name)),
-            html.Div(get_hierarchy_layout(tile, df_name)),
-            html.Div(get_date_picker(tile, df_name))],
-            id={'type': 'data-tile-inner', 'index': tile},
-            style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px', 'padding': '0'})
+            html.Div(get_hierarchy_layout(tile, df_name, hierarchy_toggle, level_value, hierarchy_button_path,
+                     graph_all_toggle)),
+            html.Div(get_date_picker(tile, df_name, fiscal_toggle, input_method, num_periods, period_type))]
+
+    if mode == 'Default':
+        return html.Div(
+                tile_loading_wrapper,
+                id={'type': 'data-tile-inner', 'index': tile},
+                style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px',
+                       'padding': '0'})
+
+    elif mode == 'tile-loading':
+        return tile_loading_wrapper
 
 
 # ****************************************************TAB LAYOUT******************************************************
@@ -399,6 +406,25 @@ def get_layout_dashboard():
 
 # ****************************************************TILE LAYOUT****************************************************
 
+# create customize content
+def get_customize_content(tile, graph_type, graph_menu):
+    return [
+        html.P(
+            "{}:".format(get_label('Graph Type')),
+            style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
+        html.Div(
+            dcc.Dropdown(
+                id={'type': 'graph-type-dropdown', 'index': tile},
+                clearable=False,
+                options=[{'label': get_label(i), 'value': i} for i in GRAPH_OPTIONS],
+                value=graph_type,
+                style={'max-width': '405px', 'width': '100%', 'font-size': '13px'}),
+            style={'margin-left': '15px'}),
+        html.Div(
+            children=graph_menu,
+            id={'type': 'div-graph-options', 'index': tile})]
+
+
 # create default tile
 def get_tile(tile):
     """
@@ -453,22 +479,13 @@ def get_tile(tile):
                         children=[],
                         id={'type': 'graph_display', 'index': tile},
                         className='fill-container')]),
-            html.Div([
-                html.P(
-                    "{}:".format(get_label('Graph Type')),
-                    style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
-                html.Div(
-                    dcc.Dropdown(
-                        id={'type': 'graph-type-dropdown', 'index': tile},
-                        clearable=False,
-                        options=[{'label': get_label(i), 'value': i} for i in GRAPH_OPTIONS], value=GRAPH_OPTIONS[0],
-                        style={'max-width': '405px', 'width': '100%', 'font-size': '13px'}),
-                    style={'margin-left': '15px'}),
-                html.Div(
-                    children=get_line_graph_menu(tile, X_AXIS_OPTIONS[0], LOADED_DFS[DATA_SETS[0]].DATA_OPTIONS[0],
-                                                 LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0], DATA_SETS[0]),
-                    id={'type': 'div-graph-options', 'index': tile})
-            ], style=CUSTOMIZE_CONTENT_HIDE,
+            html.Div(
+                get_customize_content(tile=tile, graph_type='Line',
+                                      graph_menu=get_line_graph_menu(tile, X_AXIS_OPTIONS[0],
+                                                                     LOADED_DFS[DATA_SETS[0]].DATA_OPTIONS[0],
+                                                                     LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0],
+                                                                     DATA_SETS[0])),
+                style=CUSTOMIZE_CONTENT_HIDE,
                 id={'type': 'tile-customize-content', 'index': tile},
                 className='customize-content'),
             html.Div([

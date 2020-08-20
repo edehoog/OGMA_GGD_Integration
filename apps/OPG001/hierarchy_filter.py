@@ -44,7 +44,16 @@ def generate_history_button(name, index, tile):
 
 
 # get hierarchy layout
-def get_hierarchy_layout(tile, df_name):
+def get_hierarchy_layout(tile, df_name, hierarchy_toggle, level_value, hierarchy_button_path,
+                         graph_all_toggle):
+    string_of_names = "root"
+    if hierarchy_button_path:
+        for x in hierarchy_button_path:
+            string_of_names += (', {}'.format(x['props']['children']))
+    if LOADED_DFS[df_name].TREE.get_node(string_of_names).is_leaf():
+        graph_children = False
+    else:
+        graph_children = True
     return [
             html.H6(
                 "{}:".format('Hierarchy'),
@@ -55,7 +64,7 @@ def get_hierarchy_layout(tile, df_name):
                 dcc.Tab(label="{}".format(get_label("Specific Item")), value='Specific Item')],
                 id={'type': 'hierarchy-toggle', 'index': tile},
                 className='toggle-tabs-wrapper',
-                value='Level Filter',
+                value=hierarchy_toggle,
                 style={'display': 'block'}),
             # Hierarchy Level Filter Menu
             html.Div([
@@ -63,20 +72,23 @@ def get_hierarchy_layout(tile, df_name):
                     id={'type': 'hierarchy_level_dropdown', 'index': tile},
                     options=[{'label': get_label(x), 'value': x} for x in LOADED_DFS[df_name].HIERARCHY_LEVELS],
                     multi=False,
+                    value=level_value,
                     style={'color': 'black', 'width': '100%', 'textAlign': 'center', 'margin-top': '10px'},
                     placeholder='{}...'.format('Select'))],
-                id={'type': 'hierarchy_level_filter', 'index': tile}),
+                id={'type': 'hierarchy_level_filter', 'index': tile},
+                style={} if hierarchy_toggle == 'Level Filter' else {'display': 'none'}),
             # Hierarchy Specific Filter Menu
             html.Div([
                 html.Div(
-                    children=[],
+                    children=hierarchy_button_path if hierarchy_button_path else [],
                     id={'type': 'hierarchy_display_button', 'index': tile},
                     style={'display': 'inline-block', 'overflow-x': 'scroll', 'width': '100%', 'whiteSpace': 'nowrap',
                            'height': '60px'}),
                 dcc.Checklist(
                     id={'type': 'graph_children_toggle', 'index': tile},
-                    options=[{'label': get_label('Graph All in Dropdown'), 'value': 'graph_children'}],
-                    value=[],
+                    options=[{'label': get_label('Graph All in Dropdown' if graph_children else 'Graph All Siblings'),
+                              'value': 'graph_children'}],
+                    value=graph_all_toggle if graph_all_toggle else [],
                     style={'color': 'black', 'width': '100%', 'display': 'inline-block', 'text-align': 'center'}),
                 html.Div([
                     html.Div([
@@ -92,10 +104,10 @@ def get_hierarchy_layout(tile, df_name):
                             style={'min-width': '45px', 'display': 'inline-block', 'padding': '0 0 0 0'})],
                         style={'height': '0px', 'display': 'inline-block'}),
                     html.Div(
-                        children=generate_dropdown(tile, df_name),
+                        children=generate_dropdown(tile, df_name, hierarchy_button_path),
                         id={'type': 'hierarchy_specific_dropdown_container', 'index': tile},
                         style={'color': 'black', 'flex-grow': '1', 'textAlign': 'center', 'display': 'inline-block'})],
                     style={'display': 'flex'})],
                 id={'type': 'hierarchy_specific_filter', 'index': tile},
-                style={'display': 'none'})
+                style={'display': 'none'} if hierarchy_toggle == 'Level Filter' else {})
         ]

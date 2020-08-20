@@ -17,7 +17,7 @@ from apps.OPG001.data import CLR, get_label, LANGUAGE, LOADED_DFS
 # ********************************************DATE-PICKER LAYOUT**************************************************
 
 # datepicker layout
-def get_date_picker(tile, df_name):
+def get_date_picker(tile, df_name, fiscal_toggle, input_method, num_periods, period_type):
     children = [
         html.H6(
             '{}:'.format(get_label("Calendar Type")),
@@ -27,7 +27,7 @@ def get_date_picker(tile, df_name):
             dcc.Tab(label="{}".format(get_label("Fiscal")), value='Fiscal')],
             id={'type': 'fiscal-year-toggle', 'index': tile},
             className='toggle-tabs-wrapper',
-            value='Gregorian',
+            value=fiscal_toggle,
             style={'display': 'block', 'text-align': 'center'}),
         html.H6(
             '{}:'.format(get_label("Timeframe")),
@@ -41,14 +41,15 @@ def get_date_picker(tile, df_name):
                  'value': 'to-current'},
                 {'label': get_label('Select Range'),
                  'value': 'select-range'}],
-            value='all-time',
+            value=input_method,
             className='seperated-radio-buttons',
             style={'margin-left': '15px', 'color': CLR['text1']}),
         html.Div([
             dcc.Input(
                 id={'type': 'num-periods', 'index': tile},
                 className='num-periods',
-                value='5',
+                value=num_periods,
+                disabled=input_method != 'to-current',
                 type='number',
                 required=True,
                 min=1,
@@ -60,7 +61,8 @@ def get_date_picker(tile, df_name):
         html.Div([
             dcc.Dropdown(
                 id={'type': 'period-type', 'index': tile},
-                value='last-years',
+                value=period_type,
+                disabled=input_method != 'to-current',
                 clearable=False,
                 options=[
                     {'label': get_label('Year(s)'),
