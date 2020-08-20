@@ -697,8 +697,7 @@ for y in range(0, 4):
          Output({'type': 'set-dropdown-options-trigger', 'index': y}, 'children'),
          Output({'type': 'delete-layout-dropdown', 'index': y}, 'value')],
         [Input({'type': 'tile-save-trigger', 'index': y}, 'value')],
-        [State({'type': 'select-layout-dropdown', 'index': y}, 'options'),
-         State({'type': 'delete-layout-dropdown', 'index': y}, 'value'),
+        [State({'type': 'delete-layout-dropdown', 'index': y}, 'value'),
          # Tile features
          State({'type': 'tile-title', 'index': y}, 'value'),
          State({'type': 'tile-link', 'index': y}, 'className'),
@@ -736,14 +735,13 @@ for y in range(0, 4):
          State({'type': 'period-type', 'index': y}, 'value'),
          State({'type': 'start-year-input', 'index': y}, 'name')]
     )
-    def _manage_tile_saves(trigger, select_layout_options, remove_layout, graph_title, link_state,
-                           graph_type, args_list, df_name, master_df_name, master_year_start, master_year_end,
-                           master_hierarchy_toggle, master_hierarchy_level_dropdown,
-                           master_state_of_display, master_graph_children_toggle, master_fiscal_toggle, master_input_method,
-                           master_secondary_start, master_secondary_end, master_x_time_period, master_period_type,
-                           master_tab, year_start, year_end, hierarchy_toggle, hierarchy_level_dropdown,
-                           state_of_display, graph_children_toggle, fiscal_toggle, input_method, secondary_start,
-                           secondary_end, x_time_period, period_type, tab):
+    def _manage_tile_saves(trigger, remove_layout, graph_title, link_state, graph_type, args_list, df_name,
+                           master_df_name, master_year_start, master_year_end, master_hierarchy_toggle,
+                           master_hierarchy_level_dropdown, master_state_of_display, master_graph_children_toggle,
+                           master_fiscal_toggle, master_input_method, master_secondary_start, master_secondary_end,
+                           master_x_time_period, master_period_type, master_tab, year_start, year_end, hierarchy_toggle,
+                           hierarchy_level_dropdown, state_of_display, graph_children_toggle, fiscal_toggle,
+                           input_method, secondary_start, secondary_end, x_time_period, period_type, tab):
 
         if 'save' not in trigger and 'delete' not in trigger:
             raise PreventUpdate
