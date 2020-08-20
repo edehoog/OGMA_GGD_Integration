@@ -501,7 +501,8 @@ def get_tile(tile):
                                      options=[{'label': key, 'value': key} for key in saved_layouts],
                                      style={'width': '400px', 'font-size': '13px'},
                                      clearable=True,
-                                     value='')
+                                     value='',
+                                     placeholder='{}...'.format(get_label('Select')))
                     ], style={'width': '400px'}),
                 html.P(get_label('Delete a saved layout'),
                        style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
@@ -512,7 +513,8 @@ def get_tile(tile):
                             dcc.Dropdown(id={'type': 'delete-layout-dropdown', 'index': tile},
                                          options=[{'label': key, 'value': key} for key in saved_layouts],
                                          style={'width': '400px', 'font-size': '13px'},
-                                         value='')
+                                         value='',
+                                         placeholder='{}...'.format(get_label('Select')))
                         ], style={'width': '400px'}),
                     html.Button(
                         id={'type': 'confirm-delete-button', 'index': tile},

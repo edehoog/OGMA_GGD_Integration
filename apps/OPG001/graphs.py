@@ -184,7 +184,7 @@ def get_line_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level
                                                 hierarchy_graph_children == ['graph_children']):
             color = hierarchy_level_dropdown if hierarchy_type == 'Level Filter' else \
                 LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]
-            line_group = 'Variable Name'
+            line_group = get_label('Variable Name')
             legend_title_text = get_label(hierarchy_level_dropdown) if hierarchy_type == 'Level Filter' else \
                 get_label(LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)])
             filtered_df.rename(columns={color: get_label(color)}, inplace=True)
@@ -426,8 +426,8 @@ def get_bar_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
             x = x_axis
             legend_title_text = get_label(color)
 
-            filtered_df[get_label('Date of Event')] = \
-                filtered_df[get_label('Date of Event')].transform(lambda i: i.strftime(format='%Y-%m-%d'))
+            filtered_df['Date of Event'] = \
+                filtered_df['Date of Event'].transform(lambda i: i.strftime(format='%Y-%m-%d'))
 
         # else, hierarchy type is specific item while "Graph all in Dropdown" is unselected
         else:
@@ -435,8 +435,8 @@ def get_bar_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
             x = 'Date of Event' if group_by_item else 'Variable Name'
             legend_title_text = get_label('Variable Name') if group_by_item else get_label('Partial Period')
             if not group_by_item:
-                filtered_df[get_label('Date of Event')] = \
-                    filtered_df[get_label('Date of Event')].transform(lambda i: i.strftime(format='%Y-%m-%d'))
+                filtered_df['Date of Event'] = \
+                    filtered_df['Date of Event'].transform(lambda i: i.strftime(format='%Y-%m-%d'))
             hover_data = [get_label('Partial Period')] if group_by_item else [get_label('Date of Event')]
 
         filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
@@ -557,8 +557,7 @@ def get_box_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
             xaxis = {'title': get_label('Measure Value')} if arg_value[2] == 'Horizontal' else None
             yaxis = {'title': get_label('Measure Value')} if arg_value[2] == 'Vertical' else None
 
-        filtered_df[get_label('Date of Event')] = \
-            filtered_df[get_label('Date of Event')].transform(lambda i: i.strftime(format='%Y-%m-%d'))
+        filtered_df['Date of Event'] = filtered_df['Date of Event'].transform(lambda i: i.strftime(format='%Y-%m-%d'))
 
         filtered_df['Partial Period'] = filtered_df['Partial Period'].transform(
             lambda j: get_label('TRUE') if j else get_label('FALSE'))
