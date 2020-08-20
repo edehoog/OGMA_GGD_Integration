@@ -417,7 +417,7 @@ LANGUAGE_DF = pd.read_csv('apps/OPG001/test_data/Language Data JG.csv')
 # Apparently will be passed in via the server
 # 'en' = English
 # 'fr' = French
-LANGUAGE = 'fr'
+LANGUAGE = 'en'
 
 # *********************************************DATAFRAME OPERATIONS***************************************************
 
