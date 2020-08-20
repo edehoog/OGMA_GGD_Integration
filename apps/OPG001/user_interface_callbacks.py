@@ -665,7 +665,7 @@ for x in range(4):
         return tile_class
 
 
-# *************************************************SAVING************************************************************
+# *************************************************TILE SAVING********************************************************
 
 # manage tile saves trigger
 @app.callback(
@@ -850,6 +850,8 @@ def _save_tile(options):
         [{'label': key, 'value': key} for key in saved_layouts]] * len(options)
 
 
+# **********************************************DASHBOARD SAVING******************************************************
+
 # dashboard saving
 @app.callback(
     # DASHBOARD components
@@ -1004,7 +1006,59 @@ def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashbo
     return save_message, delete_options, deletable_dashboards_dropdown, dashboard_title_output
 
 
-# ***************************************************LOADING********************************************************
+# **************************************************LOADING********************************************************
+
+def load_graph_menu(graph_type, selected_layout, tile, df_name):
+    if graph_type == 'Line' or graph_type == 'Scatter' or graph_type == 'Bar':
+        x = str(saved_layouts[selected_layout]['Args List'][0])
+        measure_type = str(saved_layouts[selected_layout]['Args List'][1])
+        y = saved_layouts[selected_layout]['Args List'][2]
+        if graph_type == 'Line':
+            graph_menu = get_line_graph_menu(tile=tile, x=x, y=y, measure_type=measure_type, df_name=df_name)
+        elif graph_type == 'Scatter':
+            graph_menu = get_scatter_graph_menu(tile=tile, x=x, y=y, measure_type=measure_type, df_name=df_name)
+        else:
+            graph_menu = get_bar_graph_menu(tile=tile, x=x, y=y, measure_type=measure_type, df_name=df_name)
+    elif graph_type == 'Table':
+        number_of_columns = int(saved_layouts[selected_layout]['Args List'][1])
+        graph_menu = get_table_graph_menu(tile=tile, number_of_columns=number_of_columns)
+    elif graph_type == 'Box Plot':
+        axis_measure = str(saved_layouts[selected_layout]['Args List'][0])
+        graphed_variables = saved_layouts[selected_layout]['Args List'][1]
+        graph_orientation = str(saved_layouts[selected_layout]['Args List'][2])
+        show_data_points = saved_layouts[selected_layout]['Args List'][3]
+        graph_menu = get_box_plot_menu(tile=tile, axis_measure=axis_measure,
+                                       graphed_variables=graphed_variables, graph_orientation=graph_orientation,
+                                       df_name=df_name, show_data_points=show_data_points)
+    else:
+        raise PreventUpdate
+
+    return graph_menu
+
+
+def load_data_menu(save_location, selected_layout, tile, df_name, mode):
+    # set hierarchy toggle value (level vs specific)
+    hierarchy_toggle = save_location[selected_layout]['Hierarchy Toggle']
+    # set level value selection
+    level_value = save_location[selected_layout]['Hierarchy Level Value']
+    # set specific item hierarchy button path
+    hierarchy_button_path = save_location[selected_layout]['State Of Display']
+    # set the value of "Graph All" checkbox
+    graph_all_toggle = save_location[selected_layout]['Hierarchy Graph All Toggle']
+    # set gregorian/fiscal toggle value
+    fiscal_toggle = save_location[selected_layout]['Fiscal Toggle']
+    # set timeframe radio buttons selection
+    input_method = save_location[selected_layout]['Input Method']
+    # set num periods
+    num_periods = save_location[selected_layout]['Time period']
+    # set period type
+    period_type = save_location[selected_layout]['Period Type']
+
+    return get_data_menu(tile=tile, df_name=df_name, mode=mode, hierarchy_toggle=hierarchy_toggle,
+                         level_value=level_value, hierarchy_button_path=hierarchy_button_path,
+                         graph_all_toggle=graph_all_toggle, fiscal_toggle=fiscal_toggle,
+                         input_method=input_method, num_periods=num_periods, period_type=period_type)
+
 
 # load tile layout
 @app.callback(
@@ -1033,56 +1087,15 @@ def _load_tile_layout(selected_layout):
 
     graph_type = saved_layouts[selected_layout]['Graph Type']
 
-    if graph_type == 'Line' or graph_type == 'Scatter' or graph_type == 'Bar':
-        x = str(saved_layouts[selected_layout]['Args List'][0])
-        measure_type = str(saved_layouts[selected_layout]['Args List'][1])
-        y = saved_layouts[selected_layout]['Args List'][2]
-        if graph_type == 'Line':
-            graph_menu = get_line_graph_menu(tile=changed_index, x=x, y=y, measure_type=measure_type, df_name=df_name)
-        elif graph_type == 'Scatter':
-            graph_menu = get_scatter_graph_menu(tile=changed_index, x=x, y=y, measure_type=measure_type, df_name=df_name)
-        else:
-            graph_menu = get_bar_graph_menu(tile=changed_index, x=x, y=y, measure_type=measure_type, df_name=df_name)
-    elif graph_type == 'Table':
-        number_of_columns = int(saved_layouts[selected_layout]['Args List'][1])
-        graph_menu = get_table_graph_menu(tile=changed_index, number_of_columns=number_of_columns)
-    elif graph_type == 'Box Plot':
-        axis_measure = str(saved_layouts[selected_layout]['Args List'][0])
-        graphed_variables = saved_layouts[selected_layout]['Args List'][1]
-        graph_orientation = str(saved_layouts[selected_layout]['Args List'][2])
-        show_data_points = saved_layouts[selected_layout]['Args List'][3]
-        graph_menu = get_box_plot_menu(tile=changed_index, axis_measure=axis_measure,
-                                       graphed_variables=graphed_variables, graph_orientation=graph_orientation,
-                                       df_name=df_name, show_data_points=show_data_points)
-    else:
-        raise PreventUpdate
+    graph_menu = load_graph_menu(graph_type=graph_type, selected_layout=selected_layout, tile=changed_index,
+                                 df_name=df_name)
 
     customize_content = get_customize_content(tile=changed_index, graph_type=graph_type, graph_menu=graph_menu)
 
     #  --------- create data sidemenu ---------
 
-    # set hierarchy toggle value (level vs specific)
-    hierarchy_toggle = saved_layouts[selected_layout]['Hierarchy Toggle']
-    # set level value selection
-    level_value = saved_layouts[selected_layout]['Hierarchy Level Value']
-    # set specific item hierarchy button path
-    hierarchy_button_path = saved_layouts[selected_layout]['State Of Display']
-    # set the value of "Graph All" checkbox
-    graph_all_toggle = saved_layouts[selected_layout]['Hierarchy Graph All Toggle']
-    # set gregorian/fiscal toggle value
-    fiscal_toggle = saved_layouts[selected_layout]['Fiscal Toggle']
-    # set timeframe radio buttons selection
-    input_method = saved_layouts[selected_layout]['Input Method']
-    # set num periods
-    num_periods = saved_layouts[selected_layout]['Time period']
-    # set period type
-    period_type = saved_layouts[selected_layout]['Period Type']
-
-    data_content = get_data_menu(tile=changed_index, df_name=df_name, mode='tile-loading',
-                                 hierarchy_toggle=hierarchy_toggle, level_value=level_value,
-                                 hierarchy_button_path=hierarchy_button_path, graph_all_toggle=graph_all_toggle,
-                                 fiscal_toggle=fiscal_toggle, input_method=input_method, num_periods=num_periods,
-                                 period_type=period_type)
+    data_content = load_data_menu(save_location=saved_layouts, selected_layout=selected_layout, tile=changed_index,
+                                  df_name=df_name, mode='tile-loading')
 
     # show and set 'Select Range' inputs if selected, else leave hidden and unset
     if saved_layouts[selected_layout]['Input Method'] == 'select-range':
@@ -1110,3 +1123,99 @@ def _reset_selected_layout(trigger):
         raise PreventUpdate
 
     return ''
+
+
+# load dashboard layout
+@app.callback(
+    # tile content
+    [Output('div-body-inner', 'children'),
+     # data tile 0
+     Output({'type': 'data-tile-inner-dashboard', 'index': 0}, 'children'),
+     Output({'type': 'start-year-input', 'index': 0}, 'name'),
+     Output({'type': 'start-year-input', 'index': 0}, 'value'),
+     Output({'type': 'end-year-input', 'index': 0}, 'value'),
+     Output({'type': 'start-secondary-input', 'index': 0}, 'value'),
+     Output({'type': 'end-secondary-input', 'index': 0}, 'value'),
+     # data tile 1
+     Output({'type': 'data-tile-inner-dashboard', 'index': 1}, 'children'),
+     Output({'type': 'start-year-input', 'index': 1}, 'name'),
+     Output({'type': 'start-year-input', 'index': 1}, 'value'),
+     Output({'type': 'end-year-input', 'index': 1}, 'value'),
+     Output({'type': 'start-secondary-input', 'index': 1}, 'value'),
+     Output({'type': 'end-secondary-input', 'index': 1}, 'value'),
+     # data tile 2
+     Output({'type': 'data-tile-inner-dashboard', 'index': 2}, 'children'),
+     Output({'type': 'start-year-input', 'index': 2}, 'name'),
+     Output({'type': 'start-year-input', 'index': 2}, 'value'),
+     Output({'type': 'end-year-input', 'index': 2}, 'value'),
+     Output({'type': 'start-secondary-input', 'index': 2}, 'value'),
+     Output({'type': 'end-secondary-input', 'index': 2}, 'value'),
+     # data tile 3
+     Output({'type': 'data-tile-inner-dashboard', 'index': 3}, 'children'),
+     Output({'type': 'start-year-input', 'index': 3}, 'name'),
+     Output({'type': 'start-year-input', 'index': 3}, 'value'),
+     Output({'type': 'end-year-input', 'index': 3}, 'value'),
+     Output({'type': 'start-secondary-input', 'index': 3}, 'value'),
+     Output({'type': 'end-secondary-input', 'index': 3}, 'value'),
+     # data tile 4
+     Output({'type': 'data-tile-inner-dashboard', 'index': 4}, 'children'),
+     Output({'type': 'start-year-input', 'index': 4}, 'name'),
+     Output({'type': 'start-year-input', 'index': 4}, 'value'),
+     Output({'type': 'end-year-input', 'index': 4}, 'value'),
+     Output({'type': 'start-secondary-input', 'index': 4}, 'value'),
+     Output({'type': 'end-secondary-input', 'index': 4}, 'value'),
+     # num tiles update
+     Output('num-tiles-4', 'data-num-tiles')],
+    [Input('selected-dashboard', 'value')]
+)
+def _load_dashboard_layout(selected_dashboard):
+
+    if [p['prop_id'] for p in dash.callback_context.triggered][0] == '.':
+        raise PreventUpdate
+
+    #  --------- create tile layout ---------
+
+    tile_keys = []
+    for i in range(len(saved_dashboards[selected_dashboard])):
+        tile_title =
+        link_state =
+        graph_type =
+        graph_menu = load_graph_menu(graph_type=graph_type, selected_layout=selected_layout, tile=tile, df_name=df_name)
+        tile_key = [tile_title, link_state, graph_type, graph_menu]
+        tile_keys.append(tile_key)
+
+    children = get_tile_layout(num_tiles=num_tiles, input_tiles=None, mode='dashboard-loading', tile_keys=tile_keys)
+
+    #  --------- create data menus ---------
+
+    dms = {}
+
+    for i in range(5):
+        dms['DM ' + str(i)] = {}
+        dms['DM ' + str(i)]['Content'] = load_data_menu(save_location=saved_dashboards, tile=i, df_name=df_name,
+                                                        selected_layout=selected_layout, mode='dashboard-load')
+        dms['DM ' + str(i)]['Tab'] =
+        dms['DM ' + str(i)]['Start Year'] =
+        dms['DM ' + str(i)]['End Year'] =
+        dms['DM ' + str(i)]['Start Secondary'] =
+        dms['DM ' + str(i)]['End Secondary'] =
+
+    return (children,
+
+            dms['DM 0']['Content'], dms['DM 0']['Tab'], dms['DM 0']['Start Year'], dms['DM 0']['End Year'],
+            dms['DM 0']['Start Secondary'], dms['DM 0']['End Secondary'],
+
+            dms['DM 1']['Content'], dms['DM 1']['Tab'], dms['DM 1']['Start Year'], dms['DM 1']['End Year'],
+            dms['DM 1']['Start Secondary'], dms['DM 1']['End Secondary'],
+
+            dms['DM 2']['Content'], dms['DM 2']['Tab'], dms['DM 2']['Start Year'], dms['DM 2']['End Year'],
+            dms['DM 2']['Start Secondary'], dms['DM 2']['End Secondary'],
+
+            dms['DM 3']['Content'], dms['DM 3']['Tab'], dms['DM 3']['Start Year'], dms['DM 3']['End Year'],
+            dms['DM 3']['Start Secondary'], dms['DM 3']['End Secondary'],
+
+            dms['DM 4']['Content'], dms['DM 4']['Tab'], dms['DM 4']['Start Year'], dms['DM 4']['End Year'],
+            dms['DM 4']['Start Secondary'], dms['DM 4']['End Secondary'],
+
+            num_tiles)
+
