@@ -13,6 +13,39 @@ from treelib import Tree
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 
+# Contents:
+#   ARBITRARY CONSTANTS
+#       - GRAPH_OPTIONS
+#       - X_AXIS_OPTIONS
+#       - CLR
+#   STYLE RETURNS FOR CALLBACKS
+#       - VIEW_CONTENT_SHOW
+#       - VIEW_CONTENT_HIDE
+#       - CUSTOMIZE_CONTENT_SHOW
+#       - CUSTOMIZE_CONTENT_HIDE
+#       - LAYOUT_CONTENT_SHOW
+#       - LAYOUT_CONTENT_HIDE
+#       - DATA_CONTENT_SHOW
+#       - DATA_CONTENT_HIDE
+#   DATASET CLASS
+#       - DataSet
+#             - __init__()
+#             - filter_list()
+#             - generate_tree()
+#   DATA MANIPULATION FUNCTIONS
+#       - data_filter()
+#       - customize_menu_filter()
+#       - create_categories()
+#       - get_table_columns()
+#   LANGUAGE DATA
+#       - get_label()
+#       - LANGUAGE_DF
+#       - LANGUAGE
+#   DATAFRAME OPERATIONS
+#       - DATA_SETS
+#       - LOADED_DFS
+
+
 # ***********************************************ARBITRARY CONSTANTS*************************************************
 
 GRAPH_OPTIONS = ['Line', 'Bar', 'Scatter', 'Box Plot', 'Table']
@@ -25,7 +58,7 @@ CLR = {'text1': 'black',
        'text2': '#EED5DD',
        'black': 'black',
        'white': 'white',
-       'background1': '#99002e',    #760024
+       'background1': '#99002e',
        'background2': '#9B6072',
        'highlight': '#ff407a',
        'lightgray': '#c7c7c7',
@@ -311,7 +344,7 @@ def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_s
         time_df = time_df[time_df['Date of Event'] >= start_date]
         time_df = time_df[time_df['Date of Event'] <= end_date]
 
-    # if not in year tab, filter using secondary selections
+    # If not in year tab, filter using secondary selections
     elif not secondary_type == 'Year':
         # Data frame filtered to be in inputted year range
         time_df = filtered_df[filtered_df['{}Year of Event'.format(year_prefix)] >= int(start_year)]

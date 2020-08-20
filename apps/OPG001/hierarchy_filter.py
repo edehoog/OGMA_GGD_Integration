@@ -13,6 +13,15 @@ import dash_html_components as html
 # Internal Modules
 from apps.OPG001.data import get_label, LOADED_DFS, CLR
 
+# Contents:
+#   HELPER FUNCTIONS
+#       - generate_dropdown()
+#       - generate_history_button()
+#   LAYOUT
+#       - get_hierarchy_layout()
+
+
+# ***********************************************HELPER FUNCTIONS****************************************************
 
 # helper function to generate hierarchy dropdown
 def generate_dropdown(tile, df_name, state_of_display=None, dropdown_value=None):
@@ -42,6 +51,8 @@ def generate_history_button(name, index, tile):
         style={'background': 'none', 'border': 'none', 'padding': '5px', 'color': '#006699',
                'cursor': 'pointer', 'text-align': 'center', 'text-decoration': 'underline', 'display': 'inline-block'})
 
+
+# ***********************************************LAYOUT***************************************************************
 
 # get hierarchy layout
 def get_hierarchy_layout(tile, df_name):

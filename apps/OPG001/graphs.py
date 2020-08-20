@@ -19,6 +19,19 @@ from re import search
 # Internal Modules
 from apps.OPG001.data import get_label, data_filter, LANGUAGE, customize_menu_filter, LOADED_DFS
 
+# Contents:
+#   HELPER FUNCTIONS
+#       - set_partial_periods()
+#       - get_empty_graph_subtitle()
+#   GRAPH FUNCTIONS
+#       - get_blank_figure()
+#       - get_line_figure()
+#       - get_scatter_figure()
+#       - get_bar_figure()
+#       - get_box_figure()
+#       - get_table_figure()
+#       - __update_graph()
+
 
 # ***********************************************HELPER FUNCTIONS****************************************************
 
@@ -93,6 +106,8 @@ def get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdow
         else:
             sub_title = "No Data Found"
     return sub_title
+
+# ************************************************GRAPH FUNCTIONS**************************************************
 
 
 # create a blank graph with an appropriate sub-title
