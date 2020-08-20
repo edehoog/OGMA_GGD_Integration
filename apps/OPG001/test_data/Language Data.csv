@@ -195,10 +195,14 @@ Select a saved layout,en,Select a saved layout:
 Select a saved layout,fr,Sélectionnez une mise en page enregistrée:
 Delete a saved layout,en,Delete a saved layout:
 Delete a saved layout,fr,Supprimer une mise en page enregistrée:
-A graph already has this title please enter a different title,en,A graph already has this title please enter a different title.
-A graph already has this title please enter a different title,fr,Un graphique a déjà ce titre veuillez saisir un autre titre.
-You have saved the state.,en,You have saved the state.
-You have saved the state.,fr,Vous avez sauvé l'état.
+A saved layout already has this title,en,A saved layout already has this title
+A saved layout already has this title,fr,Une mise en page enregistrée a déjà ce titre
+Layouts require a title to be saved,en,Layouts require a title to be saved
+Layouts require a title to be saved,fr,Les mises en page nécessitent un titre pour être enregistrées
+You have saved the layout,en,You have saved the layout
+You have saved the layout,fr,Vous avez enregistré la mise en page
+You have saved the dashboard,en,You have saved the dashboard
+You have saved the dashboard,fr,Vous avez enregistré le tableau de bord
 Please enter a title.,en,Please enter a title.
 Please enter a title.,fr,Veuillez saisir un titre.
 The state has not been saved.,en,The state has not been saved.
