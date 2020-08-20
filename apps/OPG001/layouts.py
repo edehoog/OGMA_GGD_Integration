@@ -127,7 +127,7 @@ def get_data_set_picker(tile, df_name):
     """
     return [
         html.H6(
-            "Data Set:",
+            "{}:".format(get_label('Data Set')),
             style={'color': CLR['text1'], 'margin-top': '25px', 'display': 'inline-block'}),
         dcc.Dropdown(
             id={'type': 'data-set', 'index': tile},
