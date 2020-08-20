@@ -178,9 +178,9 @@ class DataSet:
         return filtered_df
 
     # Takes in a dataframe with the hierarchy structure and returns a tree
-    def generate_tree(self, hierarchy_levels_tree, df_name):
-        # This line assumes the hierarchy is the beginning columns
-        hierarchy_names = list(self.DF)[2:hierarchy_levels_tree]  # Holds the headers of each of the hierarchy levels
+    def generate_tree(self, hierarchy_levels_tree, first_col_index):
+        # Holds the headers of each of the hierarchy levels
+        hierarchy_names = list(self.DF)[first_col_index:(hierarchy_levels_tree + first_col_index)]
 
         generated_tree = Tree()
 
@@ -232,7 +232,7 @@ class DataSet:
         for x in generated_tree.all_nodes_itr():
             options = [{'label': i.tag, 'value': i.tag} for i in generated_tree.children(x.identifier)]
             x.data = options
-        self.TREE = generated_tree
+        return generated_tree
 
 
 # **********************************************DATA MANIPULATION FUNCTIONS*******************************************
@@ -429,4 +429,4 @@ for i in DATA_SETS:
     # Load data frame and extract data
     LOADED_DFS[i] = DataSet(i)
     # Build hierarchy tree
-    LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS) + 2, i)
+    LOADED_DFS[i].TREE = LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS) + 1, 2)
