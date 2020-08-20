@@ -311,6 +311,19 @@ def get_layout_dashboard():
                                           value='',
                                           placeholder=get_label('Delete a dashboard layout...'))
                          ], style={'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'}),
+                html.Div(id='saved-dashboards-div',
+                         children=[
+                             dcc.Dropdown(id='saved-dashboards',
+                                          options=[{
+                                              'label': key, 'value': key} for key in saved_dashboards
+                                          ],
+                                          clearable=False,
+                                          style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box',
+                                                 'height': '35px'},
+                                          value='',
+                                          placeholder='Select a saved dashboard',  # need to add a label
+                                          )
+                         ],  style={'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'}),
                 html.Button(
                     className='master-nav',
                     n_clicks=1,

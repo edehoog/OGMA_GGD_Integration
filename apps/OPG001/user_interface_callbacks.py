@@ -74,7 +74,7 @@ def _generate_layout(href, pathname, query_string):
     query_params = dict(parse_qsl(query_string.strip('?')))
 
     if 'reportName' in query_params and query_params['reportName']:
-        return[get_layout_graph(query_params['reportName'])]
+        return [get_layout_graph(query_params['reportName'])]
     else:
         return [get_layout_dashboard()]
 
@@ -854,131 +854,277 @@ def _save_tile(options):
 
 # dashboard saving
 @app.callback(
-    # DASHBOARD components
-    [Output('save-message-dashboard', 'children'),
-     Output('delete-dashboard', 'options'),
-     Output('delete-dashboard-div', 'children'),
-     Output('dashboard-title', 'value')],
-    [Input('button-save-dashboard', 'n_clicks'),
-     Input('delete-dashboard', 'value')],
-    [State('delete-dashboard', 'options'),
-     State('dashboard-title', 'value'),
-     # Tiles' identifying features
-     State({'type': 'tile-title', 'index': ALL}, 'value'),
-     State({'type': 'tile-index', 'index': ALL}, 'data-tile-index'),
-     State({'type': 'tile-link', 'index': ALL}, 'className'),
-     State({'type': 'graph-type-dropdown', 'index': ALL}, 'value'),
-     State({'type': 'args-value: {}'.replace("{}", str(0)), 'index': ALL}, 'value'),
-     State({'type': 'args-value: {}'.replace("{}", str(1)), 'index': ALL}, 'value'),
-     State({'type': 'args-value: {}'.replace("{}", str(2)), 'index': ALL}, 'value'),
-     State({'type': 'args-value: {}'.replace("{}", str(3)), 'index': ALL}, 'value'),
-     # Data menus' identifying features
-     State({'type': 'start-year-input', 'index': ALL}, 'value'),
-     State({'type': 'end-year-input', 'index': ALL}, 'value'),
-     State({'type': 'hierarchy-toggle', 'index': ALL}, 'value'),
-     State({'type': 'hierarchy_level_dropdown', 'index': ALL}, 'value'),
-     State({'type': 'hierarchy_specific_dropdown', 'index': ALL}, 'value'),
-     State({'type': 'hierarchy_display_button', 'index': ALL}, 'children'),
-     State({'type': 'graph_children_toggle', 'index': ALL}, 'value'),
-     State({'type': 'hierarchy_specific_dropdown', 'index': ALL}, 'options'),
-     # fiscal year toggle
-     State({'type': 'fiscal-year-toggle', 'index': ALL}, 'value'),
-     State({'type': 'radio-timeframe', 'index': ALL}, 'value'),
-     State({'type': 'start-secondary-input', 'index': ALL}, 'value'),
-     State({'type': 'end-secondary-input', 'index': ALL}, 'value'),
-     State({'type': 'num-periods', 'index': ALL}, 'value'),
-     State({'type': 'period-type', 'index': ALL}, 'value'),
-     State({'type': 'start-year-input', 'index': ALL}, 'name')]
+    [  # save message for the dashboard
+        Output('save-message-dashboard', 'children'),
+        # remove, delete layout options
+        Output('delete-dashboard', 'options'),
+        # layout-div, dropdown that holds all of the saved layouts options
+        Output('delete-dashboard-div', 'children'),
+        # input-div, holds the input function for entering the layout title
+        Output('dashboard-title', 'value'),
+        Output('saved-dashboards-div', 'children'),
+        Output('saved-dashboards', 'options')
+    ],
+    [  # save, the save button for the dashboard
+        Input('button-save-dashboard', 'n_clicks'),
+        # dashboard to delete
+        Input('delete-dashboard', 'value'),
+    ],
+    [  # dashboard title
+        State('dashboard-title', 'value'),
+        # the inputs that make the unique layout, these will be different due to the different data and set up
+        # tile title
+        State({'type': 'tile-title', 'index': ALL}, 'value'),  # *deleted tile index
+        # Link state
+        State({'type': 'tile-link', 'index': ALL}, 'className'),
+        # ---------------------------------------------------
+        # From customize tab
+        # graph type
+        State({'type': 'graph-type-dropdown', 'index': ALL}, 'value'),
+        # x-axis args_list[0], y-axis args_list[1], measure type args_list[3]
+        State({'type': 'args-value: {}'.replace("{}", str(0)), 'index': ALL}, 'value'),
+        State({'type': 'args-value: {}'.replace("{}", str(1)), 'index': ALL}, 'value'),
+        State({'type': 'args-value: {}'.replace("{}", str(2)), 'index': ALL}, 'value'),
+        State({'type': 'args-value: {}'.replace("{}", str(3)), 'index': ALL}, 'value'),
+        # ---------------------------------------------------
+        # selected data set
+        State({'type': 'data-set', 'index': 0}, 'value'),  # *added
+        State({'type': 'data-set', 'index': 1}, 'value'),  # *added
+        State({'type': 'data-set', 'index': 2}, 'value'),  # *added
+        State({'type': 'data-set', 'index': 3}, 'value'),  # *added
+        State({'type': 'data-set', 'index': 4}, 'value'),  # *added
+        # year start
+        State({'type': 'start-year-input', 'index': 0}, 'value'),
+        State({'type': 'start-year-input', 'index': 1}, 'value'),
+        State({'type': 'start-year-input', 'index': 2}, 'value'),
+        State({'type': 'start-year-input', 'index': 3}, 'value'),
+        State({'type': 'start-year-input', 'index': 4}, 'value'),
+        # year end
+        State({'type': 'end-year-input', 'index': 0}, 'value'),
+        State({'type': 'end-year-input', 'index': 1}, 'value'),
+        State({'type': 'end-year-input', 'index': 2}, 'value'),
+        State({'type': 'end-year-input', 'index': 3}, 'value'),
+        State({'type': 'end-year-input', 'index': 4}, 'value'),
+        # hierarchy toggle
+        State({'type': 'hierarchy-toggle', 'index': 0}, 'value'),
+        State({'type': 'hierarchy-toggle', 'index': 1}, 'value'),
+        State({'type': 'hierarchy-toggle', 'index': 2}, 'value'),
+        State({'type': 'hierarchy-toggle', 'index': 3}, 'value'),
+        State({'type': 'hierarchy-toggle', 'index': 4}, 'value'),
+        # level filter
+        State({'type': 'hierarchy_level_dropdown', 'index': 0}, 'value'),
+        State({'type': 'hierarchy_level_dropdown', 'index': 1}, 'value'),
+        State({'type': 'hierarchy_level_dropdown', 'index': 2}, 'value'),
+        State({'type': 'hierarchy_level_dropdown', 'index': 3}, 'value'),
+        State({'type': 'hierarchy_level_dropdown', 'index': 4}, 'value'),
+        # specific dropdown
+        State({'type': 'hierarchy_specific_dropdown', 'index': 0}, 'value'),
+        State({'type': 'hierarchy_specific_dropdown', 'index': 1}, 'value'),
+        State({'type': 'hierarchy_specific_dropdown', 'index': 2}, 'value'),
+        State({'type': 'hierarchy_specific_dropdown', 'index': 3}, 'value'),
+        State({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'value'),
+        # hierarchy display list
+        State({'type': 'hierarchy_display_button', 'index': 0}, 'children'),
+        State({'type': 'hierarchy_display_button', 'index': 1}, 'children'),
+        State({'type': 'hierarchy_display_button', 'index': 2}, 'children'),
+        State({'type': 'hierarchy_display_button', 'index': 3}, 'children'),
+        State({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
+        # fiscal year toggle
+        State({'type': 'fiscal-year-toggle', 'index': 0}, 'value'),
+        State({'type': 'fiscal-year-toggle', 'index': 1}, 'value'),
+        State({'type': 'fiscal-year-toggle', 'index': 2}, 'value'),
+        State({'type': 'fiscal-year-toggle', 'index': 3}, 'value'),
+        State({'type': 'fiscal-year-toggle', 'index': 4}, 'value'),
+        # radio time frame
+        State({'type': 'radio-timeframe', 'index': 0}, 'value'),
+        State({'type': 'radio-timeframe', 'index': 1}, 'value'),
+        State({'type': 'radio-timeframe', 'index': 2}, 'value'),
+        State({'type': 'radio-timeframe', 'index': 3}, 'value'),
+        State({'type': 'radio-timeframe', 'index': 4}, 'value'),
+        # secondary input start (week, quarter, month)
+        State({'type': 'start-secondary-input', 'index': 0}, 'value'),
+        State({'type': 'start-secondary-input', 'index': 1}, 'value'),
+        State({'type': 'start-secondary-input', 'index': 2}, 'value'),
+        State({'type': 'start-secondary-input', 'index': 3}, 'value'),
+        State({'type': 'start-secondary-input', 'index': 4}, 'value'),
+        # secondary input end (week, quarter, month)
+        State({'type': 'end-secondary-input', 'index': 0}, 'value'),
+        State({'type': 'end-secondary-input', 'index': 1}, 'value'),
+        State({'type': 'end-secondary-input', 'index': 2}, 'value'),
+        State({'type': 'end-secondary-input', 'index': 3}, 'value'),
+        State({'type': 'end-secondary-input', 'index': 4}, 'value'),
+        # last x time period
+        State({'type': 'num-periods', 'index': 0}, 'value'),
+        State({'type': 'num-periods', 'index': 1}, 'value'),
+        State({'type': 'num-periods', 'index': 2}, 'value'),
+        State({'type': 'num-periods', 'index': 3}, 'value'),
+        State({'type': 'num-periods', 'index': 4}, 'value'),
+        # time period
+        State({'type': 'period-type', 'index': 0}, 'value'),
+        State({'type': 'period-type', 'index': 1}, 'value'),
+        State({'type': 'period-type', 'index': 2}, 'value'),
+        State({'type': 'period-type', 'index': 3}, 'value'),
+        State({'type': 'period-type', 'index': 4}, 'value'),
+        # tab
+        State({'type': 'start-year-input', 'index': 0}, 'name'),
+        State({'type': 'start-year-input', 'index': 1}, 'name'),
+        State({'type': 'start-year-input', 'index': 2}, 'name'),
+        State({'type': 'start-year-input', 'index': 3}, 'name'),
+        State({'type': 'start-year-input', 'index': 4}, 'name'),
+        # all tile data
+        State({'type': 'tile', 'index': ALL}, 'children'),
+    ]
 )
-def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashboard_title, graph_title, tile_index,
-                    link_state, graph_type, args_list_0, args_list_1, args_list_2, args_list_3, year_start, year_end,
-                    hierarchy_toggle, hierarchy_level_dropdown, hierarchy_specific_dropdown, state_of_display,
-                    graph_children_toggle, hierarchy_specific_dropdown_options, fiscal_toggle, input_method,
-                    secondary_start, secondary_end, x_time_period, period_type, tab):
-
+def save_dashboard(save_clicks, remove_dashboard, dashboard_title, graph_title, link_state, graph_type,
+                   args_list_0, args_list_1, args_list_2, args_list_3, data_set0, data_set1, data_set2, data_set3,
+                   data_set4, year_start0, year_start1, year_start2, year_start3, year_start4, year_end0, year_end1,
+                   year_end2, year_end3, year_end4, hierarchy_toggle0, hierarchy_toggle1, hierarchy_toggle2,
+                   hierarchy_toggle3, hierarchy_toggle4, hierarchy_level_dropdown0, hierarchy_level_dropdown1,
+                   hierarchy_level_dropdown2, hierarchy_level_dropdown3, hierarchy_level_dropdown4,
+                   hierarchy_specific_dropdown0, hierarchy_specific_dropdown1, hierarchy_specific_dropdown2,
+                   hierarchy_specific_dropdown3, hierarchy_specific_dropdown4, state_of_display0, state_of_display1,
+                   state_of_display2, state_of_display3, state_of_display4, fiscal_toggle0, fiscal_toggle1,
+                   fiscal_toggle2, fiscal_toggle3, fiscal_toggle4, input_method0, input_method1, input_method2,
+                   input_method3, input_method4, secondary_start0, secondary_start1, secondary_start2, secondary_start3,
+                   secondary_start4, secondary_end0, secondary_end1, secondary_end2, secondary_end3, secondary_end4,
+                   x_time_period0, x_time_period1, x_time_period2, x_time_period3, x_time_period4, period_type0,
+                   period_type1, period_type2, period_type3, period_type4, tab0, tab1, tab2, tab3, tab4, tile_data, ):
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+    elements_to_save = []
 
     if changed_id == '.':
         raise PreventUpdate
 
-    elements_to_save = []
+    year_start = [year_start0, year_start1, year_start2, year_start3, year_start4]
+    year_end = [year_end0, year_end1, year_end2, year_end3, year_end4]
+    hierarchy_toggle = [hierarchy_toggle0, hierarchy_toggle1, hierarchy_toggle2, hierarchy_toggle3, hierarchy_toggle4]
+    hierarchy_level_dropdown = [hierarchy_level_dropdown0, hierarchy_level_dropdown1, hierarchy_level_dropdown2,
+                                hierarchy_level_dropdown3, hierarchy_level_dropdown4]
+    hierarchy_specific_dropdown = [hierarchy_specific_dropdown0, hierarchy_specific_dropdown1,
+                                   hierarchy_specific_dropdown2, hierarchy_specific_dropdown3,
+                                   hierarchy_specific_dropdown4]
+    fiscal_toggle = [fiscal_toggle0, fiscal_toggle1, fiscal_toggle2, fiscal_toggle3, fiscal_toggle4]
+    input_method = [input_method0, input_method1, input_method2, input_method3, input_method4]
+    secondary_start = [secondary_start0, secondary_start1, secondary_start2, secondary_start3, secondary_start4]
+    secondary_end = [secondary_end0, secondary_end1, secondary_end2, secondary_end3, secondary_end4]
+    x_time_period = [x_time_period0, x_time_period1, x_time_period2, x_time_period3, x_time_period4]
+    period_type = [period_type0, period_type1, period_type2, period_type3, period_type4]
+    tab = [tab0, tab1, tab2, tab3, tab4]
+    data_set = [data_set0, data_set1, data_set2, data_set3, data_set4]
+    state_of_display = [state_of_display0, state_of_display1, state_of_display2, state_of_display3, state_of_display4]
+
     if type(state_of_display) == dict:
         state_of_display = [state_of_display]
+
     save_message = no_update
     deletable_dashboards_dropdown = no_update
     dashboard_title_output = no_update
-    able_to_save = True
+    saved_dashboards_dropdown = no_update
 
+    able_to_save = True
     if 'button-save-dashboard' in changed_id:
         if dashboard_title == '':
-            dashboard_title = 'Untitled Dashboard {}'.format(len(delete_layout_options))
-        for num in range(0, len(tile_index)):
-            graph_title_save = graph_title[num]
-            tile_index_save = tile_index[num]
-            link_state_save = link_state[num]
-            graph_type_save = graph_type[num]
-            year_start_save = year_start[num]
-            year_end_save = year_end[num]
-            hierarchy_toggle_save = hierarchy_toggle[num]
-            hierarchy_level_dropdown_save = hierarchy_level_dropdown[num]
-            hierarchy_specific_dropdown_save = hierarchy_specific_dropdown[num]
-            state_of_display_save = state_of_display[num]
-            fiscal_toggle_save = fiscal_toggle[num]
-            input_method_save = input_method[num]
-            secondary_start_save = secondary_start[num]
-            secondary_end_save = secondary_end[num]
-            x_time_period_save = x_time_period[num]
-            period_type_save = period_type[num]
-            tab_save = tab[num]
-            graph_children_toggle_save = graph_children_toggle[num]
-            hierarchy_specific_dropdown_options_save = hierarchy_specific_dropdown_options[num]
-            if num == 0:
-                args_list = args_list_0
-            elif num == 1:
-                args_list = args_list_1
-            elif num == 2:
-                args_list = args_list_2
-            else:
-                args_list = args_list_3
-            if hierarchy_toggle == 'Level Filter':
-                elements_to_save.append({'Graph Type': graph_type_save,
-                                         'Args List': args_list,
-                                         'Fiscal Toggle': fiscal_toggle_save,
-                                         'Start Year': year_start_save,
-                                         'End Year': year_end_save,
-                                         'Secondary Start': secondary_start_save,
-                                         'Secondary End': secondary_end_save,
-                                         'Input Method': input_method_save,
-                                         'Time period': x_time_period_save,
-                                         'Period Type': period_type_save,
-                                         'Selected Tab': tab_save,
-                                         'Hierarchy Toggle': hierarchy_toggle_save,
-                                         'Hierarchy Level Value': hierarchy_level_dropdown_save,
-                                         'Tile Index': tile_index_save,
-                                         'Graph Title:': graph_title_save,
-                                         'Link State': link_state_save})
-            else:
-                elements_to_save.append({'Graph Type': graph_type_save,
-                                         'Args List': args_list,
-                                         'Fiscal Toggle': fiscal_toggle_save,
-                                         'Start Year': year_start_save,
-                                         'End Year': year_end_save,
-                                         'Secondary Start': secondary_start_save,
-                                         'Secondary End': secondary_end_save,
-                                         'Input Method': input_method_save,
-                                         'Time period': x_time_period_save,
-                                         'Period Type': period_type_save,
-                                         'Selected Tab': tab_save,
-                                         'Hierarchy Toggle': hierarchy_toggle_save,
-                                         'Hiearchy Specific Value': hierarchy_specific_dropdown_save,
-                                         'Hierarchy Graph All Toggle': graph_children_toggle_save,
-                                         'Hierarchy Dropdown Options': hierarchy_specific_dropdown_options_save,
-                                         'Tile Index': tile_index_save,
-                                         'State Of Display': state_of_display_save,
-                                         'Graph Title:': graph_title_save,
-                                         'Link State': link_state_save})
+            save_message = get_label('Please enter a dashboard title.')
+        else:
+            for num in range(0, len(graph_title)):  # *changed
+                if graph_title[num] == '':
+                    tiles_missing_title = []
+                    for x in range(num, len(graph_title)):
+                        if graph_title[x] == '':
+                            tiles_missing_title.append(x)
+                    message = get_label('The following tiles have no title:')
+                    for element in tiles_missing_title:
+                        message = message + ' ' + str(element + 1)
+                        if element != tiles_missing_title[-1]:
+                            message = message + ','
+                    tiles_missing_title.clear()
+                    elements_to_save.clear()
+                    able_to_save = False
+                    save_message = message
+                    break
+                graph_title_save = graph_title[num]
+                link_state_save = link_state[num]
+                graph_type_save = graph_type[num]
+                args_list_0_save = args_list_0
+                args_list_1_save = args_list_1
+                args_list_2_save = args_list_2
+                args_list_3_save = args_list_3
+                year_start_save = year_start[num]
+                year_end_save = year_end[num]
+                hierarchy_toggle_save = hierarchy_toggle[num]
+                hierarchy_level_dropdown_save = hierarchy_level_dropdown[num]
+                hierarchy_specific_dropdown_save = hierarchy_specific_dropdown[num]
+                state_of_display_save = state_of_display[num]
+                fiscal_toggle_save = fiscal_toggle[num]
+                input_method_save = input_method[num]
+                secondary_start_save = secondary_start[num]
+                secondary_end_save = secondary_end[num]
+                x_time_period_save = x_time_period[num]
+                period_type_save = period_type[num]
+                tab_save = tab[num]
+                data_set_save = data_set[num]
+                if num == 0:
+                    args_list = args_list_0_save
+                elif num == 1:
+                    args_list = args_list_1_save
+                elif num == 2:
+                    args_list = args_list_2_save
+                else:
+                    args_list = args_list_3_save
+
+                if link_state_save == 'fa fa-link':
+                    year_start_save = year_start4
+                    year_end_save = year_end4
+                    hierarchy_toggle_save = hierarchy_toggle4
+                    hierarchy_level_dropdown_save = hierarchy_level_dropdown4
+                    hierarchy_specific_dropdown_save = hierarchy_specific_dropdown4
+                    state_of_display_save = state_of_display4
+                    fiscal_toggle_save = fiscal_toggle4
+                    input_method_save = input_method4
+                    secondary_start_save = secondary_start4
+                    secondary_end_save = secondary_end4
+                    x_time_period_save = x_time_period4
+                    period_type_save = period_type4
+                    tab_save = tab4
+                    data_set_save = data_set4
+
+                if hierarchy_toggle != 'Level Filter':  # potential issue
+                    elements_to_save.append({'Graph Type': graph_type_save,
+                                             'Args List': args_list,
+                                             'Fiscal Toggle': fiscal_toggle_save,
+                                             'Start Year': year_start_save,
+                                             'End Year': year_end_save,
+                                             'Secondary Start': secondary_start_save,
+                                             'Secondary End': secondary_end_save,
+                                             'Input Method': input_method_save,
+                                             'Time period': x_time_period_save,
+                                             'Period Type': period_type_save,
+                                             'Selected Tab': tab_save,
+                                             'Hierarchy Toggle': hierarchy_toggle_save,
+                                             'Hierarchy Level Value': hierarchy_level_dropdown_save,
+                                             'Graph Title:': graph_title_save,  # TODO: potential typo
+                                             'Link State': 'fa fa-unlink',  # *modified
+                                             'Data Set': data_set_save})  # *added
+                else:
+                    elements_to_save.append({'Graph Type': graph_type_save,
+                                             'Args List': args_list,
+                                             'Fiscal Toggle': fiscal_toggle_save,
+                                             'Start Year': year_start_save,
+                                             'End Year': year_end_save,
+                                             'Secondary Start': secondary_start_save,
+                                             'Secondary End': secondary_end_save,
+                                             'Input Method': input_method_save,
+                                             'Time period': x_time_period_save,
+                                             'Period Type': period_type_save,
+                                             'Selected Tab': tab_save,
+                                             'Hierarchy Toggle': hierarchy_toggle_save,
+                                             'Hierarchy Specific Value': hierarchy_specific_dropdown_save,
+                                             'State Of Display': state_of_display_save,
+                                             'Graph Title:': graph_title_save,
+                                             'Link State': 'fa fa-unlink',  # *modified
+                                             'Data Set': data_set_save})  # *added
             if len(elements_to_save) >= 1 and able_to_save:
-                elements_to_save = get_dashboard_attributes(elements_to_save)
+                elements_to_save = get_dashboard_attributes(elements_to_save, tile_data)  # None shoud be tile_data
                 # calls the save_graph_state function to save the graph to the sessions dictionary
                 save_dashboard_state(dashboard_title, elements_to_save)
                 # saves the graph title and layout to the file where you are storing all of the saved layouts
@@ -986,24 +1132,44 @@ def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashbo
                 save_message = get_label('You have saved the dashboard')
                 # Outputs a new input element with no value
                 dashboard_title_output = dashboard_title
-
+                saved_dashboards_dropdown = [
+                    dcc.Dropdown(id='saved-dashboards',
+                                 options=[{
+                                     'label': key, 'value': key} for key in saved_dashboards
+                                 ],
+                                 clearable=False,
+                                 style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box',
+                                        'height': '35px'},
+                                 value='',
+                                 placeholder='Select a saved dashboard',  # TODO: need to add a label
+                                 )
+                ]
     elif 'delete-dashboard' in changed_id:
         if remove_dashboard != '':
             # calls the delete_layout function that removes the selected layout from the saved layouts file
             delete_dashboard(remove_dashboard, saved_dashboards)
+            deletable_dashboards_dropdown = [
+                dcc.Dropdown(id='delete-dashboard',
+                             options=[{
+                                 'label': key, 'value': key} for key in saved_dashboards
+                             ],
+                             style={'width': '300px', 'font-size': '13px'},
+                             placeholder=get_label('Delete a dashboard layout...'),
+                             value='')
+            ]
         save_message = ''
-        deletable_dashboards_dropdown = [
-            dcc.Dropdown(id='delete-dashboard',
-                         options=[{'label': key, 'value': key} for key in saved_dashboards],
-                         style={'width': '250px', 'font-size': '13px'},
-                         placeholder=get_label('Delete a dashboard layout...'),
-                         value='')]
         if remove_dashboard == dashboard_title:
             dashboard_title_output = ''
+    delete_options = [{
+        'label': key, 'value': key} for key in saved_dashboards
+    ]
 
-    delete_options = [{'label': key, 'value': key} for key in saved_dashboards]
+    saved_options = [{
+        'label': key, 'value': key} for key in saved_dashboards
+    ]
 
-    return save_message, delete_options, deletable_dashboards_dropdown, dashboard_title_output
+    return save_message, delete_options, deletable_dashboards_dropdown, dashboard_title_output, \
+           saved_dashboards_dropdown, saved_options
 
 
 # **************************************************LOADING********************************************************
