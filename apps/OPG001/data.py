@@ -435,7 +435,7 @@ def get_label(key):
     return key_row.iloc[0]['Displayed Text']
 
 
-LANGUAGE_DF = pd.read_csv('apps/OPG001/test_data/Language Data.csv')
+LANGUAGE_DF = pd.read_csv('apps/OPG001/test_data/Language Data JG.csv')
 # Apparently will be passed in via the server
 # 'en' = English
 # 'fr' = French
