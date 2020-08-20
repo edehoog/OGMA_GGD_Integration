@@ -30,9 +30,16 @@ from apps.OPG001.saving_functions import saved_layouts, saved_dashboards
 #   HELPER FUNCTION(S)
 #       - change_index()
 #   DATA SIDE MENU
+#       - get_data_set_picker()
 #       - get_data_menu()
 #   LAYOUT
 #       - get_layout()
+#   TAB LAYOUT
+#       - get_default_tab_content()
+#   DASHBOARD LAYOUT
+#       - get_layout()
+#       - get_layout_graph()
+#       - get_layout_dashboard()
 #   TILE LAYOUT
 #       - get_tile()
 #       - get_tile_layout()

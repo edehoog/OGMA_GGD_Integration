@@ -32,8 +32,13 @@ from apps.OPG001.saving_functions import saved_layouts, delete_layout, save_layo
 
 # Contents:
 #   MAIN LAYOUT
+#       - _generate_layout()
 #       - _new_and_delete()
 #       - _unlock_new_button()
+#   TAB LAYOUT
+#       - _change_tab()
+#       - _update_num_tiles()
+#       - _update_tab_tile()
 #   TILE LAYOUT
 #       - _switch_tile_tab()
 #   CUSTOMIZE TAB
@@ -43,12 +48,17 @@ from apps.OPG001.saving_functions import saved_layouts, delete_layout, save_layo
 #       - _clear_and_copy_data_menu()
 #       - _show_data_menu()
 #       - _highlight_slaved_tiles()
+#   SAVING
+#       - _save_tile()
+#       _ _save_tile()
+#       - _save_dashboard()
+#   LOADING
+#       - _load_tile_layout()
 
 
 # *************************************************MAIN LAYOUT********************************************************
 
 # determine layout on callback
-# https://community.plotly.com/t/dash-on-multi-page-site-app-route-flask-to-dash/4582/11
 @app.callback(Output('page-content', 'children'),
               [Input('url', 'href')],
               [State('url', 'pathname'), State('url', 'search')])

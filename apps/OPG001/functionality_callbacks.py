@@ -27,14 +27,14 @@ from apps.OPG001.saving_functions import saved_layouts
 
 # Contents:
 #   GRAPH
-#       - _store_tile_view_clicks()
 #       - _update_graph()
 #   HIERARCHY
-#       - _print_choice_to_display_and_modify_dropdown()
+#       - _print_choice_to_display_and_modify_dropdown() (tiles)
+#       - _print_choice_to_display_and_modify_dropdown() (master)
 #       - _show_filter_based_on_hierarchy_toggle()
 #   DATE PICKER
-#       - _set_year_range()
-#       - _set_division_range()
+#       - _update_date_picker()
+#       - _unlock_past_x_selections()
 #   DATA-TABLE
 #       - operators
 #       - split_filter_part()
@@ -376,7 +376,7 @@ def _show_filter_based_on_hierarchy_toggle(hierarchy_toggle):
     [State({'type': 'start-year-input', 'index': MATCH}, 'name'),
      State({'type': 'data-set', 'index': MATCH}, 'value')]
 )
-def update_date_picker(input_method, fiscal_toggle, _year_button_clicks, _quarter_button_clicks,
+def _update_date_picker(input_method, fiscal_toggle, _year_button_clicks, _quarter_button_clicks,
                        _month_button_clicks, _week_button_clicks, start_year_selection, end_year_selection,
                        start_secondary_selection, end_secondary_selection, tab, df_name):
 
@@ -579,7 +579,7 @@ def update_date_picker(input_method, fiscal_toggle, _year_button_clicks, _quarte
      Output({'type': 'period-type', 'index': MATCH}, 'disabled')],
     [Input({'type': 'radio-timeframe', 'index': MATCH}, 'value')]
 )
-def unlock_past_x_selections(selected_timeframe):
+def _unlock_past_x_selections(selected_timeframe):
     if [i['prop_id'] for i in dash.callback_context.triggered][0] == '.':
         raise PreventUpdate
     disabled = False if selected_timeframe == 'to-current' else True
