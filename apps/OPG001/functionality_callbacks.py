@@ -162,7 +162,7 @@ for x in range(4):
 # *******************************************************HIERARCHY***************************************************
 
 # updates the hierarchy dropdown and hierarchy button path
-for x in range(4):
+for x in range(5):
     @app.callback(
         [Output({'type': 'hierarchy_display_button', 'index': x}, 'children'),
          Output({'type': 'hierarchy_specific_dropdown_container', 'index': x}, 'children'),
@@ -179,14 +179,8 @@ for x in range(4):
 
         changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
 
-        # if page loaded - prevent update, or if the selection is a leaf node, set text "graph all siblings"
+        # if page loaded - prevent update
         if changed_id == '.':
-            string_of_names = "root"
-            if state_of_display:
-                for x in state_of_display:
-                    string_of_names += (', {}'.format(x['props']['children']))
-            if LOADED_DFS[df_name].TREE.get_node(string_of_names).is_leaf():
-                return no_update, no_update, [{'label': get_label('Graph All Siblings'), 'value': 'graph_children'}]
             raise PreventUpdate
 
         changed_index = None
@@ -202,17 +196,15 @@ for x in range(4):
         if type(state_of_display) == dict:
             state_of_display = [state_of_display]
 
-        # If revert is pressed and nothing is in history, do nothing.
-        # If revert is pressed and history contains a value, pop it into prev_selected which will redraw dropdown
-        # If revert is pressed and history contained a single value, set history to "" and regen dropdown at root
+        # if 'back' requested
         if 'hierarchy_revert' in changed_id:
-            if state_of_display:
-                state_of_display.pop()
-                display_button = state_of_display
-                dropdown = generate_dropdown(changed_index, df_name, state_of_display)
-            else:
-                display_button = []
-                dropdown = generate_dropdown(changed_index, df_name)
+            # if at the end, prevent update
+            if len(state_of_display) == 0:
+                raise PreventUpdate
+            # else, pop the top button and generate dropdown
+            state_of_display.pop()
+            display_button = state_of_display
+            dropdown = generate_dropdown(changed_index, df_name, state_of_display)
 
         elif 'hierarchy_to_top' in changed_id or 'data-set' in changed_id:
             display_button = []
@@ -253,93 +245,6 @@ for x in range(4):
             options = [{'label': get_label('Graph All Siblings'), 'value': 'graph_children'}]
 
         return display_button, dropdown, options
-
-
-# updates the hierarchy dropdown and hierarchy button path for the master data menu
-@app.callback(
-    [Output({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
-     Output({'type': 'hierarchy_specific_dropdown_container', 'index': 4}, 'children'),
-     Output({'type': 'graph_children_toggle', 'index': 4}, 'options')],
-    [Input({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'value'),
-     Input({'type': 'hierarchy_revert', 'index': 4}, 'n_clicks'),
-     Input({'type': 'hierarchy_to_top', 'index': 4}, 'n_clicks'),
-     Input({'type': 'button: {}'.replace("{}", str(4)), 'index': ALL}, 'n_clicks')],
-    [State({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
-     State({'type': 'data-set', 'index': 4}, 'value')]
-)
-def _print_choice_to_display_and_modify_dropdown(dropdown_val, _n_clicks_r, _n_clicks_tt,
-                                                 n_clicks_click_history, state_of_display, df_name):
-
-    changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
-
-    if (changed_id == '.'
-            or not search(r'\d+', changed_id)):
-        raise PreventUpdate
-
-    changed_index = None
-
-    if 'button: ' in changed_id:
-        for i in range(5):
-            if 'button: {}'.replace("{}", str(i)) in changed_id:
-                changed_index = i
-    else:
-        changed_index = int(search(r'\d+', changed_id).group())
-
-    # Ensures that state_of_display is a list of dictionaries
-    if type(state_of_display) == dict:
-        state_of_display = [state_of_display]
-
-    # If revert is pressed and nothing is in history, do nothing.
-    # If revert is pressed and history contains a value, pop it into prev_selected which will redraw dropdown
-    # If revert is pressed and history contained a single value, set history to "" and regen dropdown at root
-    if 'hierarchy_revert' in changed_id:
-        if state_of_display:
-            state_of_display.pop()
-            display_button = state_of_display
-            dropdown = generate_dropdown(changed_index, df_name, state_of_display)
-        else:
-            display_button = []
-            dropdown = generate_dropdown(changed_index, df_name)
-
-    elif 'hierarchy_to_top' in changed_id or 'data-set' in changed_id:
-        display_button = []
-        dropdown = generate_dropdown(changed_index, df_name)
-
-    elif 'hierarchy_specific_dropdown' in changed_id:
-        # If dropdown has been remade, do not modify the history
-        # If the node has no data (leaf node) then do not add it to history
-        if dropdown_val is None:
-            display_button = dropdown = no_update
-        # If nothing in history return value
-        elif not state_of_display:
-            display_button = generate_history_button(dropdown_val, 0, changed_index)
-            dropdown = generate_dropdown(changed_index, df_name, dropdown_value=dropdown_val)
-        # If something is in the history preserve it and add value to it
-        else:
-            display_button = state_of_display + [
-                (generate_history_button(dropdown_val, len(state_of_display), changed_index))]
-            dropdown = generate_dropdown(changed_index, df_name, state_of_display, dropdown_val)
-
-    # If update triggered due to creation of a button do not update anything
-    elif all(i == 0 for i in n_clicks_click_history):
-        display_button = dropdown = no_update
-
-    # If the history has been selected find the value of the button pressed and get it to reset the history and
-    # dropdown to that point
-    else:
-        index = [i != 0 for i in n_clicks_click_history].index(True)
-        history = state_of_display[:index + 1]
-        history[index]['props']['n_clicks'] = 0
-        display_button = history
-        dropdown = generate_dropdown(changed_index, df_name, history)
-
-    # check if leaf node, if so say graph all siblings instead of graph all in dropdown
-    if 'options=[]' not in str(dropdown):
-        options = [{'label': get_label('Graph All in Dropdown'), 'value': 'graph_children'}]
-    else:
-        options = [{'label': get_label('Graph All Siblings'), 'value': 'graph_children'}]
-
-    return display_button, dropdown, options
 
 
 # swaps between displaying the SPECIFIC and LEVEL hierarchy menus
