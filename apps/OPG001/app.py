@@ -44,7 +44,7 @@ import apps.OPG001.functionality_callbacks
 # 9) remove being able to create untitled tiles/dashboards
 # 10) print choice ... callback/hierarchy functions still use specific dropdown value (which never exists)
 # 11) graph menus have wrong parameter names (y and measure value)
-# 12) clean/proofread tile/dashboard saving/loading callbacks - add functions and improve readability
+# 12) clean/proofread dashboard saving/loading callbacks - add functions and improve readability
 # 13) print saved tile/dashboard layouts on separate lines in the files to improve readability
 # 14) layouts nav button changes size on hover
 # 15) pressing DATA update prevented if menu is already open, and similar preventable updates for modified callbacks

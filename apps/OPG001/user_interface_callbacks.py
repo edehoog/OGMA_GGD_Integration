@@ -774,7 +774,7 @@ for y in range(0, 4):
                 delete_dropdown_val = no_update
 
             # if a saved layout with the selected title already exists, prevent updates but return save message
-            elif graph_title in saved_layouts and saved_layouts[graph_title] is not None:
+            elif graph_title in saved_layouts:
                 save_message = get_label('A saved layout already has this title')
                 update_options_trigger = no_update
                 delete_dropdown_val = no_update
