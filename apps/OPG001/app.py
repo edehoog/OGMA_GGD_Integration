@@ -50,4 +50,5 @@ import apps.OPG001.functionality_callbacks
 # 15) pressing DATA update prevented if menu is already open, and similar preventable updates for modified callbacks
 # 16) delete initialization of confirm-delete-button n_clicks and use None instead
 # 17) changing graph type resets selected graphed variables
-# 18) GENERAL PROOFREAD/CLEAN/DOCUMENTATION AFTER ALL ^^^^
+# 18) stop saving hierarchy button path children, instead save nid strings and construct the buttons during the load
+# x) GENERAL PROOFREAD/CLEAN/DOCUMENTATION AFTER ALL ^^^^
