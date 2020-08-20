@@ -882,7 +882,7 @@ def get_scatter_graph_menu(tile, x, y, measure_type, df_name):
 
 
 # box plot menu layout
-def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation, df_name):
+def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation, df_name, show_data_points):
     # (args-value: {})[0] = graphed variables
     # (args-value: {})[1] = measure type
     # (args-value: {})[2] = points toggle
@@ -940,7 +940,8 @@ def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation, 
                     style={'display': 'inline-block', 'width': '80%', 'max-width': '350px'})]),
             dcc.Checklist(
                 id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 3},
-                options=[{'label': get_label('Show Data Points'), 'value': 'show'}])
+                options=[{'label': get_label('Show Data Points'), 'value': 'show'}],
+                value=show_data_points)
         ], style={'margin-left': '15px'})]
 
 

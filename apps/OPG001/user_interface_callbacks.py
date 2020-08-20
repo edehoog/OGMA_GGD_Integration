@@ -434,7 +434,7 @@ for x in range(4):
         elif selected_graph_type == 'Box Plot':
             menu = get_box_plot_menu(tile=tile, axis_measure=LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0],
                                      graphed_variables=LOADED_DFS[df_name].DATA_OPTIONS[0],
-                                     graph_orientation='Horizontal', df_name=df_name)
+                                     graph_orientation='Horizontal', df_name=df_name, show_data_points=[])
 
         else:
             raise PreventUpdate
@@ -683,8 +683,8 @@ def _manage_tile_saves_trigger(save_clicks, delete_clicks):
     else:
         text = "delete"
     children = dcc.Dropdown(
-        id={'type': 'tile-save-trigger', 'index': 0},
-        value=text + ": " + str(changed_index))
+        id={'type': 'tile-save-trigger', 'index': changed_index},
+        value=text)
 
     return children
 
@@ -696,11 +696,11 @@ for y in range(0, 4):
         [Output({'type': 'save-message', 'index': y}, 'children'),
          Output({'type': 'set-dropdown-options-trigger', 'index': y}, 'children'),
          Output({'type': 'delete-layout-dropdown', 'index': y}, 'value')],
-        [Input({'type': 'tile-save-trigger', 'index': 0}, 'value')],
+        [Input({'type': 'tile-save-trigger', 'index': y}, 'value')],
         [State({'type': 'select-layout-dropdown', 'index': y}, 'options'),
-         State({'type': 'delete-layout-dropdown', 'index': ALL}, 'value'),
+         State({'type': 'delete-layout-dropdown', 'index': y}, 'value'),
          # Tile features
-         State({'type': 'tile-title', 'index': ALL}, 'value'),
+         State({'type': 'tile-title', 'index': y}, 'value'),
          State({'type': 'tile-link', 'index': y}, 'className'),
          State({'type': 'graph-type-dropdown', 'index': y}, 'value'),
          State({'type': 'args-value: {}'.replace("{}", str(y)), 'index': ALL}, 'value'),
@@ -712,10 +712,8 @@ for y in range(0, 4):
          State({'type': 'end-year-input', 'index': 4}, 'value'),
          State({'type': 'hierarchy-toggle', 'index': 4}, 'value'),
          State({'type': 'hierarchy_level_dropdown', 'index': 4}, 'value'),
-         State({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'value'),
          State({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
          State({'type': 'graph_children_toggle', 'index': 4}, 'value'),
-         State({'type': 'hierarchy_specific_dropdown', 'index': 4}, 'options'),
          State({'type': 'fiscal-year-toggle', 'index': 4}, 'value'),
          State({'type': 'radio-timeframe', 'index': 4}, 'value'),
          State({'type': 'start-secondary-input', 'index': 4}, 'value'),
@@ -728,10 +726,8 @@ for y in range(0, 4):
          State({'type': 'end-year-input', 'index': y}, 'value'),
          State({'type': 'hierarchy-toggle', 'index': y}, 'value'),
          State({'type': 'hierarchy_level_dropdown', 'index': y}, 'value'),
-         State({'type': 'hierarchy_specific_dropdown', 'index': y}, 'value'),
          State({'type': 'hierarchy_display_button', 'index': y}, 'children'),
          State({'type': 'graph_children_toggle', 'index': y}, 'value'),
-         State({'type': 'hierarchy_specific_dropdown', 'index': y}, 'options'),
          State({'type': 'fiscal-year-toggle', 'index': y}, 'value'),
          State({'type': 'radio-timeframe', 'index': y}, 'value'),
          State({'type': 'start-secondary-input', 'index': y}, 'value'),
@@ -742,14 +738,15 @@ for y in range(0, 4):
     )
     def _manage_tile_saves(trigger, select_layout_options, remove_layout, graph_title, link_state,
                            graph_type, args_list, df_name, master_df_name, master_year_start, master_year_end,
-                           master_hierarchy_toggle, master_hierarchy_level_dropdown, master_hierarchy_specific_dropdown,
-                           master_state_of_display, master_graph_children_toggle,
-                           master_hierarchy_specific_dropdown_options, master_fiscal_toggle, master_input_method,
+                           master_hierarchy_toggle, master_hierarchy_level_dropdown,
+                           master_state_of_display, master_graph_children_toggle, master_fiscal_toggle, master_input_method,
                            master_secondary_start, master_secondary_end, master_x_time_period, master_period_type,
                            master_tab, year_start, year_end, hierarchy_toggle, hierarchy_level_dropdown,
-                           hierarchy_specific_dropdown, state_of_display, graph_children_toggle,
-                           hierarchy_specific_dropdown_options, fiscal_toggle, input_method, secondary_start,
+                           state_of_display, graph_children_toggle, fiscal_toggle, input_method, secondary_start,
                            secondary_end, x_time_period, period_type, tab):
+
+        if 'save' not in trigger and 'delete' not in trigger:
+            raise PreventUpdate
 
         if link_state == 'fa fa-link':
             fiscal_toggle = master_fiscal_toggle
@@ -760,79 +757,78 @@ for y in range(0, 4):
             x_time_period = master_x_time_period
             period_type = master_period_type
             input_method = master_input_method
-            hierarchy_specific_dropdown = master_hierarchy_specific_dropdown
             hierarchy_toggle = master_hierarchy_toggle
             hierarchy_level_dropdown = master_hierarchy_level_dropdown
             state_of_display = master_state_of_display
             tab = master_tab
             df_name = master_df_name
             graph_children_toggle = master_graph_children_toggle
-            hierarchy_specific_dropdown_options = master_hierarchy_specific_dropdown_options
 
         if type(state_of_display) == dict:
             state_of_display = [state_of_display]
 
-        changed_index = int(search(r'\d+', trigger).group())
-        tile_index = int(dash.callback_context.states_list[3]['id']['index'])
+        if 'save' in trigger:
 
-        # if not changed index, do nothing
-        if tile_index != changed_index:
-            raise PreventUpdate
+            # if tile is untitled, prevent updates but return save message
+            if graph_title == '':
+                save_message = get_label('Layouts require a title to be saved')
+                update_options_trigger = no_update
+                delete_dropdown_val = no_update
 
-        # if this tile was the one that was triggered, proceed
-        elif 'save' in trigger or 'delete' in trigger:
-            graph_title = graph_title[changed_index]
-            # this is probably the reason why we are getting the two output objects when we use all as the inputs
-            # Checks to see if a title has been inputted and if the user has pressed the save button
-            if 'save' in trigger:
-                if graph_title == '':
-                    graph_title = 'Untitled Graph {}'.format(len(select_layout_options))
-                # if tile_index == changed_index:
-                if graph_title in saved_layouts and saved_layouts[graph_title] is not None:
-                    save_message = get_label('A graph already has this title please enter a different title')
-                # Outputs a new input element with no value
-                else:
-                    # elements to save are all of the attributes that effect what the graph is displaying
-                    elements_to_save = {'Graph Type': graph_type,
-                                        'Args List': args_list,
-                                        'Fiscal Toggle': fiscal_toggle,
-                                        'Input Method': input_method,
-                                        'Time period': x_time_period,
-                                        'Period Type': period_type,
-                                        'Hierarchy Toggle': hierarchy_toggle,
-                                        'Hierarchy Level Value': hierarchy_level_dropdown,
-                                        'Data Set': df_name,
-                                        'Hierarchy Graph All Toggle': graph_children_toggle,
-                                        'State Of Display': state_of_display}
-                    # if input method is 'select-range', add the states of the select range inputs
-                    if input_method == 'select-range':
-                        elements_to_save['Selected Tab'] = tab
-                        elements_to_save['Start Year'] = year_start
-                        elements_to_save['End Year'] = year_end
-                        elements_to_save['Secondary Start'] = secondary_start
-                        elements_to_save['Secondary End'] = secondary_end
-                    # calls the save_graph_state function to save the graph to the sessions dictionary
-                    save_layout_state(graph_title, elements_to_save)
-                    # saves the graph title and layout to the file where you are storing all of the saved layouts
-                    save_layout_to_file(saved_layouts)
-                    # saves the graph layout to the database
-                    save_layout_to_db(graph_title)
-                    save_message = get_label('You have saved the state.')
-                    # Outputs a new input element with no value
-                # checks to see if a layout has been selected to delete in the remove layout drop down
+            # if a saved layout with the selected title already exists, prevent updates but return save message
+            elif graph_title in saved_layouts and saved_layouts[graph_title] is not None:
+                save_message = get_label('A saved layout already has this title')
+                update_options_trigger = no_update
+                delete_dropdown_val = no_update
+
+            # else, title is valid to be saved
             else:
-                save_message = ''
+                elements_to_save = {'Graph Type': graph_type,
+                                    'Args List': args_list,
+                                    'Fiscal Toggle': fiscal_toggle,
+                                    'Input Method': input_method,
+                                    'Time period': x_time_period,
+                                    'Period Type': period_type,
+                                    'Hierarchy Toggle': hierarchy_toggle,
+                                    'Hierarchy Level Value': hierarchy_level_dropdown,
+                                    'Data Set': df_name,
+                                    'Hierarchy Graph All Toggle': graph_children_toggle,
+                                    'State Of Display': state_of_display}
+                # if input method is 'select-range', add the states of the select range inputs
+                if input_method == 'select-range':
+                    elements_to_save['Selected Tab'] = tab
+                    elements_to_save['Start Year'] = year_start
+                    elements_to_save['End Year'] = year_end
+                    elements_to_save['Secondary Start'] = secondary_start
+                    elements_to_save['Secondary End'] = secondary_end
 
-            # deleting logic
-            if remove_layout[changed_index] != '' and 'delete' in trigger:
-                # calls the delete_layout function that removes the selected layout from the saved layouts file
-                remove_layout = remove_layout[changed_index]
-                delete_layout(remove_layout, saved_layouts)
+                # calls the save_graph_state function to save the graph to the sessions dictionary
+                save_layout_state(graph_title, elements_to_save)
+                # saves the graph title and layout to the file where you are storing all of the saved layouts
+                save_layout_to_file(saved_layouts)
+                # saves the graph layout to the database
+                save_layout_to_db(graph_title)
 
+                save_message = get_label('You have saved the layout')
+                update_options_trigger = 'trigger'
+                delete_dropdown_val = no_update
+
+        # If a layout has been selected to delete and the confirm delete button has been pressed, delete the layout
+        elif 'delete' in trigger and remove_layout != '':
+            # calls the delete_layout function that removes the selected layout from the saved layouts file
+            delete_layout(remove_layout, saved_layouts)
+
+            save_message = ''
+            update_options_trigger = 'trigger'
+            delete_dropdown_val = ''
+
+        # else, 'delete' in trigger while no layout to delete was selected, raise PreventUpdate, clear save message
         else:
-            raise PreventUpdate
+            save_message = ''
+            update_options_trigger = no_update
+            delete_dropdown_val = no_update
 
-        return save_message, 'trigger', ''
+        return save_message, update_options_trigger, delete_dropdown_val
 
 
 @app.callback(
@@ -976,7 +972,7 @@ def _save_dashboard(save_clicks, remove_dashboard, delete_layout_options, dashbo
                 save_dashboard_state(dashboard_title, elements_to_save)
                 # saves the graph title and layout to the file where you are storing all of the saved layouts
                 save_dashboard_to_file(saved_dashboards)
-                save_message = get_label('You have saved the state.')
+                save_message = get_label('You have saved the dashboard')
                 # Outputs a new input element with no value
                 dashboard_title_output = dashboard_title
 
@@ -1045,9 +1041,10 @@ def _load_tile_layout(selected_layout):
         axis_measure = str(saved_layouts[selected_layout]['Args List'][0])
         graphed_variables = saved_layouts[selected_layout]['Args List'][1]
         graph_orientation = str(saved_layouts[selected_layout]['Args List'][2])
+        show_data_points = saved_layouts[selected_layout]['Args List'][3]
         graph_menu = get_box_plot_menu(tile=changed_index, axis_measure=axis_measure,
                                        graphed_variables=graphed_variables, graph_orientation=graph_orientation,
-                                       df_name=df_name)
+                                       df_name=df_name, show_data_points=show_data_points)
     else:
         raise PreventUpdate
 
