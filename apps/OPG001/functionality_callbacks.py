@@ -535,10 +535,13 @@ for x in range(4):
          Input({'type': 'datatable', 'index': x}, "page_size"),
          Input({'type': 'datatable', 'index': x}, 'sort_by'),
          Input({'type': 'datatable', 'index': x}, 'filter_query'),
-         # Link state
-         Input({'type': 'tile-link', 'index': x}, 'className')],
-        # Date picker states for tile
-        [State({'type': 'data-set', 'index': x}, 'value'),
+         # update graph trigger
+         Input({'type': 'update-graph-trigger', 'index': x}, 'data-')],
+        # Link state
+        [State({'type': 'tile-link', 'index': x}, 'className'),
+         # Data set state
+         State({'type': 'data-set', 'index': x}, 'value'),
+         # Date picker state
          State({'type': 'start-year-input', 'index': x}, 'name'),
          State({'type': 'radio-timeframe', 'index': x}, 'value'),
          State({'type': 'fiscal-year-toggle', 'index': x}, 'value'),
@@ -572,9 +575,9 @@ for x in range(4):
          # Master Data set
          State({'type': 'data-set', 'index': 4}, 'value')]
     )
-    def _update_table(page_current, page_size, sort_by, filter, link_state, df_name, secondary_type, timeframe, fiscal_toggle,
-                      start_year, end_year, start_secondary, end_secondary, num_periods, period_type, hierarchy_toggle,
-                      hierarchy_level_dropdown, state_of_display, hierarchy_graph_children, arg_value,
+    def _update_table(page_current, page_size, sort_by, filter, trigger, link_state, df_name, secondary_type, timeframe,
+                      fiscal_toggle, start_year, end_year, start_secondary, end_secondary, num_periods, period_type,
+                      hierarchy_toggle, hierarchy_level_dropdown, state_of_display, hierarchy_graph_children, arg_value,
                       master_secondary_type, master_timeframe, master_fiscal_toggle, master_start_year,
                       master_end_year, master_start_secondary, master_end_secondary, master_num_periods,
                       master_period_type, master_hierarchy_toggle, master_hierarchy_level_dropdown,
