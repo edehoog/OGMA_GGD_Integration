@@ -819,8 +819,8 @@ for y in range(0, 4):
                     elements_to_save['Selected Tab'] = tab
                     elements_to_save['Start Year'] = year_start
                     elements_to_save['End Year'] = year_end
-                    elements_to_save['Secondary Start'] = secondary_start
-                    elements_to_save['Secondary End'] = secondary_end
+                    elements_to_save['Start Secondary'] = secondary_start
+                    elements_to_save['End Secondary'] = secondary_end
 
                 # calls the save_graph_state function to save the graph to the sessions dictionary
                 save_layout_state(graph_title, elements_to_save)
@@ -880,26 +880,107 @@ def _save_tile(options):
      State({'type': 'args-value: {}'.replace("{}", str(1)), 'index': ALL}, 'value'),
      State({'type': 'args-value: {}'.replace("{}", str(2)), 'index': ALL}, 'value'),
      State({'type': 'args-value: {}'.replace("{}", str(3)), 'index': ALL}, 'value'),
-     # data menu info
-     State({'type': 'data-set', 'index': ALL}, 'value'),
-     State({'type': 'start-year-input', 'index': ALL}, 'value'),
-     State({'type': 'end-year-input', 'index': ALL}, 'value'),
-     State({'type': 'hierarchy-toggle', 'index': ALL}, 'value'),
-     State({'type': 'graph_children_toggle', 'index': ALL}, 'value'),
-     State({'type': 'hierarchy_level_dropdown', 'index': ALL}, 'value'),
-     State({'type': 'hierarchy_display_button', 'index': ALL}, 'children'),
-     State({'type': 'fiscal-year-toggle', 'index': ALL}, 'value'),
-     State({'type': 'radio-timeframe', 'index': ALL}, 'value'),
-     State({'type': 'start-secondary-input', 'index': ALL}, 'value'),
-     State({'type': 'end-secondary-input', 'index': ALL}, 'value'),
-     State({'type': 'num-periods', 'index': ALL}, 'value'),
-     State({'type': 'period-type', 'index': ALL}, 'value'),
-     State({'type': 'start-year-input', 'index': ALL}, 'name')]
+     # data sets
+     State({'type': 'data-set', 'index': 0}, 'value'),
+     State({'type': 'data-set', 'index': 1}, 'value'),
+     State({'type': 'data-set', 'index': 2}, 'value'),
+     State({'type': 'data-set', 'index': 3}, 'value'),
+     State({'type': 'data-set', 'index': 4}, 'value'),
+     # start years
+     State({'type': 'start-year-input', 'index': 0}, 'value'),
+     State({'type': 'start-year-input', 'index': 1}, 'value'),
+     State({'type': 'start-year-input', 'index': 2}, 'value'),
+     State({'type': 'start-year-input', 'index': 3}, 'value'),
+     State({'type': 'start-year-input', 'index': 4}, 'value'),
+     # end years
+     State({'type': 'end-year-input', 'index': 0}, 'value'),
+     State({'type': 'end-year-input', 'index': 1}, 'value'),
+     State({'type': 'end-year-input', 'index': 2}, 'value'),
+     State({'type': 'end-year-input', 'index': 3}, 'value'),
+     State({'type': 'end-year-input', 'index': 4}, 'value'),
+     # hierarchy toggles
+     State({'type': 'hierarchy-toggle', 'index': 0}, 'value'),
+     State({'type': 'hierarchy-toggle', 'index': 1}, 'value'),
+     State({'type': 'hierarchy-toggle', 'index': 2}, 'value'),
+     State({'type': 'hierarchy-toggle', 'index': 3}, 'value'),
+     State({'type': 'hierarchy-toggle', 'index': 4}, 'value'),
+     # graph children toggles
+     State({'type': 'graph_children_toggle', 'index': 0}, 'value'),
+     State({'type': 'graph_children_toggle', 'index': 1}, 'value'),
+     State({'type': 'graph_children_toggle', 'index': 2}, 'value'),
+     State({'type': 'graph_children_toggle', 'index': 3}, 'value'),
+     State({'type': 'graph_children_toggle', 'index': 4}, 'value'),
+     # hierarchy level dropdown values
+     State({'type': 'hierarchy_level_dropdown', 'index': 0}, 'value'),
+     State({'type': 'hierarchy_level_dropdown', 'index': 1}, 'value'),
+     State({'type': 'hierarchy_level_dropdown', 'index': 2}, 'value'),
+     State({'type': 'hierarchy_level_dropdown', 'index': 3}, 'value'),
+     State({'type': 'hierarchy_level_dropdown', 'index': 4}, 'value'),
+     # hieararchy display paths children
+     State({'type': 'hierarchy_display_button', 'index': 0}, 'children'),
+     State({'type': 'hierarchy_display_button', 'index': 1}, 'children'),
+     State({'type': 'hierarchy_display_button', 'index': 2}, 'children'),
+     State({'type': 'hierarchy_display_button', 'index': 3}, 'children'),
+     State({'type': 'hierarchy_display_button', 'index': 4}, 'children'),
+     # Fiscal year toggle
+     State({'type': 'fiscal-year-toggle', 'index': 0}, 'value'),
+     State({'type': 'fiscal-year-toggle', 'index': 1}, 'value'),
+     State({'type': 'fiscal-year-toggle', 'index': 2}, 'value'),
+     State({'type': 'fiscal-year-toggle', 'index': 3}, 'value'),
+     State({'type': 'fiscal-year-toggle', 'index': 4}, 'value'),
+     # radio timeframes
+     State({'type': 'radio-timeframe', 'index': 0}, 'value'),
+     State({'type': 'radio-timeframe', 'index': 1}, 'value'),
+     State({'type': 'radio-timeframe', 'index': 2}, 'value'),
+     State({'type': 'radio-timeframe', 'index': 3}, 'value'),
+     State({'type': 'radio-timeframe', 'index': 4}, 'value'),
+     # start secondary values
+     State({'type': 'start-secondary-input', 'index': 0}, 'value'),
+     State({'type': 'start-secondary-input', 'index': 1}, 'value'),
+     State({'type': 'start-secondary-input', 'index': 2}, 'value'),
+     State({'type': 'start-secondary-input', 'index': 3}, 'value'),
+     State({'type': 'start-secondary-input', 'index': 4}, 'value'),
+     # end secondary values
+     State({'type': 'end-secondary-input', 'index': 0}, 'value'),
+     State({'type': 'end-secondary-input', 'index': 1}, 'value'),
+     State({'type': 'end-secondary-input', 'index': 2}, 'value'),
+     State({'type': 'end-secondary-input', 'index': 3}, 'value'),
+     State({'type': 'end-secondary-input', 'index': 4}, 'value'),
+     # num periods values
+     State({'type': 'num-periods', 'index': 0}, 'value'),
+     State({'type': 'num-periods', 'index': 1}, 'value'),
+     State({'type': 'num-periods', 'index': 2}, 'value'),
+     State({'type': 'num-periods', 'index': 3}, 'value'),
+     State({'type': 'num-periods', 'index': 4}, 'value'),
+     # period types
+     State({'type': 'period-type', 'index': 0}, 'value'),
+     State({'type': 'period-type', 'index': 1}, 'value'),
+     State({'type': 'period-type', 'index': 2}, 'value'),
+     State({'type': 'period-type', 'index': 3}, 'value'),
+     State({'type': 'period-type', 'index': 4}, 'value'),
+     # select-range tabs
+     State({'type': 'start-year-input', 'index': 0}, 'name'),
+     State({'type': 'start-year-input', 'index': 1}, 'name'),
+     State({'type': 'start-year-input', 'index': 2}, 'name'),
+     State({'type': 'start-year-input', 'index': 3}, 'name'),
+     State({'type': 'start-year-input', 'index': 4}, 'name')]
 )
-def save_dashboard(save_clicks, remove_dashboard, dashboard_title, tile_titles, links, graph_types, args_list_0,
-                   args_list_1, args_list_2, args_list_3, df_names, start_years, end_years,
-                   hierarchy_toggles, graph_all_toggles, level_values, hierarchy_button_paths, fiscal_toggles,
-                   timeframes, start_secondaries, end_secondaries, num_periods, period_types, tabs):
+def save_dashboard(save_clicks, remove_dashboard, dashboard_title, tile_titles, links, graph_types,
+                   args_list_0, args_list_1, args_list_2, args_list_3,
+                   df_name_0, df_name_1, df_name_2, df_name_3, df_name4,
+                   start_year_0, start_year_1, start_year_2, start_year_3, start_year_4,
+                   end_year_0, end_year_1, end_year_2, end_year_3, end_year_4,
+                   hierarchy_toggle_0, hierarchy_toggle_1, hierarchy_toggle_2, hierarchy_toggle_3, hierarchy_toggle_4,
+                   graph_all_toggle_0, graph_all_toggle_1, graph_all_toggle_2, graph_all_toggle_3, graph_all_toggle_4,
+                   level_value_0, level_value_1, level_value_2, level_value_3, level_value_4,
+                   button_path_0, button_path_1, button_path_2, button_path_3, button_path_4,
+                   fiscal_toggle_0, fiscal_toggle_1, fiscal_toggle_2, fiscal_toggle_3, fiscal_toggle_4,
+                   timeframe_0, timeframe_1, timeframe_2, timeframe_3, timeframe_4,
+                   start_secondary_0, start_secondary_1, start_secondary_2, start_secondary_3, start_secondary_4,
+                   end_secondary_0, end_secondary_1, end_secondary_2, end_secondary_3, end_secondary_4,
+                   num_periods_0, num_periods_1, num_periods_2, num_periods_3, num_periods_4,
+                   period_type_0, period_type_1, period_type_2, period_type_3, period_type_4,
+                   date_tab_0, date_tab_1, date_tab_2, date_tab_3, date_tab_4):
 
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
@@ -917,10 +998,39 @@ def save_dashboard(save_clicks, remove_dashboard, dashboard_title, tile_titles, 
 
         else:
 
-            saves = {}
+            df_names = [df_name_0, df_name_1, df_name_2, df_name_3, df_name4]
 
-            if type(hierarchy_button_paths) == dict:
-                hierarchy_button_paths = [hierarchy_button_paths]
+            start_years = [start_year_0, start_year_1, start_year_2, start_year_3, start_year_4]
+
+            end_years = [end_year_0, end_year_1, end_year_2, end_year_3, end_year_4]
+
+            hierarchy_toggles = [hierarchy_toggle_0, hierarchy_toggle_1, hierarchy_toggle_2, hierarchy_toggle_3,
+                                 hierarchy_toggle_4]
+
+            graph_all_toggles = [graph_all_toggle_0, graph_all_toggle_1, graph_all_toggle_2, graph_all_toggle_3,
+                                 graph_all_toggle_4]
+
+            level_values = [level_value_0, level_value_1, level_value_2, level_value_3, level_value_4]
+
+            button_paths = [button_path_0, button_path_1, button_path_2, button_path_3, button_path_4]
+
+            fiscal_toggles = [fiscal_toggle_0, fiscal_toggle_1, fiscal_toggle_2, fiscal_toggle_3, fiscal_toggle_4]
+
+            timeframes = [timeframe_0, timeframe_1, timeframe_2, timeframe_3, timeframe_4]
+
+            start_secondaries = [start_secondary_0, start_secondary_1, start_secondary_2, start_secondary_3,
+                                 start_secondary_4]
+
+            end_secondaries = [end_secondary_0, end_secondary_1, end_secondary_2, end_secondary_3, end_secondary_4]
+
+            num_periods = [num_periods_0, num_periods_1, num_periods_2, num_periods_3, num_periods_4]
+
+            period_types = [period_type_0, period_type_1, period_type_2, period_type_3, period_type_4]
+
+            date_tabs = [date_tab_0, date_tab_1, date_tab_2, date_tab_3, date_tab_4]
+
+
+            saves = {}
 
             for i in range(len(links)):
 
@@ -932,6 +1042,9 @@ def save_dashboard(save_clicks, remove_dashboard, dashboard_title, tile_titles, 
                     args_list = args_list_2
                 else:
                     args_list = args_list_3
+
+                if type(button_paths[i]) == dict:
+                    button_paths[i] = [button_paths[i]]
 
                 tile_save = {
                     'Tile Title': tile_titles[i],
@@ -951,15 +1064,15 @@ def save_dashboard(save_clicks, remove_dashboard, dashboard_title, tile_titles, 
                     tile_save['Data Content']['Level Value'] = level_values[i]
                     tile_save['Data Content']['Data Set'] = df_names[i]
                     tile_save['Data Content']['Graph All Toggle'] = graph_all_toggles[i]
-                    tile_save['Data Content']['State of Display'] = hierarchy_button_paths[i]
+                    tile_save['Data Content']['State of Display'] = button_paths[i]
 
                     # if input method is 'select-range', add the states of the select range inputs
                     if timeframes[i] == 'select-range':
-                        tile_save['Data Content']['Date Tab'] = tabs[i]
+                        tile_save['Data Content']['Date Tab'] = date_tabs[i]
                         tile_save['Data Content']['Start Year'] = start_years[i]
                         tile_save['Data Content']['End Year'] = end_years[i]
-                        tile_save['Data Content']['Secondary Start'] = start_secondaries[i]
-                        tile_save['Data Content']['Secondary End'] = end_secondaries[i]
+                        tile_save['Data Content']['Start Secondary'] = start_secondaries[i]
+                        tile_save['Data Content']['End Secondary'] = end_secondaries[i]
 
                 saves['Tile ' + str(i)] = tile_save
 
@@ -974,15 +1087,15 @@ def save_dashboard(save_clicks, remove_dashboard, dashboard_title, tile_titles, 
                     'Level Value': level_values[4],
                     'Data Set': df_names[4],
                     'Graph All Toggle': graph_all_toggles[4],
-                    'State of Display': hierarchy_button_paths[4]}
+                    'State of Display': button_paths[4]}
 
                 # if input method is 'select-range', add the states of the select range inputs
                 if timeframes[4] == 'select-range':
-                    master_data['Date Tab'] = tabs[4]
+                    master_data['Date Tab'] = date_tabs[4]
                     master_data['Start Year'] = start_years[4]
                     master_data['End Year'] = end_years[4]
-                    master_data['Secondary Start'] = start_secondaries[4]
-                    master_data['Secondary End'] = end_secondaries[4]
+                    master_data['Start Secondary'] = start_secondaries[4]
+                    master_data['End Secondary'] = end_secondaries[4]
 
                 saves['Master Data'] = master_data
 
@@ -1083,7 +1196,6 @@ def load_select_range_inputs(tile_tab, dashboard_tab, tile_start_year, tile_end_
     return date_tab, start_year, end_year, start_secondary, end_secondary
 
 
-
 # load tile layout
 @app.callback(
     [Output({'type': 'tile-title', 'index': MATCH}, 'value'),
@@ -1146,8 +1258,8 @@ def _load_tile_layout(selected_layout):
         tab = saved_layouts[selected_layout]['Selected Tab']
         start_year = saved_layouts[selected_layout]['Start Year']
         end_year = saved_layouts[selected_layout]['End Year']
-        start_secondary = saved_layouts[selected_layout]['Secondary Start']
-        end_secondary = saved_layouts[selected_layout]['Secondary End']
+        start_secondary = saved_layouts[selected_layout]['Start Secondary']
+        end_secondary = saved_layouts[selected_layout]['End Secondary']
     else:
         tab = start_year = end_year = start_secondary = end_secondary = no_update
 
@@ -1325,7 +1437,7 @@ def _load_dashboard_layout(selected_dashboard):
     children = get_div_body(num_tiles=num_tiles, input_tiles=None, tile_keys=tile_keys)
 
     data_menus = get_all_data_menus(menus=[i['Content'] for i in dms])
-    print(data_menus)
+
     return (children,
 
             data_menus,

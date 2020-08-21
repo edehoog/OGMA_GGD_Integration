@@ -281,8 +281,8 @@ def get_layout_graph(report_name):
                            j['Fiscal Toggle'],
                            j['Start Year'],
                            j['End Year'],
-                           j['Secondary Start'],
-                           j['Secondary End'])
+                           j['Start Secondary'],
+                           j['End Secondary'])
 
     if graph is None:
         raise PreventUpdate
