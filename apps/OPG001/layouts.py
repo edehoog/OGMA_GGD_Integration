@@ -162,7 +162,46 @@ def get_data_menu(tile, df_name, mode='Default', hierarchy_toggle='Level Filter'
         return tile_loading_wrapper
 
 
+def get_all_data_menus(menus=None):
+
+    if not menus:
+        menus = [None] * 5
+
+    return [
+        html.Div(
+            menus[0] if menus[0] else get_data_menu(0, DATA_SETS[0]),
+            id={'type': 'data-tile', 'index': 0},
+            style=DATA_CONTENT_HIDE),
+        html.Div(
+            menus[1] if menus[1] else get_data_menu(1, DATA_SETS[0]),
+            id={'type': 'data-tile', 'index': 1},
+            style=DATA_CONTENT_HIDE),
+        html.Div(
+            menus[2] if menus[2] else get_data_menu(2, DATA_SETS[0]),
+            id={'type': 'data-tile', 'index': 2},
+            style=DATA_CONTENT_HIDE),
+        html.Div(
+            menus[3] if menus[3] else get_data_menu(3, DATA_SETS[0]),
+            id={'type': 'data-tile', 'index': 3},
+            style=DATA_CONTENT_HIDE),
+        html.Div(
+            menus[4] if menus[4] else get_data_menu(4, DATA_SETS[0]),
+            id={'type': 'data-tile', 'index': 4},
+            style=DATA_CONTENT_HIDE)]
+
+
 # ****************************************************TAB LAYOUT******************************************************
+
+# get div body
+def get_div_body(num_tiles=1, input_tiles=None, tile_keys=None):
+    return [
+        # body div
+        html.Div(
+            get_tile_layout(num_tiles, input_tiles, tile_keys),
+            id='div-body',
+            style={'overflow-x': 'hidden', 'overflow-y': 'hidden'},
+            className='graph-container')]
+
 
 # default tab layout
 def get_default_tab_content():
@@ -173,19 +212,12 @@ def get_default_tab_content():
             style={'display': 'none'},
             **{'data-num-tiles': 1}),
         # data side menu divs
-        html.Div(get_data_menu(0, DATA_SETS[0]), id={'type': 'data-tile', 'index': 0}, style=DATA_CONTENT_HIDE),
-        html.Div(get_data_menu(1, DATA_SETS[0]), id={'type': 'data-tile', 'index': 1}, style=DATA_CONTENT_HIDE),
-        html.Div(get_data_menu(2, DATA_SETS[0]), id={'type': 'data-tile', 'index': 2}, style=DATA_CONTENT_HIDE),
-        html.Div(get_data_menu(3, DATA_SETS[0]), id={'type': 'data-tile', 'index': 3}, style=DATA_CONTENT_HIDE),
-        html.Div(get_data_menu(4, DATA_SETS[0]), id={'type': 'data-tile', 'index': 4}, style=DATA_CONTENT_HIDE),
+        html.Div(
+            get_all_data_menus(),
+            id='dashboard-loading-data-menus'),
         # div wrapper for body content
-        html.Div([
-            # body div
-            html.Div(
-                get_tile_layout(1, []),
-                id='div-body',
-                style={'overflow-x': 'hidden', 'overflow-y': 'hidden'},
-                className='graph-container')],
+        html.Div(
+            get_div_body(),
             id='div-body-wrapper',
             className='flex-div-body-wrapper')]
 
@@ -349,6 +381,22 @@ def get_layout_dashboard():
             # To hide footer: calc(100vh)
         ], style={'display': 'flex', 'flex-direction': 'column', 'height': 'calc(100vh - 15px)', 'overflow': 'hidden',
                   'border-bottom': '1px solid {}'.format(CLR['lightgray'])}),
+        # select-range-trigger is used by the load callbacks to load the select range datepicker section
+        html.Div(
+            id={'type': 'select-range-trigger', 'index': 0},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'select-range-trigger', 'index': 1},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'select-range-trigger', 'index': 2},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'select-range-trigger', 'index': 3},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'select-range-trigger', 'index': 4},
+            style={'display': 'none'}),
         # graph-menu-trigger is triggered by manage_sidemenus and triggers update_graph_menu. Represents a change in df.
         html.Div(
             id={'type': 'graph-menu-trigger', 'index': 0},
@@ -401,13 +449,17 @@ def get_layout_dashboard():
         html.Div(
             id={'type': 'reset-selected-layout', 'index': 3},
             style={'display': 'none'}),
-        # num-tile-2 and 3 temporarily store the number of tiles before they are inserted into the primary num-tiles
+        # num-tile-2 / 3 / 4 temporarily store the number of tiles before they are inserted into the primary num-tiles
         html.Div(
             id='num-tiles-2',
             style={'display': 'none'},
             **{'data-num-tiles': 1}),
         html.Div(
             id='num-tiles-3',
+            style={'display': 'none'},
+            **{'data-num-tiles': 1}),
+        html.Div(
+            id='num-tiles-4',
             style={'display': 'none'},
             **{'data-num-tiles': 1}),
         # memory locations for tabs
@@ -440,7 +492,7 @@ def get_customize_content(tile, graph_type, graph_menu):
 
 
 # create default tile
-def get_tile(tile):
+def get_tile(tile, tile_keys=None):
     """
     :param tile: Index of the created tile.
     :return: New tile with index values matching the specified tile index.
@@ -455,7 +507,7 @@ def get_tile(tile):
                 dcc.Input(
                     id={'type': 'tile-title', 'index': tile},
                     placeholder=get_label('Enter Graph Title'),
-                    value='',
+                    value=tile_keys['Tile Title'] if tile_keys else '',
                     className='tile-title'),
                 html.Button(
                     [get_label('View')],
@@ -476,7 +528,7 @@ def get_tile(tile):
                     id={'type': 'tile-data', 'index': tile},
                     className='tile-nav tile-nav--data'),
                 html.I(
-                    className='fa fa-link',
+                    className=tile_keys['Link'] if tile_keys else 'fa fa-link',
                     id={'type': 'tile-link', 'index': tile},
                     style={'position': 'relative'})],
                 style={'margin-right': '25px'}),
@@ -494,11 +546,10 @@ def get_tile(tile):
                         id={'type': 'graph_display', 'index': tile},
                         className='fill-container')]),
             html.Div(
-                get_customize_content(tile=tile, graph_type='Line',
-                                      graph_menu=get_line_graph_menu(tile, X_AXIS_OPTIONS[0],
-                                                                     LOADED_DFS[DATA_SETS[0]].DATA_OPTIONS[0],
-                                                                     LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0],
-                                                                     DATA_SETS[0])),
+                tile_keys['Customize Content'] if tile_keys else get_customize_content(
+                    tile=tile, graph_type='Line', graph_menu=get_line_graph_menu(
+                        tile, X_AXIS_OPTIONS[0], LOADED_DFS[DATA_SETS[0]].DATA_OPTIONS[0],
+                        LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0], DATA_SETS[0])),
                 style=CUSTOMIZE_CONTENT_HIDE,
                 id={'type': 'tile-customize-content', 'index': tile},
                 className='customize-content'),
@@ -558,7 +609,7 @@ def get_tile(tile):
 
 
 # arrange tiles on the page for 1-4 tiles
-def get_tile_layout(num_tiles, input_tiles):
+def get_tile_layout(num_tiles, input_tiles, tile_keys=None):
     """
     :param num_tiles: Desired number of tiles to display.
     :param input_tiles: List of children of existing tiles.
@@ -579,6 +630,8 @@ def get_tile_layout(num_tiles, input_tiles):
                     children=input_tiles[0],
                     className='tile-container',
                     id={'type': 'tile', 'index': 0}, style={'z-index': '0'})]
+        elif tile_keys:
+            tile[0] = get_tile(0, tile_keys[0])
         else:
             tile[0] = get_tile(0)
         children = [
@@ -601,6 +654,9 @@ def get_tile_layout(num_tiles, input_tiles):
                         style={'z-index': '{}'.replace("{}", str(i))})]
             for i in range(len(input_tiles), num_tiles):
                 tile[i] = get_tile(i)
+        elif tile_keys:
+            for i in range(num_tiles):
+                tile[i] = get_tile(i, tile_keys[i])
         else:
             for i in range(num_tiles):
                 tile[i] = get_tile(i)
@@ -628,6 +684,9 @@ def get_tile_layout(num_tiles, input_tiles):
                         style={'z-index': '{}'.replace("{}", str(i))})]
             for i in range(len(input_tiles), num_tiles):
                 tile[i] = get_tile(i)
+        elif tile_keys:
+            for i in range(num_tiles):
+                tile[i] = get_tile(i, tile_keys[i])
         else:
             for i in range(num_tiles):
                 tile[i] = get_tile(i)
@@ -660,6 +719,9 @@ def get_tile_layout(num_tiles, input_tiles):
                         style={'z-index': '{}'.replace("{}", str(i))})]
             for i in range(len(input_tiles), num_tiles):
                 tile[i] = get_tile(i)
+        elif tile_keys:
+            for i in range(num_tiles):
+                tile[i] = get_tile(i, tile_keys[i])
         else:
             for i in range(num_tiles):
                 tile[i] = get_tile(i)

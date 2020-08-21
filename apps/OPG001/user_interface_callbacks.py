@@ -20,7 +20,7 @@ from urllib.parse import parse_qsl
 # Internal Packages
 from apps.OPG001.layouts import get_line_graph_menu, get_bar_graph_menu, get_scatter_graph_menu, get_table_graph_menu, \
     get_tile_layout, change_index, get_box_plot_menu, get_default_tab_content, get_layout_dashboard, get_layout_graph,\
-    get_data_menu, get_customize_content
+    get_data_menu, get_customize_content, get_all_data_menus, get_div_body
 from apps.OPG001.app import app
 from apps.OPG001.data import VIEW_CONTENT_HIDE, VIEW_CONTENT_SHOW, CUSTOMIZE_CONTENT_HIDE, CUSTOMIZE_CONTENT_SHOW, \
     DATA_CONTENT_HIDE, DATA_CONTENT_SHOW, get_label, LAYOUT_CONTENT_SHOW, \
@@ -275,14 +275,25 @@ def _change_tab(tab_clicks, tab_close_clicks, _tab_add_nclicks,
 @app.callback(
     Output('num-tiles', 'data-num-tiles'),
     [Input('num-tiles-2', 'data-num-tiles'),
-     Input('num-tiles-3', 'data-num-tiles')]
+     Input('num-tiles-3', 'data-num-tiles'),
+     Input('num-tiles-4', 'data-num-tiles')]
 )
-def _update_num_tiles(input1, input2):
+def _update_num_tiles(input1, input2, input3):
+
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
+    if changed_id == '.':
+        raise PreventUpdate
+
     if 'num-tiles-2' in changed_id:
         result = input1
-    else:
+
+    elif 'num-tiles-3' in changed_id:
         result = input2
+
+    else:
+        result = input3
+
     return result
 
 
@@ -1027,17 +1038,63 @@ def load_graph_menu(graph_type, tile, df_name, args_list):
     return graph_menu
 
 
+@app.callback(
+    [Output({'type': 'start-year-input', 'index': MATCH}, 'name'),
+     Output({'type': 'start-year-input', 'index': MATCH}, 'value'),
+     Output({'type': 'end-year-input', 'index': MATCH}, 'value'),
+     Output({'type': 'start-secondary-input', 'index': MATCH}, 'value'),
+     Output({'type': 'end-secondary-input', 'index': MATCH}, 'value')],
+    [Input({'type': 'select-range-trigger', 'index': MATCH}, 'data-tile-tab'),
+     Input({'type': 'select-range-trigger', 'index': MATCH}, 'data-dashboard-tab')],
+    [State({'type': 'select-range-trigger', 'index': MATCH}, 'data-tile-start_year'),
+     State({'type': 'select-range-trigger', 'index': MATCH}, 'data-tile-end_year'),
+     State({'type': 'select-range-trigger', 'index': MATCH}, 'data-tile-start_secondary'),
+     State({'type': 'select-range-trigger', 'index': MATCH}, 'data-tile-end_secondary'),
+     State({'type': 'select-range-trigger', 'index': MATCH}, 'data-dashboard-start_year'),
+     State({'type': 'select-range-trigger', 'index': MATCH}, 'data-dashboard-end_year'),
+     State({'type': 'select-range-trigger', 'index': MATCH}, 'data-dashboard-start_secondary'),
+     State({'type': 'select-range-trigger', 'index': MATCH}, 'data-dashboard-end_secondary')]
+)
+def load_select_range_inputs(tile_tab, dashboard_tab, tile_start_year, tile_end_year, tile_start_secondary,
+                             tile_end_secondary, dashboard_start_year, dashboard_end_year, dashboard_start_secondary,
+                             dashboard_end_secondary):
+
+    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
+    if changed_id == '.':
+        raise PreventUpdate
+
+    # if loading type is tile
+    if 'data-tile-tab' in changed_id:
+        date_tab = tile_tab
+        start_year = tile_start_year
+        end_year = tile_end_year
+        start_secondary = tile_start_secondary
+        end_secondary = tile_end_secondary
+
+    # else, loading type is dashboard
+    else:
+        date_tab = dashboard_tab
+        start_year = dashboard_start_year
+        end_year = dashboard_end_year
+        start_secondary = dashboard_start_secondary
+        end_secondary = dashboard_end_secondary
+
+    return date_tab, start_year, end_year, start_secondary, end_secondary
+
+
+
 # load tile layout
 @app.callback(
     [Output({'type': 'tile-title', 'index': MATCH}, 'value'),
      Output({'type': 'tile-customize-content', 'index': MATCH}, 'children'),
      Output({'type': 'data-tile-inner', 'index': MATCH}, 'children'),
      Output({'type': 'reset-selected-layout', 'index': MATCH}, 'data-'),
-     Output({'type': 'start-year-input', 'index': MATCH}, 'name'),
-     Output({'type': 'start-year-input', 'index': MATCH}, 'value'),
-     Output({'type': 'end-year-input', 'index': MATCH}, 'value'),
-     Output({'type': 'start-secondary-input', 'index': MATCH}, 'value'),
-     Output({'type': 'end-secondary-input', 'index': MATCH}, 'value')],
+     Output({'type': 'select-range-trigger', 'index': MATCH}, 'data-tile-tab'),
+     Output({'type': 'select-range-trigger', 'index': MATCH}, 'data-tile-start_year'),
+     Output({'type': 'select-range-trigger', 'index': MATCH}, 'data-tile-end_year'),
+     Output({'type': 'select-range-trigger', 'index': MATCH}, 'data-tile-start_secondary'),
+     Output({'type': 'select-range-trigger', 'index': MATCH}, 'data-tile-end_secondary')],
     [Input({'type': 'select-layout-dropdown', 'index': MATCH}, 'value')])
 def _load_tile_layout(selected_layout):
 
@@ -1115,55 +1172,64 @@ def _reset_selected_layout(trigger):
 # load dashboard layout
 @app.callback(
     # tile content
-    [Output('div-body-inner', 'children'),
+    [Output('div-body-wrapper', 'children'),
+     # data menu contents
+     Output('dashboard-loading-data-menus', 'children'),
      # data tile 0
-     Output({'type': 'data-tile-inner-dashboard', 'index': 0}, 'children'),
-     Output({'type': 'start-year-input', 'index': 0}, 'name'),
-     Output({'type': 'start-year-input', 'index': 0}, 'value'),
-     Output({'type': 'end-year-input', 'index': 0}, 'value'),
-     Output({'type': 'start-secondary-input', 'index': 0}, 'value'),
-     Output({'type': 'end-secondary-input', 'index': 0}, 'value'),
+     Output({'type': 'select-range-trigger', 'index': 0}, 'data-dashboard-tab'),
+     Output({'type': 'select-range-trigger', 'index': 0}, 'data-dashboard-start_year'),
+     Output({'type': 'select-range-trigger', 'index': 0}, 'data-dashboard-end_year'),
+     Output({'type': 'select-range-trigger', 'index': 0}, 'data-dashboard-start_secondary'),
+     Output({'type': 'select-range-trigger', 'index': 0}, 'data-dashboard-end_secondary'),
      # data tile 1
-     Output({'type': 'data-tile-inner-dashboard', 'index': 1}, 'children'),
-     Output({'type': 'start-year-input', 'index': 1}, 'name'),
-     Output({'type': 'start-year-input', 'index': 1}, 'value'),
-     Output({'type': 'end-year-input', 'index': 1}, 'value'),
-     Output({'type': 'start-secondary-input', 'index': 1}, 'value'),
-     Output({'type': 'end-secondary-input', 'index': 1}, 'value'),
+     Output({'type': 'select-range-trigger', 'index': 1}, 'data-dashboard-tab'),
+     Output({'type': 'select-range-trigger', 'index': 1}, 'data-dashboard-start_year'),
+     Output({'type': 'select-range-trigger', 'index': 1}, 'data-dashboard-end_year'),
+     Output({'type': 'select-range-trigger', 'index': 1}, 'data-dashboard-start_secondary'),
+     Output({'type': 'select-range-trigger', 'index': 1}, 'data-dashboard-end_secondary'),
      # data tile 2
-     Output({'type': 'data-tile-inner-dashboard', 'index': 2}, 'children'),
-     Output({'type': 'start-year-input', 'index': 2}, 'name'),
-     Output({'type': 'start-year-input', 'index': 2}, 'value'),
-     Output({'type': 'end-year-input', 'index': 2}, 'value'),
-     Output({'type': 'start-secondary-input', 'index': 2}, 'value'),
-     Output({'type': 'end-secondary-input', 'index': 2}, 'value'),
+     Output({'type': 'select-range-trigger', 'index': 2}, 'data-dashboard-tab'),
+     Output({'type': 'select-range-trigger', 'index': 2}, 'data-dashboard-start_year'),
+     Output({'type': 'select-range-trigger', 'index': 2}, 'data-dashboard-end_year'),
+     Output({'type': 'select-range-trigger', 'index': 2}, 'data-dashboard-start_secondary'),
+     Output({'type': 'select-range-trigger', 'index': 2}, 'data-dashboard-end_secondary'),
      # data tile 3
-     Output({'type': 'data-tile-inner-dashboard', 'index': 3}, 'children'),
-     Output({'type': 'start-year-input', 'index': 3}, 'name'),
-     Output({'type': 'start-year-input', 'index': 3}, 'value'),
-     Output({'type': 'end-year-input', 'index': 3}, 'value'),
-     Output({'type': 'start-secondary-input', 'index': 3}, 'value'),
-     Output({'type': 'end-secondary-input', 'index': 3}, 'value'),
+     Output({'type': 'select-range-trigger', 'index': 3}, 'data-dashboard-tab'),
+     Output({'type': 'select-range-trigger', 'index': 3}, 'data-dashboard-start_year'),
+     Output({'type': 'select-range-trigger', 'index': 3}, 'data-dashboard-end_year'),
+     Output({'type': 'select-range-trigger', 'index': 3}, 'data-dashboard-start_secondary'),
+     Output({'type': 'select-range-trigger', 'index': 3}, 'data-dashboard-end_secondary'),
      # data tile 4
-     Output({'type': 'data-tile-inner-dashboard', 'index': 4}, 'children'),
-     Output({'type': 'start-year-input', 'index': 4}, 'name'),
-     Output({'type': 'start-year-input', 'index': 4}, 'value'),
-     Output({'type': 'end-year-input', 'index': 4}, 'value'),
-     Output({'type': 'start-secondary-input', 'index': 4}, 'value'),
-     Output({'type': 'end-secondary-input', 'index': 4}, 'value'),
+     Output({'type': 'select-range-trigger', 'index': 4}, 'data-dashboard-tab'),
+     Output({'type': 'select-range-trigger', 'index': 4}, 'data-dashboard-start_year'),
+     Output({'type': 'select-range-trigger', 'index': 4}, 'data-dashboard-end_year'),
+     Output({'type': 'select-range-trigger', 'index': 4}, 'data-dashboard-start_secondary'),
+     Output({'type': 'select-range-trigger', 'index': 4}, 'data-dashboard-end_secondary'),
      # num tiles update
      Output('num-tiles-4', 'data-num-tiles')],
-    [Input('selected-dashboard', 'value')]
+    [Input('saved-dashboards', 'value')]
 )
 def _load_dashboard_layout(selected_dashboard):
 
-    if [p['prop_id'] for p in dash.callback_context.triggered][0] == '.':
+    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
+    if changed_id == '.':
         raise PreventUpdate
 
     #  --------- create tile layout ---------
 
     tile_keys = []
-    dms = [no_update] * 5
+    dms = [{'Content': None, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
+            'Start Secondary': no_update, 'End Secondary': no_update},
+           {'Content': None, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
+            'Start Secondary': no_update, 'End Secondary': no_update},
+           {'Content': None, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
+            'Start Secondary': no_update, 'End Secondary': no_update},
+           {'Content': None, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
+            'Start Secondary': no_update, 'End Secondary': no_update},
+           {'Content': None, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
+            'Start Secondary': no_update, 'End Secondary': no_update}]
+
     num_tiles = 0
 
     for dict_key, dict_value in saved_dashboards[selected_dashboard].items():
@@ -1191,9 +1257,8 @@ def _load_dashboard_layout(selected_dashboard):
                 num_periods = dict_value['Data Content']['Num Periods']
                 period_type = dict_value['Data Content']['Period Type']
 
-                dms[tile] = {}
                 dms[tile]['Content'] = get_data_menu(
-                    tile=tile, df_name=df_name, mode='dashboard-loading', hierarchy_toggle=hierarchy_toggle,
+                    tile=tile, df_name=df_name, mode='Default', hierarchy_toggle=hierarchy_toggle,
                     level_value=level_value, hierarchy_button_path=hierarchy_button_path,
                     graph_all_toggle=graph_all_toggle, fiscal_toggle=fiscal_toggle, input_method=timeframe,
                     num_periods=num_periods, period_type=period_type)
@@ -1215,13 +1280,13 @@ def _load_dashboard_layout(selected_dashboard):
 
             else:
 
-                df_name = save_dashboard[selected_dashboard]['Master Data']['Data Set']
+                df_name = saved_dashboards[selected_dashboard]['Master Data']['Data Set']
 
             graph_menu = load_graph_menu(graph_type=graph_type, tile=tile, df_name=df_name, args_list=args_list)
 
             customize_content = get_customize_content(tile=tile, graph_type=graph_type, graph_menu=graph_menu)
 
-            tile_key = [tile_title, link_state, customize_content]
+            tile_key = {'Tile Title': tile_title, 'Link': link_state, 'Customize Content': customize_content}
             tile_keys.append(tile_key)
 
         elif dict_key == 'Master Data':
@@ -1236,9 +1301,8 @@ def _load_dashboard_layout(selected_dashboard):
             num_periods = dict_value['Num Periods']
             period_type = dict_value['Period Type']
 
-            dms[4] = {}
             dms[4]['Content'] = get_data_menu(
-                tile=4, df_name=df_name, mode='dashboard-loading', hierarchy_toggle=hierarchy_toggle,
+                tile=4, df_name=df_name, mode='Default', hierarchy_toggle=hierarchy_toggle,
                 level_value=level_value, hierarchy_button_path=hierarchy_button_path,
                 graph_all_toggle=graph_all_toggle, fiscal_toggle=fiscal_toggle, input_method=timeframe,
                 num_periods=num_periods, period_type=period_type)
@@ -1258,24 +1322,23 @@ def _load_dashboard_layout(selected_dashboard):
             dms[4]['Start Secondary'] = start_secondary
             dms[4]['End Secondary'] = end_secondary
 
-    children = get_tile_layout(num_tiles=num_tiles, input_tiles=None, mode='dashboard-loading', tile_keys=tile_keys)
+    children = get_div_body(num_tiles=num_tiles, input_tiles=None, tile_keys=tile_keys)
 
+    data_menus = get_all_data_menus(menus=[i['Content'] for i in dms])
+    print(data_menus)
     return (children,
 
-            dms[0]['Content'], dms[0]['Tab'], dms[0]['Start Year'], dms[0]['End Year'],
-            dms[0]['Start Secondary'], dms[0]['End Secondary'],
+            data_menus,
 
-            dms[1]['Content'], dms[1]['Tab'], dms[1]['Start Year'], dms[1]['End Year'],
-            dms[1]['Start Secondary'], dms[1]['End Secondary'],
+            dms[0]['Tab'], dms[0]['Start Year'], dms[0]['End Year'], dms[0]['Start Secondary'], dms[0]['End Secondary'],
 
-            dms[2]['Content'], dms[2]['Tab'], dms[2]['Start Year'], dms[2]['End Year'],
-            dms[2]['Start Secondary'], dms[2]['End Secondary'],
+            dms[1]['Tab'], dms[1]['Start Year'], dms[1]['End Year'], dms[1]['Start Secondary'], dms[1]['End Secondary'],
 
-            dms[3]['Content'], dms[3]['Tab'], dms[3]['Start Year'], dms[3]['End Year'],
-            dms[3]['Start Secondary'], dms[3]['End Secondary'],
+            dms[2]['Tab'], dms[2]['Start Year'], dms[2]['End Year'], dms[2]['Start Secondary'], dms[2]['End Secondary'],
 
-            dms[4]['Content'], dms[4]['Tab'], dms[4]['Start Year'], dms[4]['End Year'],
-            dms[4]['Start Secondary'], dms[4]['End Secondary'],
+            dms[3]['Tab'], dms[3]['Start Year'], dms[3]['End Year'], dms[3]['Start Secondary'], dms[3]['End Secondary'],
+
+            dms[4]['Tab'], dms[4]['Start Year'], dms[4]['End Year'], dms[4]['Start Secondary'], dms[4]['End Secondary'],
 
             num_tiles)
 
