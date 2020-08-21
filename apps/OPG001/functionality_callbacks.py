@@ -52,8 +52,6 @@ for x in range(4):
          # View menu inputs
          Input({'type': 'tile-view', 'index': x}, 'className'),
          Input({'type': 'tile-title', 'index': x}, 'value'),
-         # Link state
-         Input({'type': 'tile-link', 'index': x}, 'className'),
          # Tile date picker inputs
          Input({'type': 'date-picker-trigger', 'index': x}, 'data-boolean'),
          Input({'type': 'num-periods', 'index': x}, 'value'),
@@ -94,9 +92,11 @@ for x in range(4):
          State({'type': 'data-set', 'index': 4}, 'value'),
          # Customize menu states
          State({'type': 'args-value: {}'.replace("{}", str(x)), 'index': ALL}, 'value'),
-         State({'type': 'graph-type-dropdown', 'index': x}, 'value')]
+         State({'type': 'graph-type-dropdown', 'index': x}, 'value'),
+         # Link state
+         State({'type': 'tile-link', 'index': x}, 'className')]
     )
-    def _update_graph(df_trigger, view_state, tile_title, link_state, _datepicker_trigger,
+    def _update_graph(df_trigger, view_state, tile_title, _datepicker_trigger,
                       num_periods, period_type, _master_datepicker_trigger, master_num_periods,
                       master_period_type, hierarchy_toggle, hierarchy_level_dropdown, hierarchy_graph_children,
                       state_of_display, master_state_of_display, master_hierarchy_toggle,
@@ -104,7 +104,7 @@ for x in range(4):
                       fiscal_toggle, start_year, end_year, start_secondary, end_secondary, master_secondary_type,
                       master_timeframe, master_fiscal_toggle, master_start_year, master_end_year,
                       master_start_secondary, master_end_secondary, graph_display, df_name, master_df_name,
-                      arg_value, graph_type):
+                      arg_value, graph_type, link_state):
 
         changed_id = [i['prop_id'] for i in dash.callback_context.triggered][0]
 
