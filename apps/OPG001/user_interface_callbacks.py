@@ -392,7 +392,8 @@ for x in range(0, 4):
 for x in range(4):
     @app.callback(
         [Output({'type': 'div-graph-options', 'index': x}, 'children'),
-         Output({'type': 'update-graph-trigger', 'index': x}, 'data-')],
+         Output({'type': 'update-graph-trigger', 'index': x}, 'data-graph_trigger'),
+         Output({'type': 'update-graph-trigger', 'index': x}, 'data-table_trigger')],
         [Input({'type': 'graph-menu-trigger', 'index': x}, 'data-'),
          Input({'type': 'graph-type-dropdown', 'index': x}, 'value'),
          Input({'type': 'tile-link', 'index': x}, 'className')],
@@ -400,7 +401,7 @@ for x in range(4):
          State({'type': 'data-set', 'index': x}, 'value'),
          State({'type': 'data-set', 'index': 4}, 'value')]
     )
-    def _update_graph_menu(df_trigger, selected_graph_type, link_state, graph_options_state, df_name, master_df_name):
+    def _update_graph_menu(gm_trigger, selected_graph_type, link_state, graph_options_state, df_name, master_df_name):
         """
         :param selected_graph_type: Selected graph type, ie. 'bar', 'line', etc.
         :param graph_options_state: State of the current graph options div
@@ -415,7 +416,11 @@ for x in range(4):
 
         # if link state from unlinked --> linked and the data set has not changed, don't update menu, still update graph
         if '"type":"tile-link"}.className' in changed_id and link_state == 'fa fa-link' and df_name == master_df_name:
-            return no_update, 1
+            return no_update, 1, no_update
+
+        # if graph menu trigger has value 'tile closed' then a tile was closed, don't update menu, still update table
+        if 'graph-menu-trigger"}.data-' in changed_id and gm_trigger == 'tile closed':
+            return no_update, no_update, 1
 
         # if changed id == '.' and the graph menu already exists, prevent update
         if changed_id == '.' and graph_options_state:
@@ -455,7 +460,7 @@ for x in range(4):
         else:
             update_graph_trigger = no_update
 
-        return menu, update_graph_trigger
+        return menu, update_graph_trigger, no_update
 
 
 # ************************************************DATA SIDE-MENU******************************************************
@@ -551,6 +556,8 @@ def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_click
 
     # if 'tile-closed-trigger' requested
     elif 'tile-closed-trigger.data-' == changed_id:
+        # trigger graph-menu-trigger
+        graph_triggers[int(closed_tile)] = 'tile closed'
         # shuffle data tiles
         data_copy = copy.deepcopy(data_states)
         flag = False

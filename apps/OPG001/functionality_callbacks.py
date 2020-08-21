@@ -48,7 +48,7 @@ for x in range(4):
     @app.callback(
         Output({'type': 'graph_display', 'index': x}, 'children'),
         # Update graph trigger
-        [Input({'type': 'update-graph-trigger', 'index': x}, 'data-'),
+        [Input({'type': 'update-graph-trigger', 'index': x}, 'data-graph_trigger'),
          # View menu inputs
          Input({'type': 'tile-view', 'index': x}, 'className'),
          Input({'type': 'tile-title', 'index': x}, 'value'),
@@ -536,7 +536,9 @@ for x in range(4):
          Input({'type': 'datatable', 'index': x}, 'sort_by'),
          Input({'type': 'datatable', 'index': x}, 'filter_query'),
          # update graph trigger
-         Input({'type': 'update-graph-trigger', 'index': x}, 'data-')],
+         Input({'type': 'update-graph-trigger', 'index': x}, 'data-graph_trigger'),
+         # update table trigger
+         Input({'type': 'update-graph-trigger', 'index': x}, 'data-table_trigger')],
         # Link state
         [State({'type': 'tile-link', 'index': x}, 'className'),
          # Data set state
@@ -556,7 +558,6 @@ for x in range(4):
          State({'type': 'hierarchy_level_dropdown', 'index': x}, 'value'),
          State({'type': 'hierarchy_display_button', 'index': x}, 'children'),
          State({'type': 'graph_children_toggle', 'index': x}, 'value'),
-         State({'type': 'args-value: {}'.replace("{}", str(x)), 'index': ALL}, 'value'),
          # Date picker states for master data menu
          State({'type': 'start-year-input', 'index': 4}, 'name'),
          State({'type': 'radio-timeframe', 'index': 4}, 'value'),
@@ -575,12 +576,12 @@ for x in range(4):
          # Master Data set
          State({'type': 'data-set', 'index': 4}, 'value')]
     )
-    def _update_table(page_current, page_size, sort_by, filter, trigger, link_state, df_name, secondary_type, timeframe,
-                      fiscal_toggle, start_year, end_year, start_secondary, end_secondary, num_periods, period_type,
-                      hierarchy_toggle, hierarchy_level_dropdown, state_of_display, hierarchy_graph_children, arg_value,
-                      master_secondary_type, master_timeframe, master_fiscal_toggle, master_start_year,
-                      master_end_year, master_start_secondary, master_end_secondary, master_num_periods,
-                      master_period_type, master_hierarchy_toggle, master_hierarchy_level_dropdown,
+    def _update_table(page_current, page_size, sort_by, filter, graph_trigger, table_trigger, link_state, df_name,
+                      secondary_type, timeframe, fiscal_toggle, start_year, end_year, start_secondary, end_secondary,
+                      num_periods, period_type, hierarchy_toggle, hierarchy_level_dropdown, state_of_display,
+                      hierarchy_graph_children, master_secondary_type, master_timeframe, master_fiscal_toggle,
+                      master_start_year, master_end_year, master_start_secondary, master_end_secondary,
+                      master_num_periods, master_period_type, master_hierarchy_toggle, master_hierarchy_level_dropdown,
                       master_state_of_display, master_hierarchy_graph_children, master_df_name):
 
         if link_state == 'fa fa-link':
