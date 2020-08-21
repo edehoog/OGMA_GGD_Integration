@@ -301,29 +301,22 @@ def get_layout_dashboard():
                     id='button-new-wrapper'),
                 html.Div(id='save-message-dashboard',
                          style={'display': 'inline-block', 'padding-left': '25px', 'float': 'right'}),
-                html.Div(id='delete-dashboard-div',
-                         children=[
-                             dcc.Dropdown(id='delete-dashboard',
-                                          options=[{'label': key, 'value': key} for key in saved_dashboards],
-                                          clearable=False,
-                                          style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box',
-                                                 'height': '35px'},
-                                          value='',
-                                          placeholder=get_label('Delete a dashboard layout...'))
-                         ], style={'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'}),
-                html.Div(id='saved-dashboards-div',
-                         children=[
-                             dcc.Dropdown(id='saved-dashboards',
-                                          options=[{
-                                              'label': key, 'value': key} for key in saved_dashboards
-                                          ],
-                                          clearable=False,
-                                          style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box',
-                                                 'height': '35px'},
-                                          value='',
-                                          placeholder='Select a saved dashboard',  # need to add a label
-                                          )
-                         ],  style={'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'}),
+                dcc.Dropdown(
+                    id='delete-dashboard',
+                    options=[{'label': key, 'value': key} for key in saved_dashboards],
+                    clearable=False,
+                    style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box', 'height': '35px',
+                           'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'},
+                    value='',
+                    placeholder=get_label('Delete a dashboard layout...')),
+                dcc.Dropdown(
+                    id='saved-dashboards',
+                    options=[{'label': key, 'value': key} for key in saved_dashboards],
+                    clearable=False,
+                    style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box', 'height': '35px',
+                           'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'},
+                    value='',
+                    placeholder='Select a saved dashboard'), # TODO: translate
                 html.Button(
                     className='master-nav',
                     n_clicks=1,

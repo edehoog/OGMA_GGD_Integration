@@ -58,40 +58,29 @@ def save_dashboard_state(name, attributes):
 
 
 # maps the tile with its attributes
-def get_dashboard_attributes(elements_to_save, tile_data):
+def get_dashboard_attributes(elements_to_save):
     """
     :param tile_data: all of the data for the tiles in view when the dashboard is saved
     :param elements_to_save: list storing all of the meta data for each tile in the dashboard
     :return: returns a dictionary with the meta data for each tile in the dashboard
     """
     if len(elements_to_save) == 1:
-        attributes = {'tile-0': elements_to_save[0],
-                      'tile-1': None,
-                      'tile-2': None,
-                      'tile-3': None,
-                      'tile-data': tile_data
-                      }
+        attributes = {'tile-0': elements_to_save[0]}
+
     elif len(elements_to_save) == 2:
         attributes = {'tile-0': elements_to_save[0],
-                      'tile-1': elements_to_save[1],
-                      'tile-2': None,
-                      'tile-3': None,
-                      'tile-data': tile_data
-                      }
+                      'tile-1': elements_to_save[1]}
+
     elif len(elements_to_save) == 3:
         attributes = {'tile-0': elements_to_save[0],
                       'tile-1': elements_to_save[1],
-                      'tile-2': elements_to_save[2],
-                      'tile-3': None,
-                      'tile-data': tile_data
-                      }
+                      'tile-2': elements_to_save[2]}
+
     else:
         attributes = {'tile-0': elements_to_save[0],
                       'tile-1': elements_to_save[1],
                       'tile-2': elements_to_save[2],
-                      'tile-3': elements_to_save[3],
-                      'tile-data': tile_data
-                      }
+                      'tile-3': elements_to_save[3]}
 
     return attributes
 
