@@ -403,8 +403,8 @@ for x in range(0, 4):
 for x in range(4):
     @app.callback(
         [Output({'type': 'div-graph-options', 'index': x}, 'children'),
-         Output({'type': 'update-graph-trigger', 'index': x}, 'data-graph_trigger'),
-         Output({'type': 'update-graph-trigger', 'index': x}, 'data-table_trigger')],
+         Output({'type': 'update-graph-trigger', 'index': x}, 'data-graph_menu_trigger'),
+         Output({'type': 'update-graph-trigger', 'index': x}, 'data-graph_menu_table_trigger')],
         [Input({'type': 'graph-menu-trigger', 'index': x}, 'data-'),
          Input({'type': 'graph-type-dropdown', 'index': x}, 'value'),
          Input({'type': 'tile-link', 'index': x}, 'className')],
@@ -1338,6 +1338,7 @@ def _load_dashboard_layout(selected_dashboard):
     #  --------- create tile layout ---------
 
     tile_keys = []
+
     dms = [{'Content': None, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
             'Start Secondary': no_update, 'End Secondary': no_update},
            {'Content': None, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
@@ -1388,6 +1389,7 @@ def _load_dashboard_layout(selected_dashboard):
                     end_year = dict_value['Data Content']['End Year']
                     start_secondary = dict_value['Data Content']['Start Secondary']
                     end_secondary = dict_value['Data Content']['End Secondary']
+
                 else:
                     date_tab = start_year = end_year = start_secondary = end_secondary = no_update
 

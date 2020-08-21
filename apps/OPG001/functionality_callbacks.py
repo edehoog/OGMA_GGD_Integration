@@ -47,8 +47,8 @@ from apps.OPG001.saving_functions import saved_layouts
 for x in range(4):
     @app.callback(
         Output({'type': 'graph_display', 'index': x}, 'children'),
-        # Update graph trigger
-        [Input({'type': 'update-graph-trigger', 'index': x}, 'data-graph_trigger'),
+        # Graph menu update graph trigger
+        [Input({'type': 'update-graph-trigger', 'index': x}, 'data-graph_menu_trigger'),
          # View menu inputs
          Input({'type': 'tile-view', 'index': x}, 'className'),
          Input({'type': 'tile-title', 'index': x}, 'value'),
@@ -536,9 +536,9 @@ for x in range(4):
          Input({'type': 'datatable', 'index': x}, 'sort_by'),
          Input({'type': 'datatable', 'index': x}, 'filter_query'),
          # update graph trigger
-         Input({'type': 'update-graph-trigger', 'index': x}, 'data-graph_trigger'),
+         Input({'type': 'update-graph-trigger', 'index': x}, 'data-graph_menu_trigger'),
          # update table trigger
-         Input({'type': 'update-graph-trigger', 'index': x}, 'data-table_trigger')],
+         Input({'type': 'update-graph-trigger', 'index': x}, 'data-graph_menu_table_trigger')],
         # Link state
         [State({'type': 'tile-link', 'index': x}, 'className'),
          # Data set state
