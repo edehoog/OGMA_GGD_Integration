@@ -1391,7 +1391,8 @@ def _load_dashboard_layout(selected_dashboard):
                     end_secondary = dict_value['Data Content']['End Secondary']
 
                 else:
-                    date_tab = start_year = end_year = start_secondary = end_secondary = no_update
+                    start_year = end_year = start_secondary = end_secondary = no_update
+                    date_tab = ''
 
                 dms[tile]['Tab'] = date_tab
                 dms[tile]['Start Year'] = start_year
@@ -1402,6 +1403,8 @@ def _load_dashboard_layout(selected_dashboard):
             else:
 
                 df_name = saved_dashboards[selected_dashboard]['Master Data']['Data Set']
+                if saved_dashboards[selected_dashboard]['Master Data']['Timeframe'] != 'select-range':
+                    dms[tile]['Tab'] = ''
 
             graph_menu = load_graph_menu(graph_type=graph_type, tile=tile, df_name=df_name, args_list=args_list)
 
