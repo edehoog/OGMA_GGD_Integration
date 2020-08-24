@@ -26,8 +26,7 @@ from apps.OPG001.data import VIEW_CONTENT_HIDE, VIEW_CONTENT_SHOW, CUSTOMIZE_CON
     DATA_CONTENT_HIDE, DATA_CONTENT_SHOW, get_label, LAYOUT_CONTENT_SHOW, \
     LAYOUT_CONTENT_HIDE, X_AXIS_OPTIONS, LOADED_DFS, BAR_X_AXIS_OPTIONS
 from apps.OPG001.saving_functions import saved_layouts, delete_layout, save_layout_state, save_layout_to_file, \
-    save_layout_to_db, saved_dashboards, save_dashboard_state, save_dashboard_to_file, delete_dashboard, \
-    get_dashboard_attributes
+    save_layout_to_db, saved_dashboards, save_dashboard_state, save_dashboard_to_file, delete_dashboard
 
 
 # Contents:
