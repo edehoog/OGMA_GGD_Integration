@@ -314,6 +314,12 @@ def get_layout_dashboard():
                     id='button-new-wrapper'),
                 html.Div(id='save-message-dashboard',
                          style={'display': 'inline-block', 'padding-left': '25px', 'float': 'right'}),
+                html.Button(
+                    className='master-nav',
+                    n_clicks=1,
+                    children=get_label('Confirm Delete'),
+                    style={'display': 'inline-block', 'float': 'right', 'width': 'auto'},
+                    id='confirm-delete-dashboard'),
                 dcc.Dropdown(
                     id='delete-dashboard',
                     options=[{'label': key, 'value': key} for key in saved_dashboards],

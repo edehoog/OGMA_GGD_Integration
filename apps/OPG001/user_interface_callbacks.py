@@ -873,11 +873,14 @@ def _save_tile(options):
 @app.callback(
     [Output('save-message-dashboard', 'children'),
      Output('delete-dashboard', 'options'),   # TODO : reset delete dashboard dropdown value to '' (add confirm button)
-     Output('saved-dashboards', 'options')],
+     Output('saved-dashboards', 'options'),
+     Output('delete-dashboard', 'value')],
     [Input('button-save-dashboard', 'n_clicks'),
-     Input('delete-dashboard', 'value')],
-    # dashboard info
-    [State('dashboard-title', 'value'),
+     Input('confirm-delete-dashboard', 'n_clicks')],
+    # title of dashboard requested to be deleted
+    [State('delete-dashboard', 'value'),
+     # dashboard info
+     State('dashboard-title', 'value'),
      # tile info
      State({'type': 'tile-title', 'index': ALL}, 'value'),
      State({'type': 'tile-link', 'index': ALL}, 'className'),
@@ -971,7 +974,7 @@ def _save_tile(options):
      State({'type': 'start-year-input', 'index': 3}, 'name'),
      State({'type': 'start-year-input', 'index': 4}, 'name')]
 )
-def save_dashboard(save_clicks, remove_dashboard, dashboard_title, tile_titles, links, graph_types,
+def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title, tile_titles, links, graph_types,
                    args_list_0, args_list_1, args_list_2, args_list_3,
                    df_name_0, df_name_1, df_name_2, df_name_3, df_name4,
                    start_year_0, start_year_1, start_year_2, start_year_3, start_year_4,
@@ -1001,6 +1004,9 @@ def save_dashboard(save_clicks, remove_dashboard, dashboard_title, tile_titles, 
 
         elif len(links) == 0:
             raise PreventUpdate # TODO
+
+        elif dashboard_title in saved_dashboards:
+            raise PreventUpdate # TODO: fix
 
         else:
 
@@ -1111,20 +1117,19 @@ def save_dashboard(save_clicks, remove_dashboard, dashboard_title, tile_titles, 
 
             save_message = get_label('You have saved the dashboard')
 
-    # else, 'delete-dashboard' requested
+        delete_dropdown_val = no_update
+
+    # else, 'confirm-delete-dashboard' requested
     else:
 
-        if remove_dashboard == '':
-            raise PreventUpdate
+        if remove_dashboard != '':
+            delete_dashboard(remove_dashboard, saved_dashboards)
 
-        # delete the dashboard
-        delete_dashboard(remove_dashboard, saved_dashboards)
-
-        save_message = ''
+        save_message = delete_dropdown_val = ''
 
     options = [{'label': key, 'value': key} for key in saved_dashboards]
 
-    return save_message, options, options
+    return save_message, options, options, delete_dropdown_val
 
 
 # **************************************************LOADING********************************************************
@@ -1289,8 +1294,10 @@ def _reset_selected_layout(trigger):
 
 # load dashboard layout
 @app.callback(
-    # tile content
-    [Output('div-body-wrapper', 'children'),
+    # dashboard title
+    [Output('dashboard-title', 'value'),
+     # tile content
+     Output('div-body-wrapper', 'children'),
      # data tile 0
      Output({'type': 'data-menu-dashboard-loading', 'index': 0}, 'children'),
      Output({'type': 'select-range-trigger', 'index': 0}, 'data-dashboard-tab'),
@@ -1450,7 +1457,9 @@ def _load_dashboard_layout(selected_dashboard):
 
     children = get_div_body(num_tiles=num_tiles, input_tiles=None, tile_keys=tile_keys)
 
-    return (children,
+    return (selected_dashboard,
+
+            children,
 
             dms[0]['Content'],
             dms[0]['Tab'], dms[0]['Start Year'], dms[0]['End Year'], dms[0]['Start Secondary'], dms[0]['End Secondary'],
@@ -1475,7 +1484,7 @@ def _load_dashboard_layout(selected_dashboard):
     Output('saved-dashboards', 'value'),
     [Input({'type': 'select-range-trigger', 'index': ALL}, 'data-dashboard-tab')]
 )
-def _reset_selected_layout(trigger):
+def _reset_selected_dashboard(trigger):
 
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
