@@ -81,9 +81,7 @@ LAYOUT_CONTENT_HIDE = {'display': 'none'}
 DATA_CONTENT_SHOW = {'max-width': '300px', 'min-width': '300px', 'background-color': CLR['sidebar-final'],
                      'border-right': '1px solid {}'.format(CLR['lightgray']),
                      'flex-grow': '1', 'display': 'inline', 'overflow-y': 'auto'}
-DATA_CONTENT_HIDE = {'flex-grow': '0', 'background-color': CLR['sidebar-initial'],
-                     'border-right': '1px solid {}'.format(CLR['lightgray']),
-                     'display': 'none'}
+DATA_CONTENT_HIDE = {'display': 'none'}
 
 
 # ********************************************DATASET CLASS************************************************************

@@ -20,7 +20,7 @@ from urllib.parse import parse_qsl
 # Internal Packages
 from apps.OPG001.layouts import get_line_graph_menu, get_bar_graph_menu, get_scatter_graph_menu, get_table_graph_menu, \
     get_tile_layout, change_index, get_box_plot_menu, get_default_tab_content, get_layout_dashboard, get_layout_graph,\
-    get_data_menu, get_customize_content, get_all_data_menus, get_div_body
+    get_data_menu, get_customize_content, get_div_body
 from apps.OPG001.app import app
 from apps.OPG001.data import VIEW_CONTENT_HIDE, VIEW_CONTENT_SHOW, CUSTOMIZE_CONTENT_HIDE, CUSTOMIZE_CONTENT_SHOW, \
     DATA_CONTENT_HIDE, DATA_CONTENT_SHOW, get_label, LAYOUT_CONTENT_SHOW, \
@@ -1207,7 +1207,7 @@ def load_select_range_inputs(tile_tab, dashboard_tab, tile_start_year, tile_end_
 @app.callback(
     [Output({'type': 'tile-title', 'index': MATCH}, 'value'),
      Output({'type': 'tile-customize-content', 'index': MATCH}, 'children'),
-     Output({'type': 'data-tile-inner', 'index': MATCH}, 'children'),
+     Output({'type': 'data-menu-tile-loading', 'index': MATCH}, 'children'),
      Output({'type': 'reset-selected-layout', 'index': MATCH}, 'data-'),
      Output({'type': 'select-range-trigger', 'index': MATCH}, 'data-tile-tab'),
      Output({'type': 'select-range-trigger', 'index': MATCH}, 'data-tile-start_year'),
@@ -1292,33 +1292,36 @@ def _reset_selected_layout(trigger):
 @app.callback(
     # tile content
     [Output('div-body-wrapper', 'children'),
-     # data menu contents
-     Output('dashboard-loading-data-menus', 'children'),
      # data tile 0
+     Output({'type': 'data-menu-dashboard-loading', 'index': 0}, 'children'),
      Output({'type': 'select-range-trigger', 'index': 0}, 'data-dashboard-tab'),
      Output({'type': 'select-range-trigger', 'index': 0}, 'data-dashboard-start_year'),
      Output({'type': 'select-range-trigger', 'index': 0}, 'data-dashboard-end_year'),
      Output({'type': 'select-range-trigger', 'index': 0}, 'data-dashboard-start_secondary'),
      Output({'type': 'select-range-trigger', 'index': 0}, 'data-dashboard-end_secondary'),
      # data tile 1
+     Output({'type': 'data-menu-dashboard-loading', 'index': 1}, 'children'),
      Output({'type': 'select-range-trigger', 'index': 1}, 'data-dashboard-tab'),
      Output({'type': 'select-range-trigger', 'index': 1}, 'data-dashboard-start_year'),
      Output({'type': 'select-range-trigger', 'index': 1}, 'data-dashboard-end_year'),
      Output({'type': 'select-range-trigger', 'index': 1}, 'data-dashboard-start_secondary'),
      Output({'type': 'select-range-trigger', 'index': 1}, 'data-dashboard-end_secondary'),
      # data tile 2
+     Output({'type': 'data-menu-dashboard-loading', 'index': 2}, 'children'),
      Output({'type': 'select-range-trigger', 'index': 2}, 'data-dashboard-tab'),
      Output({'type': 'select-range-trigger', 'index': 2}, 'data-dashboard-start_year'),
      Output({'type': 'select-range-trigger', 'index': 2}, 'data-dashboard-end_year'),
      Output({'type': 'select-range-trigger', 'index': 2}, 'data-dashboard-start_secondary'),
      Output({'type': 'select-range-trigger', 'index': 2}, 'data-dashboard-end_secondary'),
      # data tile 3
+     Output({'type': 'data-menu-dashboard-loading', 'index': 3}, 'children'),
      Output({'type': 'select-range-trigger', 'index': 3}, 'data-dashboard-tab'),
      Output({'type': 'select-range-trigger', 'index': 3}, 'data-dashboard-start_year'),
      Output({'type': 'select-range-trigger', 'index': 3}, 'data-dashboard-end_year'),
      Output({'type': 'select-range-trigger', 'index': 3}, 'data-dashboard-start_secondary'),
      Output({'type': 'select-range-trigger', 'index': 3}, 'data-dashboard-end_secondary'),
      # data tile 4
+     Output({'type': 'data-menu-dashboard-loading', 'index': 4}, 'children'),
      Output({'type': 'select-range-trigger', 'index': 4}, 'data-dashboard-tab'),
      Output({'type': 'select-range-trigger', 'index': 4}, 'data-dashboard-start_year'),
      Output({'type': 'select-range-trigger', 'index': 4}, 'data-dashboard-end_year'),
@@ -1339,15 +1342,15 @@ def _load_dashboard_layout(selected_dashboard):
 
     tile_keys = []
 
-    dms = [{'Content': None, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
+    dms = [{'Content': no_update, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
             'Start Secondary': no_update, 'End Secondary': no_update},
-           {'Content': None, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
+           {'Content': no_update, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
             'Start Secondary': no_update, 'End Secondary': no_update},
-           {'Content': None, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
+           {'Content': no_update, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
             'Start Secondary': no_update, 'End Secondary': no_update},
-           {'Content': None, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
+           {'Content': no_update, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
             'Start Secondary': no_update, 'End Secondary': no_update},
-           {'Content': None, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
+           {'Content': no_update, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
             'Start Secondary': no_update, 'End Secondary': no_update}]
 
     num_tiles = 0
@@ -1378,7 +1381,7 @@ def _load_dashboard_layout(selected_dashboard):
                 period_type = dict_value['Data Content']['Period Type']
 
                 dms[tile]['Content'] = get_data_menu(
-                    tile=tile, df_name=df_name, mode='Default', hierarchy_toggle=hierarchy_toggle,
+                    tile=tile, df_name=df_name, mode='dashboard-loading', hierarchy_toggle=hierarchy_toggle,
                     level_value=level_value, hierarchy_button_path=hierarchy_button_path,
                     graph_all_toggle=graph_all_toggle, fiscal_toggle=fiscal_toggle, input_method=timeframe,
                     num_periods=num_periods, period_type=period_type)
@@ -1426,7 +1429,7 @@ def _load_dashboard_layout(selected_dashboard):
             period_type = dict_value['Period Type']
 
             dms[4]['Content'] = get_data_menu(
-                tile=4, df_name=df_name, mode='Default', hierarchy_toggle=hierarchy_toggle,
+                tile=4, df_name=df_name, mode='dashboard-loading', hierarchy_toggle=hierarchy_toggle,
                 level_value=level_value, hierarchy_button_path=hierarchy_button_path,
                 graph_all_toggle=graph_all_toggle, fiscal_toggle=fiscal_toggle, input_method=timeframe,
                 num_periods=num_periods, period_type=period_type)
@@ -1448,20 +1451,21 @@ def _load_dashboard_layout(selected_dashboard):
 
     children = get_div_body(num_tiles=num_tiles, input_tiles=None, tile_keys=tile_keys)
 
-    data_menus = get_all_data_menus(menus=[i['Content'] for i in dms])
-
     return (children,
 
-            data_menus,
-
+            dms[0]['Content'],
             dms[0]['Tab'], dms[0]['Start Year'], dms[0]['End Year'], dms[0]['Start Secondary'], dms[0]['End Secondary'],
 
+            dms[1]['Content'],
             dms[1]['Tab'], dms[1]['Start Year'], dms[1]['End Year'], dms[1]['Start Secondary'], dms[1]['End Secondary'],
 
+            dms[2]['Content'],
             dms[2]['Tab'], dms[2]['Start Year'], dms[2]['End Year'], dms[2]['Start Secondary'], dms[2]['End Secondary'],
 
+            dms[3]['Content'],
             dms[3]['Tab'], dms[3]['Start Year'], dms[3]['End Year'], dms[3]['Start Secondary'], dms[3]['End Secondary'],
 
+            dms[4]['Content'],
             dms[4]['Tab'], dms[4]['Start Year'], dms[4]['End Year'], dms[4]['Start Secondary'], dms[4]['End Secondary'],
 
             num_tiles)

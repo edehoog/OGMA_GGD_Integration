@@ -141,7 +141,7 @@ def get_data_menu(tile, df_name, mode='Default', hierarchy_toggle='Level Filter'
                   hierarchy_button_path=None, graph_all_toggle=None, fiscal_toggle='Gregorian', input_method='all-time',
                   num_periods='5', period_type='last-years'):
 
-    tile_loading_wrapper = [
+    content = [
             html.A(
                 className='boxclose',
                 style={'position': 'relative', 'left': '3px'},
@@ -151,43 +151,22 @@ def get_data_menu(tile, df_name, mode='Default', hierarchy_toggle='Level Filter'
                      graph_all_toggle)),
             html.Div(get_date_picker(tile, df_name, fiscal_toggle, input_method, num_periods, period_type))]
 
+    dashboard_loading_wrapper = html.Div(
+        content,
+        id={'type': 'data-menu-tile-loading', 'index': tile})
+
     if mode == 'Default':
         return html.Div(
-                tile_loading_wrapper,
-                id={'type': 'data-tile-inner', 'index': tile},
+                dashboard_loading_wrapper,
+                id={'type': 'data-menu-dashboard-loading', 'index': tile},
                 style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px',
                        'padding': '0'})
 
     elif mode == 'tile-loading':
-        return tile_loading_wrapper
+        return content
 
-
-def get_all_data_menus(menus=None):
-
-    if not menus:
-        menus = [None] * 5
-
-    return [
-        html.Div(
-            menus[0] if menus[0] else get_data_menu(0, DATA_SETS[0]),
-            id={'type': 'data-tile', 'index': 0},
-            style=DATA_CONTENT_HIDE),
-        html.Div(
-            menus[1] if menus[1] else get_data_menu(1, DATA_SETS[0]),
-            id={'type': 'data-tile', 'index': 1},
-            style=DATA_CONTENT_HIDE),
-        html.Div(
-            menus[2] if menus[2] else get_data_menu(2, DATA_SETS[0]),
-            id={'type': 'data-tile', 'index': 2},
-            style=DATA_CONTENT_HIDE),
-        html.Div(
-            menus[3] if menus[3] else get_data_menu(3, DATA_SETS[0]),
-            id={'type': 'data-tile', 'index': 3},
-            style=DATA_CONTENT_HIDE),
-        html.Div(
-            menus[4] if menus[4] else get_data_menu(4, DATA_SETS[0]),
-            id={'type': 'data-tile', 'index': 4},
-            style=DATA_CONTENT_HIDE)]
+    elif mode == 'dashboard-loading':
+        return dashboard_loading_wrapper
 
 
 # ****************************************************TAB LAYOUT******************************************************
@@ -212,9 +191,11 @@ def get_default_tab_content():
             style={'display': 'none'},
             **{'data-num-tiles': 1}),
         # data side menu divs
-        html.Div(
-            get_all_data_menus(),
-            id='dashboard-loading-data-menus'),
+        html.Div(get_data_menu(0, DATA_SETS[0]), id={'type': 'data-tile', 'index': 0}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(1, DATA_SETS[0]), id={'type': 'data-tile', 'index': 1}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(2, DATA_SETS[0]), id={'type': 'data-tile', 'index': 2}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(3, DATA_SETS[0]), id={'type': 'data-tile', 'index': 3}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(4, DATA_SETS[0]), id={'type': 'data-tile', 'index': 4}, style=DATA_CONTENT_HIDE),
         # div wrapper for body content
         html.Div(
             get_div_body(),
