@@ -1469,3 +1469,17 @@ def _load_dashboard_layout(selected_dashboard):
 
             num_tiles)
 
+
+# resets selected dashboard dropdown value to ''
+@app.callback(
+    Output('saved-dashboards', 'value'),
+    [Input({'type': 'select-range-trigger', 'index': ALL}, 'data-dashboard-tab')]
+)
+def _reset_selected_layout(trigger):
+
+    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
+    if changed_id == '.':
+        raise PreventUpdate
+
+    return ''
