@@ -666,6 +666,7 @@ tile-nav:hover {
     color: #333;
 }
 
+
 .fa-unlink {
     color: #555;
     font-size: 13px;
@@ -681,6 +682,34 @@ tile-nav:hover {
     color: #333;
 }
 
+
+.fa-ban .dashboard-save-error-tooltip {
+    visibility: hidden;
+    position: absolute;
+    padding: 5px;
+    text-align: center;
+    border-radius: 6px;
+    top: 100%;
+    z-index: 1000;
+    width: 200px;
+    color: white;
+    background-color: #9B6072;
+    margin-left: -100px; /* Use half of the width (120/2 = 60), to center the tooltip */
+    left: 50%;
+}
+.fa-ban:hover .dashboard-save-error-tooltip {
+    visibility: visible;
+}
+.fa-ban .dashboard-save-error-tooltip::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-left: -10px; /* border-width + padding */
+  border-width: 5px;
+  border-style: solid;
+  border-color: transparent transparent #9B6072 transparent;
+}
 
 /* Sidebar
 –––––––––––––––––––––––––––––––––––––––––––––––––– */

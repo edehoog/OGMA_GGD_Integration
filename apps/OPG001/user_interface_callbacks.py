@@ -878,7 +878,8 @@ def _save_tile(tile_saving_trigger, dashboard_saving_trigger, links):
 
 # dashboard saving
 @app.callback(
-    [Output('save-message-dashboard', 'children'),
+    [Output('dashboard-save-symbol', 'className'),
+     Output('dashboard-save-error-tooltip', 'children'),
      Output('delete-dashboard', 'options'),
      Output('saved-dashboards', 'options'),
      Output('delete-dashboard', 'value'),
@@ -1016,21 +1017,25 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
                 tile_titles[idx] = dashboard_title + '-' + str(idx)
 
         if dashboard_title == '':
-            save_message = get_label('Dashboards require a title to be saved')
+            save_error_tooltip = get_label('Dashboards require a title to be saved')
+            save_symbol = 'fa fa-ban'
 
         elif len(links) == 0:
-            save_message = get_label('Dashboard must not be empty')
+            save_error_tooltip = get_label('Dashboard must not be empty')
+            save_symbol = 'fa fa-ban'
 
         elif dashboard_title in saved_dashboards:
-            save_message = get_label('A saved dashboard with this title already exists')
+            save_error_tooltip = get_label('A saved dashboard with this title already exists')
+            save_symbol = 'fa fa-ban'
 
         elif any(x in saved_layouts for x in tile_titles):
-            save_message = get_label('Saved tile titles already exist for') + ': '
+            save_error_tooltip = get_label('Saved tile titles already exist for') + ': '
             conflicting_titles = [i for i in tile_titles if i in saved_layouts]
             for idx, conflicting_title in enumerate(conflicting_titles):
-                save_message += conflicting_title
+                save_error_tooltip += conflicting_title
                 if idx != (len(conflicting_titles) - 1):
-                    save_message += ', '
+                    save_error_tooltip += ', '
+            save_symbol = 'fa fa-ban'
 
         else:
 
@@ -1150,8 +1155,9 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
             save_dashboard_state(dashboard_title, saves)
             save_dashboard_to_file(saved_dashboards)
 
-            save_message = get_label('The dashboard has been saved')
+            save_error_tooltip = ''
             update_options_trigger = 'trigger'
+            save_symbol = 'fa fa-check'
 
     # else, 'confirm-delete-dashboard' requested
     else:
@@ -1160,11 +1166,11 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
             delete_dashboard(remove_dashboard, saved_dashboards)
             update_options_trigger = 'trigger'
 
-        save_message = delete_dropdown_val = ''
+        save_error_tooltip = delete_dropdown_val = save_symbol = ''
 
     options = [{'label': key, 'value': key} for key in saved_dashboards]
 
-    return save_message, options, options, delete_dropdown_val, update_options_trigger
+    return save_symbol, save_error_tooltip, options, options, delete_dropdown_val, update_options_trigger
 
 
 # **************************************************LOADING********************************************************

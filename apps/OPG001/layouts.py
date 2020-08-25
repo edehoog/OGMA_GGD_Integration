@@ -312,8 +312,6 @@ def get_layout_dashboard():
                         disabled=False)
                 ], style={'display': 'inline-block'},
                     id='button-new-wrapper'),
-                html.Div(id='save-message-dashboard',
-                         style={'display': 'inline-block', 'padding-left': '25px', 'float': 'right'}),
                 html.Button(
                     className='master-nav',
                     n_clicks=1,
@@ -325,7 +323,8 @@ def get_layout_dashboard():
                     options=[{'label': key, 'value': key} for key in saved_dashboards],
                     clearable=False,
                     style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box', 'height': '35px',
-                           'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'},
+                           'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right',
+                           'border-radius': '0'},
                     value='',
                     placeholder=get_label('Delete a saved dashboard')),
                 dcc.Dropdown(
@@ -333,9 +332,19 @@ def get_layout_dashboard():
                     options=[{'label': key, 'value': key} for key in saved_dashboards],
                     clearable=False,
                     style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box', 'height': '35px',
-                           'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'},
+                           'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right',
+                           'border-radius': '0'},
                     value='',
                     placeholder=get_label('Select a saved dashboard')),
+                html.I(
+                    html.Span(
+                        "",
+                        className='dashboard-save-error-tooltip',
+                        id='dashboard-save-error-tooltip'),
+                    className='',
+                    id='dashboard-save-symbol',
+                    style={'float': 'right', 'display': 'inline-block', 'padding': '10px 0', 'width': '15px',
+                           'height': '15px', 'position': 'relative', 'text-align': 'center', 'margin-right': '20px'}),
                 html.Button(
                     className='master-nav',
                     n_clicks=1,
