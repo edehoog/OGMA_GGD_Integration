@@ -795,34 +795,34 @@ for y in range(0, 4):
 
         if 'save' in trigger:
 
+            delete_dropdown_val = no_update
+
             # if tile is untitled, prevent updates but return save message
             if graph_title == '':
                 save_message = get_label('Layouts require a title to be saved')
                 update_options_trigger = no_update
-                delete_dropdown_val = no_update
 
             # if a saved layout with the selected title already exists, prevent updates but return save message
             elif graph_title in saved_layouts:
                 save_message = get_label('A saved layout already has this title')
                 update_options_trigger = no_update
-                delete_dropdown_val = no_update
 
             # else, title is valid to be saved
             else:
                 elements_to_save = {'Graph Type': graph_type,
                                     'Args List': args_list,
                                     'Fiscal Toggle': fiscal_toggle,
-                                    'Input Method': input_method, #????
-                                    'Time period': x_time_period, #????
+                                    'Timeframe': input_method,
+                                    'Num Periods': x_time_period,
                                     'Period Type': period_type,
                                     'Hierarchy Toggle': hierarchy_toggle,
-                                    'Hierarchy Level Value': hierarchy_level_dropdown, #???
+                                    'Level Value': hierarchy_level_dropdown,
                                     'Data Set': df_name,
-                                    'Hierarchy Graph All Toggle': graph_children_toggle,
+                                    'Graph All Toggle': graph_children_toggle,
                                     'State Of Display': state_of_display}
                 # if input method is 'select-range', add the states of the select range inputs
                 if input_method == 'select-range':
-                    elements_to_save['Selected Tab'] = tab
+                    elements_to_save['Date Tab'] = tab
                     elements_to_save['Start Year'] = year_start
                     elements_to_save['End Year'] = year_end
                     elements_to_save['Start Secondary'] = secondary_start
@@ -837,7 +837,6 @@ for y in range(0, 4):
 
                 save_message = get_label('You have saved the layout')
                 update_options_trigger = 'trigger'
-                delete_dropdown_val = no_update
 
         # If a layout has been selected to delete and the confirm delete button has been pressed, delete the layout
         elif 'delete' in trigger and remove_layout != '':
@@ -848,7 +847,7 @@ for y in range(0, 4):
             update_options_trigger = 'trigger'
             delete_dropdown_val = ''
 
-        # else, 'delete' in trigger while no layout to delete was selected, raise PreventUpdate, clear save message
+        # else, 'delete' in trigger while no layout to delete was selected, prevent updates, clear save message
         else:
             save_message = ''
             update_options_trigger = no_update
@@ -1040,7 +1039,6 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
             period_types = [period_type_0, period_type_1, period_type_2, period_type_3, period_type_4]
 
             date_tabs = [date_tab_0, date_tab_1, date_tab_2, date_tab_3, date_tab_4]
-
 
             saves = {}
 
@@ -1244,17 +1242,17 @@ def _load_tile_layout(selected_layout):
     # set hierarchy toggle value (level vs specific)
     hierarchy_toggle = saved_layouts[selected_layout]['Hierarchy Toggle']
     # set level value selection
-    level_value = saved_layouts[selected_layout]['Hierarchy Level Value']
+    level_value = saved_layouts[selected_layout]['Level Value']
     # set specific item hierarchy button path
     hierarchy_button_path = saved_layouts[selected_layout]['State Of Display']
     # set the value of "Graph All" checkbox
-    graph_all_toggle = saved_layouts[selected_layout]['Hierarchy Graph All Toggle']
+    graph_all_toggle = saved_layouts[selected_layout]['Graph All Toggle']
     # set gregorian/fiscal toggle value
     fiscal_toggle = saved_layouts[selected_layout]['Fiscal Toggle']
     # set timeframe radio buttons selection
-    input_method = saved_layouts[selected_layout]['Input Method']
+    input_method = saved_layouts[selected_layout]['Timeframe']
     # set num periods
-    num_periods = saved_layouts[selected_layout]['Time period']
+    num_periods = saved_layouts[selected_layout]['Num Periods']
     # set period type
     period_type = saved_layouts[selected_layout]['Period Type']
 
@@ -1265,8 +1263,8 @@ def _load_tile_layout(selected_layout):
                                  period_type=period_type)
 
     # show and set 'Select Range' inputs if selected, else leave hidden and unset
-    if saved_layouts[selected_layout]['Input Method'] == 'select-range':
-        tab = saved_layouts[selected_layout]['Selected Tab']
+    if saved_layouts[selected_layout]['Timeframe'] == 'select-range':
+        tab = saved_layouts[selected_layout]['Date Tab']
         start_year = saved_layouts[selected_layout]['Start Year']
         end_year = saved_layouts[selected_layout]['End Year']
         start_secondary = saved_layouts[selected_layout]['Start Secondary']
