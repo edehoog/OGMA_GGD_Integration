@@ -722,7 +722,7 @@ for y in range(0, 4):
     @app.callback(
         # LAYOUT components
         [Output({'type': 'save-message', 'index': y}, 'children'),
-         Output({'type': 'set-dropdown-options-trigger', 'index': y}, 'children'),
+         Output({'type': 'set-dropdown-options-trigger', 'index': y}, 'data-tile_saving'),
          Output({'type': 'delete-layout-dropdown', 'index': y}, 'value')],
         [Input({'type': 'tile-save-trigger', 'index': y}, 'value')],
         [State({'type': 'delete-layout-dropdown', 'index': y}, 'value'),
@@ -804,7 +804,7 @@ for y in range(0, 4):
 
             # if a saved layout with the selected title already exists, prevent updates but return save message
             elif graph_title in saved_layouts:
-                save_message = get_label('A saved layout already has this title')
+                save_message = get_label('A saved layout with this title already exists')
                 update_options_trigger = no_update
 
             # else, title is valid to be saved
@@ -819,7 +819,7 @@ for y in range(0, 4):
                                     'Level Value': hierarchy_level_dropdown,
                                     'Data Set': df_name,
                                     'Graph All Toggle': graph_children_toggle,
-                                    'State Of Display': state_of_display}
+                                    'State of Display': state_of_display}
                 # if input method is 'select-range', add the states of the select range inputs
                 if input_method == 'select-range':
                     elements_to_save['Date Tab'] = tab
@@ -835,7 +835,7 @@ for y in range(0, 4):
                 # saves the graph layout to the database
                 save_layout_to_db(graph_title)
 
-                save_message = get_label('You have saved the layout')
+                save_message = get_label('The layout has been saved')
                 update_options_trigger = 'trigger'
 
         # If a layout has been selected to delete and the confirm delete button has been pressed, delete the layout
@@ -859,11 +859,19 @@ for y in range(0, 4):
 @app.callback(
     [Output({'type': 'select-layout-dropdown', 'index': ALL}, 'options'),
      Output({'type': 'delete-layout-dropdown', 'index': ALL}, 'options')],
-    [Input({'type': 'set-dropdown-options-trigger', 'index': ALL}, 'children')]
+    [Input({'type': 'set-dropdown-options-trigger', 'index': ALL}, 'data-tile_saving'),
+     Input({'type': 'set-dropdown-options-trigger', 'index': 0}, 'data-dashboard_saving')],
+    [State({'type': 'tile-link', 'index': ALL}, 'className')]
 )
-def _save_tile(options):
-    return [[{'label': key, 'value': key} for key in saved_layouts]] * len(options), [
-        [{'label': key, 'value': key} for key in saved_layouts]] * len(options)
+def _save_tile(tile_saving_trigger, dashboard_saving_trigger, links):
+
+    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
+    if changed_id == '.':
+        raise PreventUpdate
+
+    return [[{'label': key, 'value': key} for key in saved_layouts]] * len(links), [
+        [{'label': key, 'value': key} for key in saved_layouts]] * len(links)
 
 
 # **********************************************DASHBOARD SAVING******************************************************
@@ -871,9 +879,10 @@ def _save_tile(options):
 # dashboard saving
 @app.callback(
     [Output('save-message-dashboard', 'children'),
-     Output('delete-dashboard', 'options'),   # TODO : reset delete dashboard dropdown value to '' (add confirm button)
+     Output('delete-dashboard', 'options'),
      Output('saved-dashboards', 'options'),
-     Output('delete-dashboard', 'value')],
+     Output('delete-dashboard', 'value'),
+     Output({'type': 'set-dropdown-options-trigger', 'index': 0}, 'data-dashboard_saving')],
     [Input('button-save-dashboard', 'n_clicks'),
      Input('confirm-delete-dashboard', 'n_clicks')],
     # title of dashboard requested to be deleted
@@ -995,17 +1004,33 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
     if changed_id == '.':
         raise PreventUpdate
 
+    update_options_trigger = no_update
+
     # if dashboard save requested
     if 'button-save-dashboard' in changed_id:
 
+        delete_dropdown_val = no_update
+
+        for idx, tile_title in enumerate(tile_titles):
+            if tile_title == '':
+                tile_titles[idx] = dashboard_title + '-' + str(idx)
+
         if dashboard_title == '':
-            save_message = get_label('Please enter a dashboard title.') # TODO
+            save_message = get_label('Dashboards require a title to be saved')
 
         elif len(links) == 0:
-            raise PreventUpdate # TODO
+            save_message = get_label('Dashboard must not be empty')
 
         elif dashboard_title in saved_dashboards:
-            raise PreventUpdate # TODO: fix
+            save_message = get_label('A saved dashboard with this title already exists')
+
+        elif any(x in saved_layouts for x in tile_titles):
+            save_message = get_label('Saved tile titles already exist for') + ': '
+            conflicting_titles = [i for i in tile_titles if i in saved_layouts]
+            for idx, conflicting_title in enumerate(conflicting_titles):
+                save_message += conflicting_title
+                if idx != (len(conflicting_titles) - 1):
+                    save_message += ', '
 
         else:
 
@@ -1042,6 +1067,29 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
 
             saves = {}
 
+            # if any tiles are linked, save the master data menu
+            if links.count('fa fa-link') > 0:
+                master_data = {
+                    'Fiscal Toggle': fiscal_toggles[4],
+                    'Timeframe': timeframes[4],
+                    'Num Periods': num_periods[4],
+                    'Hierarchy Toggle': hierarchy_toggles[4],
+                    'Period Type': period_types[4],
+                    'Level Value': level_values[4],
+                    'Data Set': df_names[4],
+                    'Graph All Toggle': graph_all_toggles[4],
+                    'State of Display': button_paths[4]}
+
+                # if input method is 'select-range', add the states of the select range inputs
+                if timeframes[4] == 'select-range':
+                    master_data['Date Tab'] = date_tabs[4]
+                    master_data['Start Year'] = start_years[4]
+                    master_data['End Year'] = end_years[4]
+                    master_data['Start Secondary'] = start_secondaries[4]
+                    master_data['End Secondary'] = end_secondaries[4]
+
+                saves['Master Data'] = master_data
+
             for i in range(len(links)):
 
                 if i == 0:
@@ -1065,69 +1113,58 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
 
                 # if tile is unlinked, save data menu
                 if links[i] == 'fa fa-unlink':
-                    tile_save['Data Content'] = {}
-                    tile_save['Data Content']['Fiscal Toggle'] = fiscal_toggles[i]
-                    tile_save['Data Content']['Timeframe'] = timeframes[i]
-                    tile_save['Data Content']['Num Periods'] = num_periods[i]
-                    tile_save['Data Content']['Hierarchy Toggle'] = hierarchy_toggles[i]
-                    tile_save['Data Content']['Period Type'] = period_types[i]
-                    tile_save['Data Content']['Level Value'] = level_values[i]
-                    tile_save['Data Content']['Data Set'] = df_names[i]
-                    tile_save['Data Content']['Graph All Toggle'] = graph_all_toggles[i]
-                    tile_save['Data Content']['State of Display'] = button_paths[i]
+                    tile_data_content = {
+                        'Fiscal Toggle': fiscal_toggles[i],
+                        'Timeframe': timeframes[i],
+                        'Num Periods': num_periods[i],
+                        'Hierarchy Toggle': hierarchy_toggles[i],
+                        'Period Type': period_types[i],
+                        'Level Value': level_values[i],
+                        'Data Set': df_names[i],
+                        'Graph All Toggle': graph_all_toggles[i],
+                        'State of Display': button_paths[i]
+                    }
 
                     # if input method is 'select-range', add the states of the select range inputs
                     if timeframes[i] == 'select-range':
-                        tile_save['Data Content']['Date Tab'] = date_tabs[i]
-                        tile_save['Data Content']['Start Year'] = start_years[i]
-                        tile_save['Data Content']['End Year'] = end_years[i]
-                        tile_save['Data Content']['Start Secondary'] = start_secondaries[i]
-                        tile_save['Data Content']['End Secondary'] = end_secondaries[i]
+                        tile_data_content['Date Tab'] = date_tabs[i]
+                        tile_data_content['Start Year'] = start_years[i]
+                        tile_data_content['End Year'] = end_years[i]
+                        tile_data_content['Start Secondary'] = start_secondaries[i]
+                        tile_data_content['End Secondary'] = end_secondaries[i]
+
+                    tile_save['Data Content'] = tile_data_content
+                    tile_data = tile_data_content
+
+                else:
+                    tile_data = saves['Master Data']
 
                 saves['Tile ' + str(i)] = tile_save
 
-            # if any tiles are linked, save the master data menu
-            if links.count('fa fa-link') > 0:
-                master_data = {
-                    'Fiscal Toggle': fiscal_toggles[4],
-                    'Timeframe': timeframes[4],
-                    'Num Periods': num_periods[4],
-                    'Hierarchy Toggle': hierarchy_toggles,
-                    'Period Type': period_types[4],
-                    'Level Value': level_values[4],
-                    'Data Set': df_names[4],
-                    'Graph All Toggle': graph_all_toggles[4],
-                    'State of Display': button_paths[4]}
-
-                # if input method is 'select-range', add the states of the select range inputs
-                if timeframes[4] == 'select-range':
-                    master_data['Date Tab'] = date_tabs[4]
-                    master_data['Start Year'] = start_years[4]
-                    master_data['End Year'] = end_years[4]
-                    master_data['Start Secondary'] = start_secondaries[4]
-                    master_data['End Secondary'] = end_secondaries[4]
-
-                saves['Master Data'] = master_data
+                # save tile to file
+                save_layout_state(tile_titles[i], {'Graph Type': graph_types[i], 'Args List': args_list, **tile_data})
+                save_layout_to_file(saved_layouts)
+                save_layout_to_db(tile_titles[i])
 
             # save dashboard to file
             save_dashboard_state(dashboard_title, saves)
             save_dashboard_to_file(saved_dashboards)
 
-            save_message = get_label('You have saved the dashboard')
-
-        delete_dropdown_val = no_update
+            save_message = get_label('The dashboard has been saved')
+            update_options_trigger = 'trigger'
 
     # else, 'confirm-delete-dashboard' requested
     else:
 
         if remove_dashboard != '':
             delete_dashboard(remove_dashboard, saved_dashboards)
+            update_options_trigger = 'trigger'
 
         save_message = delete_dropdown_val = ''
 
     options = [{'label': key, 'value': key} for key in saved_dashboards]
 
-    return save_message, options, options, delete_dropdown_val
+    return save_message, options, options, delete_dropdown_val, update_options_trigger
 
 
 # **************************************************LOADING********************************************************
@@ -1244,7 +1281,7 @@ def _load_tile_layout(selected_layout):
     # set level value selection
     level_value = saved_layouts[selected_layout]['Level Value']
     # set specific item hierarchy button path
-    hierarchy_button_path = saved_layouts[selected_layout]['State Of Display']
+    hierarchy_button_path = saved_layouts[selected_layout]['State of Display']
     # set the value of "Graph All" checkbox
     graph_all_toggle = saved_layouts[selected_layout]['Graph All Toggle']
     # set gregorian/fiscal toggle value

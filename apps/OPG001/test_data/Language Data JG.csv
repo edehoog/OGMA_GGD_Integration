@@ -189,34 +189,24 @@ Tab,en,Tab
 Tab,fr,Onglet
 Layouts,en,Layouts
 Layouts,fr,Dispositions
-Save a layout,en,Save a layout:
-Save a layout,fr,Enregistrer une mise en page:
+Save the layout,en,Save the layout:
+Save the layout,fr,Enregistrer la mise en page:
 Select a saved layout,en,Select a saved layout:
 Select a saved layout,fr,Sélectionnez une mise en page enregistrée:
 Delete a saved layout,en,Delete a saved layout:
 Delete a saved layout,fr,Supprimer une mise en page enregistrée:
-A graph already has this title please enter a different title,en,A graph already has this title please enter a different title.
-A graph already has this title please enter a different title,fr,Un graphique a déjà ce titre veuillez saisir un autre titre.
-You have saved the state.,en,You have saved the state.
-You have saved the state.,fr,Vous avez sauvé l'état.
-Please enter a title.,en,Please enter a title.
-Please enter a title.,fr,Veuillez saisir un titre.
-The state has not been saved.,en,The state has not been saved.
-The state has not been saved.,fr,L'état n'a pas été sauvegardé.
-Save Selection,en,Save Selection
-Save Selection,fr,Enregistrer la Sélection
+Save Layout,en,Save Layout
+Save Layout,fr,Enregistrer la Disposition
 Confirm Delete,en,Confirm Delete
 Confirm Delete,fr,Confirmation de la Suppression
 Enter Dashboard Title,en,Enter Dashboard Title
 Enter Dashboard Title,fr,Entrez le titre du tableau de bord
 Save Dashboard,en,Save Dashboard
 Save Dashboard,fr,Enregistrez le tableau de bord
-Delete a dashboard layout...,en,Delete a dashboard
-Delete a dashboard layout...,fr,Supprimer un tableau de bord
-The following tiles have no title:,en,The following tiles have no title:
-The following tiles have no title:,fr,Les tuiles suivantes n'ont pas de titre:
-Please enter a dashboard title.,en,Please enter a dashboard title.
-Please enter a dashboard title.,fr,Veuillez saisir un titre de tableau de bord.
+Delete a saved dashboard,en,Delete a saved dashboard
+Delete a saved dashboard,fr,Supprimer un tableau de bord enregistré
+Dashboards require a title to be saved,en,Dashboards require a title to be saved
+Dashboards require a title to be saved,fr,Les tableaux de bord nécessitent un titre pour être enregistrés
 Graph All Siblings,en,Graph All Siblings
 Graph All Siblings,fr,Graphique de Tous les Fratries
 No Data Found,en,No Data Found
@@ -229,7 +219,17 @@ Data Set,en,Data Set
 Data Set,fr,Base de Données
 Layouts require a title to be saved,en,Layouts require a title to be saved
 Layouts require a title to be saved,fr,Les mises en page nécessitent un titre pour être enregistrées
-You have saved the layout,en,You have saved the layout
-You have saved the layout,fr,Vous avez enregistré la mise en page
-A saved layout already has this title,en,A saved layout already has this title
-A saved layout already has this title,fr,Une mise en page enregistrée a déjà ce titre
+The layout has been saved,en,The layout has been saved
+The layout has been saved,fr,La mise en page a été enregistrée
+A saved layout with this title already exists,en,A saved layout with this title already exists
+A saved layout with this title already exists,fr,Une mise en page enregistrée avec ce titre existe déjà
+The dashboard has been saved,en,The dashboard has been saved
+The dashboard has been saved,fr,Le tableau de bord a été enregistré
+Dashboard must not be empty,en,Dashboard must not be empty
+Dashboard must not be empty,fr,Le tableau de bord ne doit pas être vide
+A saved dashboard with this title already exists,en,A saved dashboard with this title already exists
+A saved dashboard with this title already exists,fr,Un tableau de bord enregistré avec ce titre existe déjà
+Saved tile titles already exist for,en,Saved tile titles already exist for
+Saved tile titles already exist for,fr,Les titres de tuiles enregistrés existent déjà pour
+Select a saved dashboard,en,Select a saved dashboard
+Select a saved dashboard,fr,Sélectionnez un tableau de bord enregistré

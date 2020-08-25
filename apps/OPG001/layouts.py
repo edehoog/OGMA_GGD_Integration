@@ -327,7 +327,7 @@ def get_layout_dashboard():
                     style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box', 'height': '35px',
                            'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'},
                     value='',
-                    placeholder=get_label('Delete a dashboard layout...')),
+                    placeholder=get_label('Delete a saved dashboard')),
                 dcc.Dropdown(
                     id='saved-dashboards',
                     options=[{'label': key, 'value': key} for key in saved_dashboards],
@@ -335,7 +335,7 @@ def get_layout_dashboard():
                     style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box', 'height': '35px',
                            'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'},
                     value='',
-                    placeholder='Select a saved dashboard'), # TODO: translate
+                    placeholder=get_label('Select a saved dashboard')),
                 html.Button(
                     className='master-nav',
                     n_clicks=1,
@@ -435,6 +435,19 @@ def get_layout_dashboard():
             style={'display': 'none'}),
         html.Div(
             id={'type': 'reset-selected-layout', 'index': 3},
+            style={'display': 'none'}),
+        # set-dropdown-options-trigger is used to detect when to update all 'select layout' dropdown options
+        html.Div(
+            id={'type': 'set-dropdown-options-trigger', 'index': 0},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'set-dropdown-options-trigger', 'index': 1},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'set-dropdown-options-trigger', 'index': 2},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'set-dropdown-options-trigger', 'index': 3},
             style={'display': 'none'}),
         # num-tile-2 / 3 / 4 temporarily store the number of tiles before they are inserted into the primary num-tiles
         html.Div(
@@ -541,14 +554,14 @@ def get_tile(tile, tile_keys=None):
                 id={'type': 'tile-customize-content', 'index': tile},
                 className='customize-content'),
             html.Div([
-                html.P(get_label('Save a layout'),
+                html.P(get_label('Save the layout'),
                        style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
                 html.Div(
                     id={'type': 'save-div', 'index': tile},
                     children=[
                         html.Button(id={'type': 'save-button', 'index': tile},
                                     n_clicks=0,
-                                    children=get_label('Save Selection'),
+                                    children=get_label('Save Layout'),
                                     style={'display': 'center'}),
                     ], style={'width': '400px'}),
                 # have this so it is always displaying a message, make sure nothing is preventing this in the callback
@@ -585,11 +598,7 @@ def get_tile(tile, tile_keys=None):
             ], style=LAYOUT_CONTENT_HIDE, id={'type': 'tile-layouts-content', 'index': tile},
                 className='customize-content')
         ], style={'flex-direction': 'column'},
-            className='flex-container fill-container'),
-        html.Div(
-            id={'type': 'set-dropdown-options-trigger', 'index': tile},
-            style={'display': 'none'},
-        )
+            className='flex-container fill-container')
     ], className='tile-container',
         id={'type': 'tile', 'index': tile},
         style={'z-index': '{}'.replace("{}", str(tile))})]
