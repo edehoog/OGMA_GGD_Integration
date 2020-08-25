@@ -500,9 +500,6 @@ def get_tile(tile, tile_keys=None):
     return [html.Div([
         # flex container
         html.Div([
-            html.Div(
-                id={'type': 'tile-index', 'index': tile},  # TODO: delete after swapping to using callback context
-                **{'data-tile-index': tile}),
             html.Header([
                 dcc.Input(
                     id={'type': 'tile-title', 'index': tile},
