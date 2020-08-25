@@ -688,6 +688,7 @@ tile-nav:hover {
     position: absolute;
     padding: 5px;
     text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
     border-radius: 6px;
     top: 100%;
     z-index: 1000;
