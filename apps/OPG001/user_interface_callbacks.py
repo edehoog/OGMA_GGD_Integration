@@ -1014,7 +1014,7 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
 
         for idx, tile_title in enumerate(tile_titles):
             if tile_title == '':
-                tile_titles[idx] = dashboard_title + '-' + str(idx)
+                tile_titles[idx] = dashboard_title + '-' + str(idx + 1)
 
         if dashboard_title == '':
             save_error_tooltip = get_label('Dashboards require a title to be saved')
@@ -1029,10 +1029,10 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
             save_symbol = 'fa fa-ban'
 
         elif any(x in saved_layouts for x in tile_titles):
-            save_error_tooltip = get_label('Saved tile titles already exist for') + ': '
+            save_error_tooltip = get_label('Saved tiles already exist for') + ': '
             conflicting_titles = [i for i in tile_titles if i in saved_layouts]
             for idx, conflicting_title in enumerate(conflicting_titles):
-                save_error_tooltip += conflicting_title
+                save_error_tooltip += '\'' + conflicting_title + '\''
                 if idx != (len(conflicting_titles) - 1):
                     save_error_tooltip += ', '
             save_symbol = 'fa fa-ban'
