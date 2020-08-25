@@ -560,19 +560,19 @@ def get_tile(tile, tile_keys=None):
                 id={'type': 'tile-customize-content', 'index': tile},
                 className='customize-content'),
             html.Div([
-                html.P(get_label('Save the layout'),
+                html.P(get_label('Save the tile'),
                        style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
                 html.Div(
                     id={'type': 'save-div', 'index': tile},
                     children=[
                         html.Button(id={'type': 'save-button', 'index': tile},
                                     n_clicks=0,
-                                    children=get_label('Save Layout'),
+                                    children=get_label('Save Tile'),
                                     style={'display': 'center'}),
                     ], style={'width': '400px'}),
                 # have this so it is always displaying a message, make sure nothing is preventing this in the callback
                 html.Div(id={'type': 'save-message', 'index': tile}),
-                html.P(get_label('Select a saved layout'),
+                html.P(get_label('Select a saved tile'),
                        style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
                 html.Div(
                     id={'type': 'select-layout-dropdown-div', 'index': tile},
@@ -584,7 +584,7 @@ def get_tile(tile, tile_keys=None):
                                      value='',
                                      placeholder='{}...'.format(get_label('Select')))
                     ], style={'width': '400px'}),
-                html.P(get_label('Delete a saved layout'),
+                html.P(get_label('Delete a saved tile'),
                        style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
                 html.Div([
                     html.Div(

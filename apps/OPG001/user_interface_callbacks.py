@@ -799,12 +799,12 @@ for y in range(0, 4):
 
             # if tile is untitled, prevent updates but return save message
             if graph_title == '':
-                save_message = get_label('Layouts require a title to be saved')
+                save_message = get_label('Tiles require a title to be saved')
                 update_options_trigger = no_update
 
             # if a saved layout with the selected title already exists, prevent updates but return save message
             elif graph_title in saved_layouts:
-                save_message = get_label('A saved layout with this title already exists')
+                save_message = get_label('A saved tile with this title already exists')
                 update_options_trigger = no_update
 
             # else, title is valid to be saved
@@ -835,7 +835,7 @@ for y in range(0, 4):
                 # saves the graph layout to the database
                 save_layout_to_db(graph_title)
 
-                save_message = get_label('The layout has been saved')
+                save_message = get_label('The tile has been saved')
                 update_options_trigger = 'trigger'
 
         # If a layout has been selected to delete and the confirm delete button has been pressed, delete the layout
