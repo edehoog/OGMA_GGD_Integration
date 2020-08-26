@@ -113,6 +113,10 @@ class DataSet:
         # If we are dealing with links in the future we must format them as follows and edit the table drawer
         # dataframe_table.Link = list(map(lambda x: '[Link]({})'.format(x), dataframe_table.Link))
 
+        # -------------------------------------------------------------------------
+        self.VARIABLE_HIERARCHY = ['Variable Name', 'Variable Name Qualifier', 'Variable Name Sub Qualifier']
+        # -------------------------------------------------------------------------
+
         # list of column names
         self.COLUMN_NAMES = df.columns.values
 
@@ -191,6 +195,8 @@ class DataSet:
     def generate_tree(self, hierarchy_levels_tree, first_col_index):
         # Holds the headers of each of the hierarchy levels
         hierarchy_names = list(self.DF)[first_col_index:(hierarchy_levels_tree + first_col_index)]
+        print('here')
+        print(hierarchy_names)
 
         generated_tree = Tree()
 
@@ -250,7 +256,6 @@ class DataSet:
 def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_secondary, start_year,
                 timeframe, fiscal_toggle, num_periods, period_type, hierarchy_toggle, hierarchy_level_dropdown,
                 hierarchy_graph_children, df_name):
-
     # NOTE: This assumes hierarchy path is a list of all previously selected levels
 
     if hierarchy_toggle == 'Level Filter' or (
@@ -406,6 +411,22 @@ def customize_menu_filter(dff, measure_type, variable_names):
     return filtered_df
 
 
+# ------------------------------------------------------------------------
+def variable_hierarchy_filter(dff, measure_type, variable_names):
+    filtered_df = dff[dff['Measure Type'] == measure_type]
+    if type(variable_names) is not list:
+        variable_names = [variable_names]
+    temp_df = pd.DataFrame()
+    for i in variable_names:
+        temp_df = temp_df.append(filtered_df[filtered_df['Variable Name'] == i])
+    bool_series = pd.isnull(temp_df['Variable Name Qualifier'])
+    temp_df = temp_df[bool_series]
+    filtered_df = temp_df
+    return filtered_df
+
+
+# --------------------------------------------------------------------------
+
 # This uses pandas categories to shrink the data
 def create_categories(dff, hierarchy_columns):
     to_category = ['Calendar Entry Type', 'Measure Type', 'OPG 001 Time Series Measures']
@@ -443,7 +464,7 @@ LANGUAGE = 'en'
 
 # *********************************************DATAFRAME OPERATIONS***************************************************
 
-DATA_SETS = ['OPG001_2016-17_Week_v2.xlsx']
+DATA_SETS = ['OPG001_2016-17_Week_v3.xlsx']  # , 'OPG001_2016-17_Week_v2.xlsx'
 
 LOADED_DFS = {}
 
@@ -451,5 +472,10 @@ for i in DATA_SETS:
     # Load data frame and extract data
     LOADED_DFS[i] = DataSet(i)
     # Build hierarchy tree
-    LOADED_DFS[i].TREE = LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS) + 1, 2)
+    LOADED_DFS[i].TREE = LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS), 2)
+    print(LOADED_DFS[i].TREE)
 
+    # -------------------------------------------------------------------------------------------------------
+    LOADED_DFS[i].VARIABLE_TREE = LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].VARIABLE_HIERARCHY), 8)
+    print(LOADED_DFS[i].VARIABLE_TREE)
+    # -------------------------------------------------------------------------------------------------------
