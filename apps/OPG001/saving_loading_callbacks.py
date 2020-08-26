@@ -423,7 +423,7 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
 
             date_tabs = [date_tab_0, date_tab_1, date_tab_2, date_tab_3, date_tab_4]
 
-            saves = {}
+            dashboard_saves = {}
 
             # if any tiles are linked, save the master data menu
             if links.count('fa fa-link') > 0:
@@ -446,7 +446,7 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
                     master_data['Start Secondary'] = start_secondaries[4]
                     master_data['End Secondary'] = end_secondaries[4]
 
-                saves['Master Data'] = master_data
+                dashboard_saves['Master Data'] = master_data
 
             for i in range(len(links)):
 
@@ -462,16 +462,18 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
                 if type(button_paths[i]) == dict:
                     button_paths[i] = [button_paths[i]]
 
-                tile_save = {
+                # ---------- save dashboard reference to tile ----------
+
+                dashboard_saves['Tile ' + str(i)] = {
                     'Tile Title': tile_titles[i],
-                    'Tile Content': {
-                        'Link': links[i],
-                        'Graph Type': graph_types[i],
-                        'Args List': args_list}}
+                    'Link': links[i]
+                }
+
+                # ---------- save tile ----------
 
                 # if tile is unlinked, save data menu
                 if links[i] == 'fa fa-unlink':
-                    tile_data_content = {
+                    tile_data = {
                         'Fiscal Toggle': fiscal_toggles[i],
                         'Timeframe': timeframes[i],
                         'Num Periods': num_periods[i],
@@ -485,19 +487,14 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
 
                     # if input method is 'select-range', add the states of the select range inputs
                     if timeframes[i] == 'select-range':
-                        tile_data_content['Date Tab'] = date_tabs[i]
-                        tile_data_content['Start Year'] = start_years[i]
-                        tile_data_content['End Year'] = end_years[i]
-                        tile_data_content['Start Secondary'] = start_secondaries[i]
-                        tile_data_content['End Secondary'] = end_secondaries[i]
-
-                    tile_save['Data Content'] = tile_data_content
-                    tile_data = tile_data_content
+                        tile_data['Date Tab'] = date_tabs[i]
+                        tile_data['Start Year'] = start_years[i]
+                        tile_data['End Year'] = end_years[i]
+                        tile_data['Start Secondary'] = start_secondaries[i]
+                        tile_data['End Secondary'] = end_secondaries[i]
 
                 else:
-                    tile_data = saves['Master Data']
-
-                saves['Tile ' + str(i)] = tile_save
+                    tile_data = dashboard_saves['Master Data']
 
                 # save tile to file
                 save_layout_state(tile_titles[i], {'Graph Type': graph_types[i], 'Args List': args_list, **tile_data})
@@ -505,7 +502,7 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
                 save_layout_to_db(tile_titles[i])
 
             # save dashboard to file
-            save_dashboard_state(dashboard_title, saves)
+            save_dashboard_state(dashboard_title, dashboard_saves)
             save_dashboard_to_file(saved_dashboards)
 
             save_error_tooltip = ''
@@ -716,9 +713,7 @@ def _load_dashboard_layout(selected_dashboard):
     if changed_id == '.':
         raise PreventUpdate
 
-    #  --------- create tile layout ---------
-
-    tile_keys = []
+    tile_keys = [{}] * 4
 
     dms = [{'Content': no_update, 'Tab': no_update, 'Start Year': no_update, 'End Year': no_update,
             'Start Secondary': no_update, 'End Secondary': no_update},
@@ -739,93 +734,60 @@ def _load_dashboard_layout(selected_dashboard):
 
             num_tiles += 1
 
-            tile = int(search(r'\d+', dict_key).group())
+            tile_index = data_index = int(search(r'\d+', dict_key).group())
 
             tile_title = dict_value['Tile Title']
-            graph_type = dict_value['Tile Content']['Graph Type']
-            args_list = dict_value['Tile Content']['Args List']
-            link_state = dict_value['Tile Content']['Link']\
+            link_state = dict_value['Link']
 
-            if dict_value['Tile Content']['Link'] == 'fa fa-unlink':
+            tile_data = saved_layouts[tile_title].copy()
 
-                df_name = dict_value['Data Content']['Data Set']
-                hierarchy_toggle = dict_value['Data Content']['Hierarchy Toggle']
-                level_value = dict_value['Data Content']['Level Value']
-                hierarchy_button_path = dict_value['Data Content']['State of Display']
-                graph_all_toggle = dict_value['Data Content']['Graph All Toggle']
-                fiscal_toggle = dict_value['Data Content']['Fiscal Toggle']
-                timeframe = dict_value['Data Content']['Timeframe']
-                num_periods = dict_value['Data Content']['Num Periods']
-                period_type = dict_value['Data Content']['Period Type']
+            # pop graph_type/args_list to compare the dashboard master data menu to the saved tile data menu
+            graph_type = tile_data.pop('Graph Type')
+            args_list = tile_data.pop('Args List')
+            df_name = tile_data['Data Set']
 
-                dms[tile]['Content'] = get_data_menu(
-                    tile=tile, df_name=df_name, mode='dashboard-loading', hierarchy_toggle=hierarchy_toggle,
+            if link_state == 'fa fa-link':
+                # if tile was linked but it's data menu has changed and no longer matches master data, unlink
+                if tile_data != saved_dashboards[selected_dashboard]['Master Data']:
+                    link_state = 'fa fa-unlink'
+
+                # else, the tile is valid to be linked, generate master menu if it has not been created yet
+                else:
+                    data_index = 4
+
+            # create tile keys
+            graph_menu = load_graph_menu(graph_type=graph_type, tile=tile_index, df_name=df_name, args_list=args_list)
+            customize_content = get_customize_content(tile=tile_index, graph_type=graph_type, graph_menu=graph_menu)
+            tile_key = {'Tile Title': tile_title, 'Link': link_state, 'Customize Content': customize_content}
+            tile_keys[tile_index] = tile_key
+
+            # set date tab selection to '' to trigger _update_datepicker() --> _update_graph()
+            dms[tile_index]['Tab'] = ''
+
+            # if tile is unlinked, or linked while the master does not exist, create data menu
+            if link_state == 'fa fa-unlink' or (link_state == 'fa fa-link' and dms[4]['Content'] == no_update):
+
+                hierarchy_toggle = tile_data['Hierarchy Toggle']
+                level_value = tile_data['Level Value']
+                hierarchy_button_path = tile_data['State of Display']
+                graph_all_toggle = tile_data['Graph All Toggle']
+                fiscal_toggle = tile_data['Fiscal Toggle']
+                timeframe = tile_data['Timeframe']
+                num_periods = tile_data['Num Periods']
+                period_type = tile_data['Period Type']
+
+                dms[data_index]['Content'] = get_data_menu(
+                    tile=data_index, df_name=df_name, mode='dashboard-loading', hierarchy_toggle=hierarchy_toggle,
                     level_value=level_value, hierarchy_button_path=hierarchy_button_path,
                     graph_all_toggle=graph_all_toggle, fiscal_toggle=fiscal_toggle, input_method=timeframe,
                     num_periods=num_periods, period_type=period_type)
 
                 if timeframe == 'select-range':
-                    date_tab = dict_value['Data Content']['Date Tab']
-                    start_year = dict_value['Data Content']['Start Year']
-                    end_year = dict_value['Data Content']['End Year']
-                    start_secondary = dict_value['Data Content']['Start Secondary']
-                    end_secondary = dict_value['Data Content']['End Secondary']
-
-                else:
-                    start_year = end_year = start_secondary = end_secondary = no_update
-                    date_tab = ''
-
-                dms[tile]['Tab'] = date_tab
-                dms[tile]['Start Year'] = start_year
-                dms[tile]['End Year'] = end_year
-                dms[tile]['Start Secondary'] = start_secondary
-                dms[tile]['End Secondary'] = end_secondary
-
-            else:
-
-                df_name = saved_dashboards[selected_dashboard]['Master Data']['Data Set']
-                if saved_dashboards[selected_dashboard]['Master Data']['Timeframe'] != 'select-range':
-                    dms[tile]['Tab'] = ''
-
-            graph_menu = load_graph_menu(graph_type=graph_type, tile=tile, df_name=df_name, args_list=args_list)
-
-            customize_content = get_customize_content(tile=tile, graph_type=graph_type, graph_menu=graph_menu)
-
-            tile_key = {'Tile Title': tile_title, 'Link': link_state, 'Customize Content': customize_content}
-            tile_keys.append(tile_key)
-
-        elif dict_key == 'Master Data':
-
-            df_name = dict_value['Data Set']
-            hierarchy_toggle = dict_value['Hierarchy Toggle']
-            level_value = dict_value['Level Value']
-            hierarchy_button_path = dict_value['State of Display']
-            graph_all_toggle = dict_value['Graph All Toggle']
-            fiscal_toggle = dict_value['Fiscal Toggle']
-            timeframe = dict_value['Timeframe']
-            num_periods = dict_value['Num Periods']
-            period_type = dict_value['Period Type']
-
-            dms[4]['Content'] = get_data_menu(
-                tile=4, df_name=df_name, mode='dashboard-loading', hierarchy_toggle=hierarchy_toggle,
-                level_value=level_value, hierarchy_button_path=hierarchy_button_path,
-                graph_all_toggle=graph_all_toggle, fiscal_toggle=fiscal_toggle, input_method=timeframe,
-                num_periods=num_periods, period_type=period_type)
-
-            if timeframe == 'select-range':
-                date_tab = dict_value['Date Tab']
-                start_year = dict_value['Start Year']
-                end_year = dict_value['End Year']
-                start_secondary = dict_value['Start Secondary']
-                end_secondary = dict_value['End Secondary']
-            else:
-                date_tab = start_year = end_year = start_secondary = end_secondary = no_update
-
-            dms[4]['Tab'] = date_tab
-            dms[4]['Start Year'] = start_year
-            dms[4]['End Year'] = end_year
-            dms[4]['Start Secondary'] = start_secondary
-            dms[4]['End Secondary'] = end_secondary
+                    dms[data_index]['Tab'] = tile_data['Date Tab']
+                    dms[data_index]['Start Year'] = tile_data['Start Year']
+                    dms[data_index]['End Year'] = tile_data['End Year']
+                    dms[data_index]['Start Secondary'] = tile_data['Start Secondary']
+                    dms[data_index]['End Secondary'] = tile_data['End Secondary']
 
     children = get_div_body(num_tiles=num_tiles, input_tiles=None, tile_keys=tile_keys)
 
