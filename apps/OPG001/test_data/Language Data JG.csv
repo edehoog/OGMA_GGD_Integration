@@ -187,16 +187,16 @@ Children of,en,Children of
 Children of,fr,Les Enfants de
 Tab,en,Tab
 Tab,fr,Onglet
-Layouts,en,Layouts
-Layouts,fr,Dispositions
-Save the tile,en,Save the tile:
-Save the tile,fr,Enregistrez la tuile:
-Select a saved tile,en,Select a saved tile:
-Select a saved tile,fr,Sélectionnez une tuile enregistrée:
-Delete a saved tile,en,Delete a saved tile:
-Delete a saved tile,fr,Supprimer une vignette enregistrée:
-Save Tile,en,Save Tile
-Save Tile,fr,Enregistrer la Tuile
+Graphs,en,Graphs
+Graphs,fr,Graphiques
+Save the graph,en,Save the graph:
+Save the graph,fr,Enregistrer le graphique:
+Select a saved graph,en,Select a saved graph:
+Select a saved graph,fr,Sélectionnez un graphique enregistré:
+Delete a saved graph,en,Delete a saved graph:
+Delete a saved graph,fr,Supprimer un graphique enregistré:
+Save Graph,en,Save Graph
+Save Graph,fr,Enregistrer le graphique
 Confirm Delete,en,Confirm Delete
 Confirm Delete,fr,Confirmation de la Suppression
 Enter Dashboard Title,en,Enter Dashboard Title
@@ -217,19 +217,19 @@ Data Accessed on,en,Data Accessed on
 Data Accessed on,fr,Données Consultées le 
 Data Set,en,Data Set
 Data Set,fr,Base de Données
-Tiles require a title to be saved,en,Tiles require a title to be saved
-Tiles require a title to be saved,fr,Les tuiles nécessitent un titre pour être enregistrées
-The tile has been saved,en,The tile has been saved
-The tile has been saved,fr,La tuile a été enregistrée
-A saved tile with this title already exists,en,A saved tile with this title already exists
-A saved tile with this title already exists,fr,Une vignette enregistrée avec ce titre existe déjà
+Graphs require a title to be saved,en,Graphs require a title to be saved
+Graphs require a title to be saved,fr,Les graphiques nécessitent un titre pour être enregistrés
+The graph has been saved,en,The graph has been saved
+The graph has been saved,fr,Le graphique a été enregistré
+A saved graph with this title already exists,en,A saved graph with this title already exists
+A saved graph with this title already exists,fr,Un graphique enregistré avec ce titre existe déjà
 The dashboard has been saved,en,The dashboard has been saved
 The dashboard has been saved,fr,Le tableau de bord a été enregistré
 Dashboard must not be empty,en,Dashboard must not be empty
 Dashboard must not be empty,fr,Le tableau de bord ne doit pas être vide
 A saved dashboard with this title already exists,en,A saved dashboard with this title already exists
 A saved dashboard with this title already exists,fr,Un tableau de bord enregistré avec ce titre existe déjà
-Saved tiles already exist for,en,Saved tiles already exist for
-Saved tiles already exist for,fr,Les tuiles enregistrées existent déjà pour
+Saved graphs already exist for,en,Saved graphs already exist for
+Saved graphs already exist for,fr,Des graphiques enregistrés existent déjà pour
 Select a saved dashboard,en,Select a saved dashboard
 Select a saved dashboard,fr,Sélectionnez un tableau de bord enregistré

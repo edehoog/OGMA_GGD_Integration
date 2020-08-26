@@ -193,12 +193,12 @@ for y in range(0, 4):
 
             # if tile is untitled, prevent updates but return save message
             if graph_title == '':
-                save_message = get_label('Tiles require a title to be saved')
+                save_message = get_label('Graphs require a title to be saved')
                 update_options_trigger = no_update
 
             # if a saved layout with the selected title already exists, prevent updates but return save message
             elif graph_title in saved_layouts:
-                save_message = get_label('A saved tile with this title already exists')
+                save_message = get_label('A saved graph with this title already exists')
                 update_options_trigger = no_update
 
             # else, title is valid to be saved
@@ -229,7 +229,7 @@ for y in range(0, 4):
                 # saves the graph layout to the database
                 save_layout_to_db(graph_title)
 
-                save_message = get_label('The tile has been saved')
+                save_message = get_label('The graph has been saved')
                 update_options_trigger = 'trigger'
 
         # If a layout has been selected to delete and the confirm delete button has been pressed, delete the layout
@@ -411,7 +411,7 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
             save_symbol = 'fa fa-ban'
 
         elif any(x in saved_layouts for x in tile_titles):
-            save_error_tooltip = get_label('Saved tiles already exist for') + ': '
+            save_error_tooltip = get_label('Saved graphs already exist for') + ': '
             conflicting_titles = [i for i in tile_titles if i in saved_layouts]
             for idx, conflicting_title in enumerate(conflicting_titles):
                 save_error_tooltip += '\'' + conflicting_title + '\''

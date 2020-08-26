@@ -187,28 +187,28 @@ Children of,en,Children of
 Children of,fr,Les Enfants de
 Tab,en,Tab
 Tab,fr,Onglet
-Layouts,en,Layouts
-Layouts,fr,Dispositions
-Save the tile,en,Save the tile:
-Save the tile,fr,Enregistrer une mise en page:
-Select a saved tile,en,Select a saved tile:
-Select a saved tile,fr,Sélectionnez une mise en page enregistrée:
-Delete a saved tile,en,Delete a saved tile:
-Delete a saved tile,fr,Supprimer une mise en page enregistrée:
+Graphs,en,Graphs
+Graphs,fr,Dispositions
+Save the graph,en,Save the graph:
+Save the graph,fr,Enregistrer une mise en page:
+Select a saved graph,en,Select a saved graph:
+Select a saved graph,fr,Sélectionnez une mise en page enregistrée:
+Delete a saved graph,en,Delete a saved graph:
+Delete a saved graph,fr,Supprimer une mise en page enregistrée:
 A saved layout already has this title,en,A saved layout already has this title
 A saved layout already has this title,fr,Une mise en page enregistrée a déjà ce titre
-Tiles require a title to be saved,en,Tiles require a title to be saved
-Tiles require a title to be saved,fr,Les mises en page nécessitent un titre pour être enregistrées
-The tile has been saved,en,The tile has been saved
-The tile has been saved,fr,Vous avez enregistré la mise en page
+Graphs require a title to be saved,en,Graphs require a title to be saved
+Graphs require a title to be saved,fr,Les mises en page nécessitent un titre pour être enregistrées
+The graph has been saved,en,The graph has been saved
+The graph has been saved,fr,Vous avez enregistré la mise en page
 You have saved the dashboard,en,You have saved the dashboard
 You have saved the dashboard,fr,Vous avez enregistré le tableau de bord
 Please enter a title.,en,Please enter a title.
 Please enter a title.,fr,Veuillez saisir un titre.
 The state has not been saved.,en,The state has not been saved.
 The state has not been saved.,fr,L'état n'a pas été sauvegardé.
-Save Tile,en,Save Tile
-Save Tile,fr,Enregistrer la Disposition
+Save Graph,en,Save Graph
+Save Graph,fr,Enregistrer la Disposition
 Confirm Delete,en,Confirm Delete
 Confirm Delete,fr,Confirmation de la Suppression
 Enter Dashboard Title,en,Enter Dashboard Title
