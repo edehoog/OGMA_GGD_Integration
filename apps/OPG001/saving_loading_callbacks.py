@@ -31,6 +31,29 @@ from apps.OPG001.saving_functions import delete_layout, save_layout_state, save_
 #       - _reset_selected_layout()
 
 
+# ************************************SHARED TILE LOADING/DASHBOARD SAVING*******************************************
+
+# load the tile title
+@app.callback(
+    Output({'type': 'tile-title', 'index': MATCH}, 'value'),
+    [Input({'type': 'set-tile-title-trigger', 'index': MATCH}, 'data-tile_load_title'),
+     Input({'type': 'set-tile-title-trigger', 'index': MATCH}, 'data-dashboard_load_title')]
+)
+def _load_tile_title(tile_load_title, dashboard_load_title):
+
+    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
+
+    if changed_id == '.':
+        raise PreventUpdate
+
+    if 'data-tile_load_title' in changed_id:
+        title = tile_load_title
+    else:
+        title = dashboard_load_title
+
+    return title
+
+
 # ***********************************************SHARED SAVING*******************************************************
 
 # update the dropdown options of available tile layouts
@@ -236,7 +259,11 @@ for y in range(0, 4):
      Output('delete-dashboard', 'options'),
      Output('select-dashboard-dropdown', 'options'),
      Output('delete-dashboard', 'value'),
-     Output({'type': 'set-dropdown-options-trigger', 'index': 0}, 'data-dashboard_saving')],
+     Output({'type': 'set-dropdown-options-trigger', 'index': 0}, 'data-dashboard_saving'),
+     Output({'type': 'set-tile-title-trigger', 'index': 0}, 'data-dashboard_load_title'),
+     Output({'type': 'set-tile-title-trigger', 'index': 1}, 'data-dashboard_load_title'),
+     Output({'type': 'set-tile-title-trigger', 'index': 2}, 'data-dashboard_load_title'),
+     Output({'type': 'set-tile-title-trigger', 'index': 3}, 'data-dashboard_load_title')],
     [Input('button-save-dashboard', 'n_clicks'),
      Input('confirm-delete-dashboard', 'n_clicks')],
     # title of dashboard requested to be deleted
@@ -359,6 +386,8 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
         raise PreventUpdate
 
     update_options_trigger = no_update
+    tile_title_returns = [no_update] * 4
+    auto_named_titles = [no_update] * 4
 
     # if dashboard save requested
     if 'button-save-dashboard' in changed_id:
@@ -367,7 +396,7 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
 
         for idx, tile_title in enumerate(tile_titles):
             if tile_title == '':
-                tile_titles[idx] = dashboard_title + '-' + str(idx + 1)
+                auto_named_titles[idx] = tile_titles[idx] = dashboard_title + '-' + str(idx + 1)
 
         if dashboard_title == '':
             save_error_tooltip = get_label('Dashboards require a title to be saved')
@@ -508,6 +537,7 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
             save_error_tooltip = ''
             update_options_trigger = 'trigger'
             save_symbol = 'fa fa-check'
+            tile_title_returns = auto_named_titles
 
     # else, 'confirm-delete-dashboard' requested
     else:
@@ -520,7 +550,8 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
 
     options = [{'label': key, 'value': key} for key in saved_dashboards]
 
-    return save_symbol, save_error_tooltip, options, options, delete_dropdown_val, update_options_trigger
+    return save_symbol, save_error_tooltip, options, options, delete_dropdown_val, update_options_trigger,\
+           tile_title_returns[0], tile_title_returns[1], tile_title_returns[2], tile_title_returns[3]
 
 
 # *********************************************SHARED LOADING********************************************************
@@ -575,7 +606,7 @@ def _load_select_range_inputs(tile_tab, dashboard_tab, tile_start_year, tile_end
 
 # load tile layout
 @app.callback(
-    [Output({'type': 'tile-title', 'index': MATCH}, 'value'),
+    [Output({'type': 'set-tile-title-trigger', 'index': MATCH}, 'data-tile_load_title'),
      Output({'type': 'tile-customize-content', 'index': MATCH}, 'children'),
      Output({'type': 'data-menu-tile-loading', 'index': MATCH}, 'children'),
      Output({'type': 'reset-selected-layout', 'index': MATCH}, 'data-'),

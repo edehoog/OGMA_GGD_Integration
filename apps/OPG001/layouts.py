@@ -458,6 +458,19 @@ def get_layout_dashboard():
         html.Div(
             id={'type': 'set-dropdown-options-trigger', 'index': 3},
             style={'display': 'none'}),
+        # set-tile-title-trigger is used by the tile load callback and dashboard save callbacks to load the tile title
+        html.Div(
+            id={'type': 'set-tile-title-trigger', 'index': 0},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'set-tile-title-trigger', 'index': 1},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'set-tile-title-trigger', 'index': 2},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'set-tile-title-trigger', 'index': 3},
+            style={'display': 'none'}),
         # num-tile-2 / 3 / 4 temporarily store the number of tiles before they are inserted into the primary num-tiles
         html.Div(
             id='num-tiles-2',
