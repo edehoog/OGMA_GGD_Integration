@@ -524,6 +524,7 @@ def _change_link(selected_layout, _link_clicks, link_state):
      Output({'type': 'graph-menu-trigger', 'index': 2}, 'data-'),
      Output({'type': 'graph-menu-trigger', 'index': 3}, 'data-')],
     [Input('tile-closed-trigger', 'data-'),
+     Input('select-dashboard-dropdown', 'value'),
      Input({'type': 'tile-link', 'index': ALL}, 'className'),
      Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),
      Input({'type': 'tile-data', 'index': ALL}, 'n_clicks'),
@@ -536,8 +537,8 @@ def _change_link(selected_layout, _link_clicks, link_state):
     [State({'type': 'data-tile', 'index': ALL}, 'children'),
      State({'type': 'data-tile', 'index': ALL}, 'style')]
 )
-def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_clicks, data_close_clicks, df_name_0,
-                           df_name_1, df_name_2, df_name_3, df_name_4, data_states, sidemenu_style_states):
+def _manage_data_sidemenus(closed_tile, loaded_dashboard, links_style, selected_layout, data_clicks, data_close_clicks,
+                           df_name_0, df_name_1, df_name_2, df_name_3, df_name_4, data_states, sidemenu_style_states):
     """
     :param closed_tile: Detects when a tile has been deleted and encodes the index of the deleted tile
     param links_style: State of all link/unlink icons and detects user clicking a link icon
@@ -560,8 +561,8 @@ def _manage_data_sidemenus(closed_tile, links_style, selected_layout, data_click
     sidemenu_styles = [DATA_CONTENT_HIDE] * 5
     graph_triggers = [no_update] * 5
 
-    # if 'data-menu-close' requested, close all data menus
-    if 'data-menu-close' in changed_id:
+    # if 'data-menu-close' or 'select-dashboard-dropdown' requested, close all data menus
+    if 'data-menu-close' in changed_id or 'select-dashboard-dropdown' in changed_id:
         pass
 
     # if 'tile-closed-trigger' requested
@@ -881,7 +882,7 @@ def _save_tile(tile_saving_trigger, dashboard_saving_trigger, links):
     [Output('dashboard-save-symbol', 'className'),
      Output('dashboard-save-error-tooltip', 'children'),
      Output('delete-dashboard', 'options'),
-     Output('saved-dashboards', 'options'),
+     Output('select-dashboard-dropdown', 'options'),
      Output('delete-dashboard', 'value'),
      Output({'type': 'set-dropdown-options-trigger', 'index': 0}, 'data-dashboard_saving')],
     [Input('button-save-dashboard', 'n_clicks'),
@@ -1376,7 +1377,7 @@ def _reset_selected_layout(trigger):
      Output({'type': 'select-range-trigger', 'index': 4}, 'data-dashboard-end_secondary'),
      # num tiles update
      Output('num-tiles-4', 'data-num-tiles')],
-    [Input('saved-dashboards', 'value')]
+    [Input('select-dashboard-dropdown', 'value')]
 )
 def _load_dashboard_layout(selected_dashboard):
 
@@ -1522,7 +1523,7 @@ def _load_dashboard_layout(selected_dashboard):
 
 # resets selected dashboard dropdown value to ''
 @app.callback(
-    Output('saved-dashboards', 'value'),
+    Output('select-dashboard-dropdown', 'value'),
     [Input({'type': 'select-range-trigger', 'index': ALL}, 'data-dashboard-tab')]
 )
 def _reset_selected_dashboard(trigger):

@@ -328,7 +328,7 @@ def get_layout_dashboard():
                     value='',
                     placeholder=get_label('Delete a saved dashboard')),
                 dcc.Dropdown(
-                    id='saved-dashboards',
+                    id='select-dashboard-dropdown',
                     options=[{'label': key, 'value': key} for key in saved_dashboards],
                     clearable=False,
                     style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box', 'height': '35px',
