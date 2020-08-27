@@ -265,7 +265,8 @@ for y in range(0, 4):
      Output({'type': 'set-tile-title-trigger', 'index': 2}, 'data-dashboard_load_title'),
      Output({'type': 'set-tile-title-trigger', 'index': 3}, 'data-dashboard_load_title')],
     [Input('button-save-dashboard', 'n_clicks'),
-     Input('confirm-delete-dashboard', 'n_clicks')],
+     Input('confirm-delete-dashboard', 'n_clicks'),
+     Input({'type': 'dashboard-overwrite', 'index': ALL}, 'n_clicks')],
     # title of dashboard requested to be deleted
     [State('delete-dashboard', 'value'),
      # dashboard info
@@ -363,7 +364,8 @@ for y in range(0, 4):
      State({'type': 'start-year-input', 'index': 3}, 'name'),
      State({'type': 'start-year-input', 'index': 4}, 'name')]
 )
-def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title, tile_titles, links, graph_types,
+def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs, remove_dashboard, dashboard_title,
+                   tile_titles, links, graph_types,
                    args_list_0, args_list_1, args_list_2, args_list_3,
                    df_name_0, df_name_1, df_name_2, df_name_3, df_name4,
                    start_year_0, start_year_1, start_year_2, start_year_3, start_year_4,
@@ -398,6 +400,7 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
                 html.Span(
                     f"Overwrite saved dashboard \'{dashboard_title}\'", # TODO : get_label
                     className='dashboard-save-error-tooltip'),
+                id={'type': 'dashboard-overwrite', 'index': 0},
                 className='fa fa-floppy-o',
                 style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
                        'margin-right': '10px', 'margin-left': '7px', 'vertical-align': 'top'}),
@@ -414,167 +417,157 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
                 html.Span(
                     f"Cancel save attempt", # TODO : get_label
                     className='dashboard-save-error-tooltip')],
+                id={'type': 'dashboard-overwrite', 'index': 1},
                 className='dashboard-save-overwrite-symbols',
                 style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
-                       'margin-left': '10px', 'margin-right': '14px', 'display': 'inline-block', 'vertical-align': 'top'})],
+                       'margin-left': '10px', 'margin-right': '14px', 'display': 'inline-block',
+                       'vertical-align': 'top'})],
             style={'width': '71px', 'border': '1px solid {}'.format(CLR['lightgray']), 'margin': '2px 0',
                    'border-radius': '6px'})
 
-    else:
-        # if dashboard save requested
-        if 'button-save-dashboard' in changed_id:
+    elif 'button-save-dashboard' in changed_id:
 
-            for idx, tile_title in enumerate(tile_titles):
-                if tile_title == '':
-                    auto_named_titles[idx] = tile_titles[idx] = dashboard_title + '-' + str(idx + 1)
+        for idx, tile_title in enumerate(tile_titles):
+            if tile_title == '':
+                auto_named_titles[idx] = tile_titles[idx] = dashboard_title + '-' + str(idx + 1)
 
-            if dashboard_title == '':
-                save_error_tooltip = get_label('Dashboards require a title to be saved')
-                save_symbol = 'fa fa-ban'
+        if dashboard_title == '':
+            save_error_tooltip = get_label('Dashboards require a title to be saved')
+            save_symbol = 'fa fa-ban'
 
-            elif len(links) == 0:
-                save_error_tooltip = get_label('Dashboard must not be empty')
-                save_symbol = 'fa fa-ban'
+        elif len(links) == 0:
+            save_error_tooltip = get_label('Dashboard must not be empty')
+            save_symbol = 'fa fa-ban'
 
-            elif any(x in saved_layouts for x in tile_titles):
-                save_error_tooltip = get_label('Saved graphs already exist for') + ': '
-                conflicting_titles = [i for i in tile_titles if i in saved_layouts]
-                for idx, conflicting_title in enumerate(conflicting_titles):
-                    save_error_tooltip += '\'' + conflicting_title + '\''
-                    if idx != (len(conflicting_titles) - 1):
-                        save_error_tooltip += ', '
-                save_symbol = 'fa fa-ban'
+        elif any(x in saved_layouts for x in tile_titles):
+            save_error_tooltip = get_label('Saved graphs already exist for') + ': '
+            conflicting_titles = [i for i in tile_titles if i in saved_layouts]
+            for idx, conflicting_title in enumerate(conflicting_titles):
+                save_error_tooltip += '\'' + conflicting_title + '\''
+                if idx != (len(conflicting_titles) - 1):
+                    save_error_tooltip += ', '
+            save_symbol = 'fa fa-ban'
 
-            else:
-
-                df_names = [df_name_0, df_name_1, df_name_2, df_name_3, df_name4]
-
-                start_years = [start_year_0, start_year_1, start_year_2, start_year_3, start_year_4]
-
-                end_years = [end_year_0, end_year_1, end_year_2, end_year_3, end_year_4]
-
-                hierarchy_toggles = [hierarchy_toggle_0, hierarchy_toggle_1, hierarchy_toggle_2, hierarchy_toggle_3,
-                                     hierarchy_toggle_4]
-
-                graph_all_toggles = [graph_all_toggle_0, graph_all_toggle_1, graph_all_toggle_2, graph_all_toggle_3,
-                                     graph_all_toggle_4]
-
-                level_values = [level_value_0, level_value_1, level_value_2, level_value_3, level_value_4]
-
-                button_paths = [button_path_0, button_path_1, button_path_2, button_path_3, button_path_4]
-
-                fiscal_toggles = [fiscal_toggle_0, fiscal_toggle_1, fiscal_toggle_2, fiscal_toggle_3, fiscal_toggle_4]
-
-                timeframes = [timeframe_0, timeframe_1, timeframe_2, timeframe_3, timeframe_4]
-
-                start_secondaries = [start_secondary_0, start_secondary_1, start_secondary_2, start_secondary_3,
-                                     start_secondary_4]
-
-                end_secondaries = [end_secondary_0, end_secondary_1, end_secondary_2, end_secondary_3, end_secondary_4]
-
-                num_periods = [num_periods_0, num_periods_1, num_periods_2, num_periods_3, num_periods_4]
-
-                period_types = [period_type_0, period_type_1, period_type_2, period_type_3, period_type_4]
-
-                date_tabs = [date_tab_0, date_tab_1, date_tab_2, date_tab_3, date_tab_4]
-
-                dashboard_saves = {}
-
-                # if any tiles are linked, save the master data menu
-                if links.count('fa fa-link') > 0:
-                    master_data = {
-                        'Fiscal Toggle': fiscal_toggles[4],
-                        'Timeframe': timeframes[4],
-                        'Num Periods': num_periods[4],
-                        'Hierarchy Toggle': hierarchy_toggles[4],
-                        'Period Type': period_types[4],
-                        'Level Value': level_values[4],
-                        'Data Set': df_names[4],
-                        'Graph All Toggle': graph_all_toggles[4],
-                        'State of Display': button_paths[4]}
-
-                    # if input method is 'select-range', add the states of the select range inputs
-                    if timeframes[4] == 'select-range':
-                        master_data['Date Tab'] = date_tabs[4]
-                        master_data['Start Year'] = start_years[4]
-                        master_data['End Year'] = end_years[4]
-                        master_data['Start Secondary'] = start_secondaries[4]
-                        master_data['End Secondary'] = end_secondaries[4]
-
-                    dashboard_saves['Master Data'] = master_data
-
-                for i in range(len(links)):
-
-                    if i == 0:
-                        args_list = args_list_0
-                    elif i == 1:
-                        args_list = args_list_1
-                    elif i == 2:
-                        args_list = args_list_2
-                    else:
-                        args_list = args_list_3
-
-                    if type(button_paths[i]) == dict:
-                        button_paths[i] = [button_paths[i]]
-
-                    # ---------- save dashboard reference to tile ----------
-
-                    dashboard_saves['Tile ' + str(i)] = {
-                        'Tile Title': tile_titles[i],
-                        'Link': links[i]
-                    }
-
-                    # ---------- save tile ----------
-
-                    # if tile is unlinked, save data menu
-                    if links[i] == 'fa fa-unlink':
-                        tile_data = {
-                            'Fiscal Toggle': fiscal_toggles[i],
-                            'Timeframe': timeframes[i],
-                            'Num Periods': num_periods[i],
-                            'Hierarchy Toggle': hierarchy_toggles[i],
-                            'Period Type': period_types[i],
-                            'Level Value': level_values[i],
-                            'Data Set': df_names[i],
-                            'Graph All Toggle': graph_all_toggles[i],
-                            'State of Display': button_paths[i]
-                        }
-
-                        # if input method is 'select-range', add the states of the select range inputs
-                        if timeframes[i] == 'select-range':
-                            tile_data['Date Tab'] = date_tabs[i]
-                            tile_data['Start Year'] = start_years[i]
-                            tile_data['End Year'] = end_years[i]
-                            tile_data['Start Secondary'] = start_secondaries[i]
-                            tile_data['End Secondary'] = end_secondaries[i]
-
-                    else:
-                        tile_data = dashboard_saves['Master Data']
-
-                    # save tile to file
-                    save_layout_state(tile_titles[i], {'Graph Type': graph_types[i], 'Args List': args_list, **tile_data})
-                    save_layout_to_file(saved_layouts)
-                    save_layout_to_db(tile_titles[i])
-
-                # save dashboard to file
-                save_dashboard_state(dashboard_title, dashboard_saves)
-                save_dashboard_to_file(saved_dashboards)
-
-                save_error_tooltip = ''
-                update_graph_options_trigger = 'trigger'
-                save_symbol = 'fa fa-check'
-                tile_title_returns = auto_named_titles
-                options = [{'label': key, 'value': key} for key in saved_dashboards]
-
-        # else, 'confirm-delete-dashboard' requested
         else:
 
-            if remove_dashboard != '':
-                delete_dashboard(remove_dashboard, saved_dashboards)
-                update_graph_options_trigger = 'trigger'
-                options = [{'label': key, 'value': key} for key in saved_dashboards]
+            df_names = [df_name_0, df_name_1, df_name_2, df_name_3, df_name4]
 
-            save_error_tooltip = delete_dropdown_val = save_symbol = ''
+            start_years = [start_year_0, start_year_1, start_year_2, start_year_3, start_year_4]
+
+            end_years = [end_year_0, end_year_1, end_year_2, end_year_3, end_year_4]
+
+            hierarchy_toggles = [hierarchy_toggle_0, hierarchy_toggle_1, hierarchy_toggle_2, hierarchy_toggle_3,
+                                 hierarchy_toggle_4]
+
+            graph_all_toggles = [graph_all_toggle_0, graph_all_toggle_1, graph_all_toggle_2, graph_all_toggle_3,
+                                 graph_all_toggle_4]
+
+            level_values = [level_value_0, level_value_1, level_value_2, level_value_3, level_value_4]
+
+            button_paths = [button_path_0, button_path_1, button_path_2, button_path_3, button_path_4]
+
+            fiscal_toggles = [fiscal_toggle_0, fiscal_toggle_1, fiscal_toggle_2, fiscal_toggle_3, fiscal_toggle_4]
+
+            timeframes = [timeframe_0, timeframe_1, timeframe_2, timeframe_3, timeframe_4]
+
+            start_secondaries = [start_secondary_0, start_secondary_1, start_secondary_2, start_secondary_3,
+                                 start_secondary_4]
+
+            end_secondaries = [end_secondary_0, end_secondary_1, end_secondary_2, end_secondary_3, end_secondary_4]
+
+            num_periods = [num_periods_0, num_periods_1, num_periods_2, num_periods_3, num_periods_4]
+
+            period_types = [period_type_0, period_type_1, period_type_2, period_type_3, period_type_4]
+
+            date_tabs = [date_tab_0, date_tab_1, date_tab_2, date_tab_3, date_tab_4]
+
+            dashboard_saves = {}
+
+            # if any tiles are linked, save the master data menu
+            if links.count('fa fa-link') > 0:
+                master_data = {
+                    'Fiscal Toggle': fiscal_toggles[4],
+                    'Timeframe': timeframes[4],
+                    'Num Periods': num_periods[4],
+                    'Hierarchy Toggle': hierarchy_toggles[4],
+                    'Period Type': period_types[4],
+                    'Level Value': level_values[4],
+                    'Data Set': df_names[4],
+                    'Graph All Toggle': graph_all_toggles[4],
+                    'State of Display': button_paths[4]}
+
+                # if input method is 'select-range', add the states of the select range inputs
+                if timeframes[4] == 'select-range':
+                    master_data['Date Tab'] = date_tabs[4]
+                    master_data['Start Year'] = start_years[4]
+                    master_data['End Year'] = end_years[4]
+                    master_data['Start Secondary'] = start_secondaries[4]
+                    master_data['End Secondary'] = end_secondaries[4]
+
+                dashboard_saves['Master Data'] = master_data
+
+            for i in range(len(links)):
+
+                if i == 0:
+                    args_list = args_list_0
+                elif i == 1:
+                    args_list = args_list_1
+                elif i == 2:
+                    args_list = args_list_2
+                else:
+                    args_list = args_list_3
+
+                if type(button_paths[i]) == dict:
+                    button_paths[i] = [button_paths[i]]
+
+                # ---------- save dashboard reference to tile ----------
+
+                dashboard_saves['Tile ' + str(i)] = {
+                    'Tile Title': tile_titles[i],
+                    'Link': links[i]
+                }
+
+                # ---------- save tile ----------
+
+                # if tile is unlinked, save data menu
+                if links[i] == 'fa fa-unlink':
+                    tile_data = {
+                        'Fiscal Toggle': fiscal_toggles[i],
+                        'Timeframe': timeframes[i],
+                        'Num Periods': num_periods[i],
+                        'Hierarchy Toggle': hierarchy_toggles[i],
+                        'Period Type': period_types[i],
+                        'Level Value': level_values[i],
+                        'Data Set': df_names[i],
+                        'Graph All Toggle': graph_all_toggles[i],
+                        'State of Display': button_paths[i]
+                    }
+
+                    # if input method is 'select-range', add the states of the select range inputs
+                    if timeframes[i] == 'select-range':
+                        tile_data['Date Tab'] = date_tabs[i]
+                        tile_data['Start Year'] = start_years[i]
+                        tile_data['End Year'] = end_years[i]
+                        tile_data['Start Secondary'] = start_secondaries[i]
+                        tile_data['End Secondary'] = end_secondaries[i]
+
+                else:
+                    tile_data = dashboard_saves['Master Data']
+
+                # save tile to file
+                save_layout_state(tile_titles[i], {'Graph Type': graph_types[i], 'Args List': args_list, **tile_data})
+                save_layout_to_file(saved_layouts)
+                save_layout_to_db(tile_titles[i])
+
+            # save dashboard to file
+            save_dashboard_state(dashboard_title, dashboard_saves)
+            save_dashboard_to_file(saved_dashboards)
+
+            save_error_tooltip = ''
+            update_graph_options_trigger = 'trigger'
+            save_symbol = 'fa fa-check'
+            tile_title_returns = auto_named_titles
+            options = [{'label': key, 'value': key} for key in saved_dashboards]
 
         save_status_symbols = html.I(
             html.Span(
@@ -583,6 +576,17 @@ def save_dashboard(save_clicks, delete_clicks, remove_dashboard, dashboard_title
             className=save_symbol,
             style={'padding': '10px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
                    'text-align': 'center'})
+
+    # else, 'confirm-delete-dashboard' requested
+    else:
+
+        if remove_dashboard != '':
+            delete_dashboard(remove_dashboard, saved_dashboards)
+            update_graph_options_trigger = 'trigger'
+            options = [{'label': key, 'value': key} for key in saved_dashboards]
+
+        delete_dropdown_val  = ''
+        save_status_symbols = []
 
     return save_status_symbols, options, options, delete_dropdown_val, update_graph_options_trigger,\
            tile_title_returns[0], tile_title_returns[1], tile_title_returns[2], tile_title_returns[3]
