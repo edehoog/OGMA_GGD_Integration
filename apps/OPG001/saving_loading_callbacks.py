@@ -393,61 +393,93 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs, remov
     tile_title_returns = [no_update] * 4
     auto_named_titles = [no_update] * 4
 
-    # if save attempted while a dashboard with that name already exists, prompt to overwrite
-    if 'button-save-dashboard' in changed_id and dashboard_title in saved_dashboards:
-        save_status_symbols = html.Div([
-            html.I(
+    # if save attempted for a unique dashboard title, or the overwrite was confirmed, check for exceptions and save
+    if 'button-save-dashboard' in changed_id or '{"index":0,"type":"dashboard-overwrite"}.n_clicks' == changed_id:
+
+        # get non-overwriting status symbol display (check-mark or ban symbol)
+        def get_status_symbol_display(save_error_tooltip, save_symbol):
+            return html.I(
                 html.Span(
-                    f"Overwrite saved dashboard \'{dashboard_title}\'", # TODO : get_label
+                    save_error_tooltip,
                     className='dashboard-save-error-tooltip'),
-                id={'type': 'dashboard-overwrite', 'index': 0},
-                className='fa fa-floppy-o',
-                style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
-                       'margin-right': '10px', 'margin-left': '7px', 'vertical-align': 'top'}),
-            html.Span([
-                html.I(
-                    [],
-                    className='fa fa-floppy-o',
-                    style={'position': 'absolute', 'left': '0', 'width': '15px'}),
-                html.I(
-                    [],
-                    className='fa fa-ban fa-2x',
-                    style={'position': 'absolute', 'top': '50%', 'margin-left': '-13px', 'width': '26px',
-                           'margin-top': '-15px', 'color': CLR['background1']}),
-                html.Span(
-                    f"Cancel save attempt", # TODO : get_label
-                    className='dashboard-save-error-tooltip')],
-                id={'type': 'dashboard-overwrite', 'index': 1},
-                className='dashboard-save-overwrite-symbols',
-                style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
-                       'margin-left': '10px', 'margin-right': '14px', 'display': 'inline-block',
-                       'vertical-align': 'top'})],
-            style={'width': '71px', 'border': '1px solid {}'.format(CLR['lightgray']), 'margin': '2px 0',
-                   'border-radius': '6px'})
+                className=save_symbol,
+                style={'padding': '10px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
+                       'text-align': 'center'})
 
-    elif 'button-save-dashboard' in changed_id:
-
+        # auto name blank tile titles
         for idx, tile_title in enumerate(tile_titles):
             if tile_title == '':
                 auto_named_titles[idx] = tile_titles[idx] = dashboard_title + '-' + str(idx + 1)
 
+        # check if the dashboard title is blank
         if dashboard_title == '':
             save_error_tooltip = get_label('Dashboards require a title to be saved')
             save_symbol = 'fa fa-ban'
+            save_status_symbols = get_status_symbol_display(save_error_tooltip, save_symbol)
 
+        # check if the dashboard is empty
         elif len(links) == 0:
             save_error_tooltip = get_label('Dashboard must not be empty')
             save_symbol = 'fa fa-ban'
+            save_status_symbols = get_status_symbol_display(save_error_tooltip, save_symbol)
 
-        elif any(x in saved_layouts for x in tile_titles):
-            save_error_tooltip = get_label('Saved graphs already exist for') + ': '
-            conflicting_titles = [i for i in tile_titles if i in saved_layouts]
-            for idx, conflicting_title in enumerate(conflicting_titles):
-                save_error_tooltip += '\'' + conflicting_title + '\''
-                if idx != (len(conflicting_titles) - 1):
-                    save_error_tooltip += ', '
-            save_symbol = 'fa fa-ban'
+        # if conflicting tiles or dashboard and overwrite not requested, prompt overwrite
+        elif ((dashboard_title in saved_dashboards or any(x in saved_layouts for x in tile_titles))
+              and '{"index":0,"type":"dashboard-overwrite"}.n_clicks' != changed_id):
 
+            # dashboard-overwrite index 0 = confirm overwrite
+            # dashboard-overwrite index 1 = cancel overwrite
+
+            # if conflicting graph titles
+            if any(x in saved_layouts for x in tile_titles):
+                conflicting_graphs = ''
+                conflicting_graphs_list = [i for i in tile_titles if i in saved_layouts]
+                for idx, conflicting_graph in enumerate(conflicting_graphs_list):
+                    conflicting_graphs += '\'' + conflicting_graph + '\''
+                    if idx != (len(conflicting_graphs_list) - 1):
+                        conflicting_graphs += ', '
+                # if conflicting graph titles and dashboard title
+                if dashboard_title in saved_dashboards:
+                    overwrite_tooltip = f"Overwrite dashboard \'{dashboard_title}\', and graph(s) {conflicting_graphs}"
+                # else, just conflicting graph titles
+                else:
+                    overwrite_tooltip = f"Overwrite graph(s) {conflicting_graphs}"
+
+            # else, just conflicting dashboard title
+            else:
+                overwrite_tooltip = f"Overwrite dashboard \'{dashboard_title}\'"
+
+            save_status_symbols = html.Div([
+                html.I(
+                    html.Span(
+                        overwrite_tooltip,  # TODO : get_label
+                        className='dashboard-save-error-tooltip'),
+                    id={'type': 'dashboard-overwrite', 'index': 0},
+                    className='fa fa-floppy-o',
+                    style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
+                           'margin-right': '10px', 'margin-left': '7px', 'vertical-align': 'top'}),
+                html.Span([
+                    html.I(
+                        [],
+                        className='fa fa-floppy-o',
+                        style={'position': 'absolute', 'left': '0', 'width': '15px'}),
+                    html.I(
+                        [],
+                        className='fa fa-ban fa-2x',
+                        style={'position': 'absolute', 'top': '50%', 'margin-left': '-13px', 'width': '26px',
+                               'margin-top': '-15px', 'color': CLR['background1']}),
+                    html.Span(
+                        f"Cancel save attempt",  # TODO : get_label
+                        className='dashboard-save-error-tooltip')],
+                    id={'type': 'dashboard-overwrite', 'index': 1},
+                    className='dashboard-save-overwrite-symbols',
+                    style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
+                           'margin-left': '10px', 'margin-right': '14px', 'display': 'inline-block',
+                           'vertical-align': 'top'})],
+                style={'width': '71px', 'border': '1px solid {}'.format(CLR['lightgray']), 'margin': '2px 0',
+                       'border-radius': '6px'})
+
+        # else, save/overwrite the dashboard and contained tiles
         else:
 
             df_names = [df_name_0, df_name_1, df_name_2, df_name_3, df_name4]
@@ -568,14 +600,11 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs, remov
             save_symbol = 'fa fa-check'
             tile_title_returns = auto_named_titles
             options = [{'label': key, 'value': key} for key in saved_dashboards]
+            save_status_symbols = get_status_symbol_display(save_error_tooltip, save_symbol)
 
-        save_status_symbols = html.I(
-            html.Span(
-                save_error_tooltip,
-                className='dashboard-save-error-tooltip'),
-            className=save_symbol,
-            style={'padding': '10px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
-                   'text-align': 'center'})
+    # elif the overwrite was cancelled, clear displayed symbols
+    elif '{"index":1,"type":"dashboard-overwrite"}.n_clicks' == changed_id:
+        save_status_symbols = []
 
     # else, 'confirm-delete-dashboard' requested
     else:
@@ -585,7 +614,7 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs, remov
             update_graph_options_trigger = 'trigger'
             options = [{'label': key, 'value': key} for key in saved_dashboards]
 
-        delete_dropdown_val  = ''
+        delete_dropdown_val = ''
         save_status_symbols = []
 
     return save_status_symbols, options, options, delete_dropdown_val, update_graph_options_trigger,\
