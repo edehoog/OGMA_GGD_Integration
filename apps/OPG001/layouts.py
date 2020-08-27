@@ -336,15 +336,11 @@ def get_layout_dashboard():
                            'border-radius': '0'},
                     value='',
                     placeholder=get_label('Select a saved dashboard')),
-                html.I(
-                    html.Span(
-                        "",
-                        className='dashboard-save-error-tooltip',
-                        id='dashboard-save-error-tooltip'),
-                    className='',
-                    id='dashboard-save-symbol',
-                    style={'float': 'right', 'display': 'inline-block', 'padding': '10px 0', 'width': '15px',
-                           'height': '15px', 'position': 'relative', 'text-align': 'center', 'margin-right': '20px'}),
+                html.Div(
+                    [],
+                    id='dashboard-save-status-symbols',
+                    style={'float': 'right', 'display': 'inline-block', 'height': '35px',
+                           'margin-right': '20px', 'text-align': 'center'}),
                 html.Button(
                     className='master-nav',
                     n_clicks=1,

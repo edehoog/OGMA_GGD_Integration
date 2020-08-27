@@ -683,7 +683,9 @@ tile-nav:hover {
 }
 
 
-.fa-ban .dashboard-save-error-tooltip {
+.fa-ban .dashboard-save-error-tooltip,
+.fa-floppy-o .dashboard-save-error-tooltip,
+.dashboard-save-overwrite-symbols .dashboard-save-error-tooltip {
     visibility: hidden;
     position: absolute;
     padding: 5px;
@@ -698,10 +700,14 @@ tile-nav:hover {
     margin-left: -100px; /* Use half of the width (120/2 = 60), to center the tooltip */
     left: 50%;
 }
-.fa-ban:hover .dashboard-save-error-tooltip {
+.fa-ban:hover .dashboard-save-error-tooltip,
+.fa-floppy-o:hover .dashboard-save-error-tooltip,
+.dashboard-save-overwrite-symbols:hover .dashboard-save-error-tooltip {
     visibility: visible;
 }
-.fa-ban .dashboard-save-error-tooltip::after {
+.fa-ban .dashboard-save-error-tooltip::after,
+.fa-floppy-o .dashboard-save-error-tooltip::after,
+.dashboard-save-overwrite-symbols .dashboard-save-error-tooltip::after {
   content: "";
   position: absolute;
   bottom: 100%;

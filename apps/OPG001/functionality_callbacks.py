@@ -9,7 +9,6 @@ stores all callbacks for the functionality of the app
 # External Packages
 import math
 import dash
-from dash import no_update
 from dash.dependencies import Input, Output, State, ALL, MATCH
 from dash.exceptions import PreventUpdate
 import dash_html_components as html
@@ -22,7 +21,6 @@ from apps.OPG001.hierarchy_filter import generate_history_button, generate_dropd
 from apps.OPG001.app import app
 from apps.OPG001.data import LOADED_DFS, data_filter, CLR, get_label
 from apps.OPG001.datepicker import get_date_box, update_date_columns, get_secondary_data
-from apps.OPG001.saving_functions import saved_layouts
 
 
 # Contents:
