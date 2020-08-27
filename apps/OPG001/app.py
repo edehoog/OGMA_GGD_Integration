@@ -33,8 +33,15 @@ import apps.OPG001.saving_loading_callbacks
 # ****************************************************CHECKLIST*******************************************************
 
 # TODO list
+# 1) 'reset' dashboard button?
+# 2) fix/remove 'graph all siblings', including controls, titles, and filtering
+# 1) stop saving hierarchy button path children, instead save nid strings and construct the buttons during the load
+# 1) dashboard/tile save overwriting
+# 3) save/load tabs similarly to dashboards
+# 1) stop using global variables for saves
+# 1) delete old meta data file
+
 # 1) compress/reduce the number of triggers (move date picker trigger -> global layout?)
-# 2) french: time x-axis label, graph subtitles/titles, etc.
 # 3) variable hierarchy selection
 # 4) datepicker secondary up/down arrows can index years (possible?)
 # 5) remove redundant/unnecessary divs, id's, etc.
@@ -42,14 +49,8 @@ import apps.OPG001.saving_loading_callbacks
 # 7) table does not appear if data not specified/not found (add placeholder table with only column names?)
 # 7) create tiles with highlighted backgrounds
 # 8) deleting an unlinked tile -> highlighting linked tiles only highlights the linked tile beside it at the beginning
-# 9) remove being able to create untitled tiles/dashboards
-# 10) print choice ... callback/hierarchy functions still use specific dropdown value (which never exists)
 # 11) graph menus have wrong parameter names (y and measure value)
-# 12) clean/proofread dashboard saving/loading callbacks - add functions and improve readability
-# 13) print saved tile/dashboard layouts on separate lines in the files to improve readability
 # 14) layouts nav button changes size on hover
 # 15) pressing DATA update prevented if menu is already open, and similar preventable updates for modified callbacks
-# 16) delete initialization of confirm-delete-button n_clicks and use None instead
 # 17) changing graph type resets selected graphed variables
-# 18) stop saving hierarchy button path children, instead save nid strings and construct the buttons during the load
 # x) GENERAL PROOFREAD/CLEAN/DOCUMENTATION AFTER ALL ^^^^

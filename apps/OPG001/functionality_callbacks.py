@@ -29,8 +29,7 @@ from apps.OPG001.saving_functions import saved_layouts
 #   GRAPH
 #       - _update_graph()
 #   HIERARCHY
-#       - _print_choice_to_display_and_modify_dropdown() (tiles)
-#       - _print_choice_to_display_and_modify_dropdown() (master)
+#       - _print_choice_to_display_and_modify_dropdown()
 #       - _show_filter_based_on_hierarchy_toggle()
 #   DATE PICKER
 #       - _update_date_picker()
@@ -214,7 +213,7 @@ for x in range(5):
             # If dropdown has been remade, do not modify the history
             # If the node has no data (leaf node) then do not add it to history
             if dropdown_val is None:
-                display_button = dropdown = no_update
+                raise PreventUpdate
             # If nothing in history return value
             elif not state_of_display:
                 display_button = generate_history_button(dropdown_val, 0, changed_index)
@@ -227,7 +226,7 @@ for x in range(5):
 
         # If update triggered due to creation of a button do not update anything
         elif all(i == 0 for i in n_clicks_click_history):
-            display_button = dropdown = no_update
+            raise PreventUpdate
 
         # If the history has been selected find the value of the button pressed and get it to reset the history and
         # dropdown to that point
