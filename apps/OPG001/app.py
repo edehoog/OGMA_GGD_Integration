@@ -33,7 +33,19 @@ import apps.OPG001.saving_loading_callbacks
 # ****************************************************CHECKLIST*******************************************************
 
 # TODO list
-# 1) 'reset' dashboard button?
+
+# FRIDAY:
+# 0.5) clear save status symbols on any change in the dashboard or stay as title changes?
+# 1) get_labels for dashboard saving callback
+# 2) delete old meta data file ?
+# 3) tile save overwriting
+# 4) dashboard reset button
+# 5) dont save button path
+# 6) make alternative to 'graph all siblings'
+# 7) save tabs/create tabs like dashboards
+# 8) stop using global variables
+
+# 1) 'reset' dashboard button
 # 2) fix/remove 'graph all siblings', including controls, titles, and filtering
 # 1) stop saving hierarchy button path children, instead save nid strings and construct the buttons during the load
 # 1) dashboard/tile save overwriting
