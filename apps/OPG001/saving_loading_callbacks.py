@@ -459,19 +459,25 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs, reset
                         conflicting_graphs += ', '
                 # if conflicting graph titles and dashboard title
                 if dashboard_title in saved_dashboards:
-                    overwrite_tooltip = f"Overwrite dashboard \'{dashboard_title}\', and graph(s) {conflicting_graphs}"
+                    overwrite_tooltip = "{} \'{}\', {} {}".format(
+                        get_label('Overwrite dashboard'),
+                        dashboard_title,
+                        get_label('and the graphs' if len(conflicting_graphs_list) > 1 else 'and the graph'),
+                        conflicting_graphs)
                 # else, just conflicting graph titles
                 else:
-                    overwrite_tooltip = f"Overwrite graph(s) {conflicting_graphs}"
+                    overwrite_tooltip = "{} {}".format(
+                        get_label('Overwrite graphs' if len(conflicting_graphs_list) > 1 else 'Overwrite graph'),
+                        conflicting_graphs)
 
             # else, just conflicting dashboard title
             else:
-                overwrite_tooltip = f"Overwrite dashboard \'{dashboard_title}\'"
+                overwrite_tooltip = f"{get_label('Overwrite dashboard')} \'{dashboard_title}\'"
 
             save_status_symbols = html.Div([
                 html.I(
                     html.Span(
-                        overwrite_tooltip,  # TODO : get_label
+                        overwrite_tooltip,
                         className='dashboard-save-error-tooltip'),
                     id={'type': 'dashboard-overwrite', 'index': 0},
                     className='fa fa-floppy-o',
@@ -488,7 +494,7 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs, reset
                         style={'position': 'absolute', 'top': '50%', 'margin-left': '-13px', 'width': '26px',
                                'margin-top': '-15px', 'color': CLR['background1']}),
                     html.Span(
-                        f"Cancel save attempt",  # TODO : get_label
+                        get_label("Cancel save attempt"),
                         className='dashboard-save-error-tooltip')],
                     id={'type': 'dashboard-overwrite', 'index': 1},
                     className='dashboard-save-overwrite-symbols',
