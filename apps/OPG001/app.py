@@ -36,7 +36,6 @@ import apps.OPG001.saving_loading_callbacks
 
 # FRIDAY:
 # 0.5) clear save status symbols on any change in the dashboard or stay as title changes?
-# 1) get_labels for dashboard saving callback
 # 2) delete old meta data file ?
 # 3) tile save overwriting
 # 4) dashboard reset button

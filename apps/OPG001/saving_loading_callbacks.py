@@ -253,22 +253,6 @@ for y in range(0, 4):
 
 # **********************************************DASHBOARD SAVING******************************************************
 
-# clear the dashboard-overwrite-symbols-content if tile/dashboard title is altered while it is open
-@app.callback(
-    Output({'type': 'clear-dashboard-save-symbols-trigger', 'index': 0}, 'data-'),
-    [Input({'type': 'tile-title', 'index': ALL}, 'value'),
-     Input('dashboard-title', 'value')]
-)
-def clear_save_status_symbols(tile_titles, dashboard_title):
-
-    changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
-
-    if changed_id == '.':
-        raise PreventUpdate
-
-    return 1
-
-
 # dashboard saving/save deleting
 @app.callback(
     [Output('dashboard-save-status-symbols', 'children'),
@@ -282,8 +266,7 @@ def clear_save_status_symbols(tile_titles, dashboard_title):
      Output({'type': 'set-tile-title-trigger', 'index': 3}, 'data-dashboard_load_title')],
     [Input('button-save-dashboard', 'n_clicks'),
      Input('confirm-delete-dashboard', 'n_clicks'),
-     Input({'type': 'dashboard-overwrite', 'index': ALL}, 'n_clicks'),
-     Input({'type': 'clear-dashboard-save-symbols-trigger', 'index': ALL}, 'data-')],
+     Input({'type': 'dashboard-overwrite', 'index': ALL}, 'n_clicks')],
     # title of dashboard requested to be deleted
     [State('delete-dashboard', 'value'),
      # dashboard info
@@ -381,7 +364,7 @@ def clear_save_status_symbols(tile_titles, dashboard_title):
      State({'type': 'start-year-input', 'index': 3}, 'name'),
      State({'type': 'start-year-input', 'index': 4}, 'name')]
 )
-def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs, reset_symbols_trigger,
+def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs,
                    remove_dashboard, dashboard_title, tile_titles, links, graph_types,
                    args_list_0, args_list_1, args_list_2, args_list_3,
                    df_name_0, df_name_1, df_name_2, df_name_3, df_name4,
@@ -415,13 +398,12 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs, reset
 
         # get non-overwriting status symbol display (check-mark or ban symbol)
         def get_status_symbol_display(save_error_tooltip, save_symbol):
-            return html.I([
+            return html.I(
                 html.Span(
                     save_error_tooltip,
                     className='dashboard-save-error-tooltip'),
-                html.Div(
-                    id={'type': 'clear-dashboard-save-symbols-trigger', 'index': 0})],
                 className=save_symbol,
+                id='save-status-symbols-inner',
                 style={'padding': '10px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
                        'text-align': 'center'})
 
@@ -500,9 +482,8 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs, reset
                     className='dashboard-save-overwrite-symbols',
                     style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
                            'margin-left': '10px', 'margin-right': '14px', 'display': 'inline-block',
-                           'vertical-align': 'top'}),
-                html.Div(
-                    id={'type': 'clear-dashboard-save-symbols-trigger', 'index': 0})],
+                           'vertical-align': 'top'})],
+                id='save-status-symbols-inner',
                 style={'width': '71px', 'border': '1px solid {}'.format(CLR['lightgray']), 'margin': '2px 0',
                        'border-radius': '6px'})
 
@@ -630,8 +611,7 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs, reset
             save_status_symbols = get_status_symbol_display(save_error_tooltip, save_symbol)
 
     # elif the overwrite was cancelled or a reset was requested, clear displayed symbols
-    elif ('{"index":1,"type":"dashboard-overwrite"}.n_clicks' == changed_id
-          or 'clear-dashboard-save-symbols-trigger' in changed_id):
+    elif '{"index":1,"type":"dashboard-overwrite"}.n_clicks' == changed_id:
         save_status_symbols = []
 
     # else, 'confirm-delete-dashboard' requested
