@@ -43,6 +43,7 @@ import apps.OPG001.saving_loading_callbacks
 # 6) make alternative to 'graph all siblings'
 # 7) save tabs/create tabs like dashboards
 # 8) stop using global variables
+# 9) js for TabContentWrapperResizer does not work if the window is loaded while small
 
 # 1) 'reset' dashboard button
 # 2) fix/remove 'graph all siblings', including controls, titles, and filtering
