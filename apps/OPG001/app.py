@@ -35,7 +35,6 @@ import apps.OPG001.saving_loading_callbacks
 # TODO list
 
 # FRIDAY:
-# 6) clicking 'save graph' on a different tile keeps all the the other save option controls open ***
 # 6.5) rename state of display
 # 5) don't save button path ***
 # 6) make alternative to 'graph all siblings'

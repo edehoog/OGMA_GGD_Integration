@@ -217,7 +217,7 @@ for y in range(0, 4):
                         className=save_symbol,
                         style={'padding': '11px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
                                'text-align': 'center'}),
-                    className='save-symbols-showHide-wrapper')
+                    className='save-symbols-showHide-wrapper-{}'.format(str(tile)))
 
             # if tile is untitled, prevent updates but return save message
             if graph_title == '':
@@ -257,7 +257,7 @@ for y in range(0, 4):
                         style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
                                'margin-left': '10px', 'margin-right': '14px', 'display': 'inline-block',
                                'vertical-align': 'top'})],
-                    className='save-symbols-showHide-wrapper',
+                    className='save-symbols-showHide-wrapper-{}'.format(str(tile)),
                     style={'width': '71px', 'border': '1px solid {}'.format(CLR['lightgray']), 'border-radius': '6px',
                            'position': 'relative', 'margin': '3.5px 0'})
 

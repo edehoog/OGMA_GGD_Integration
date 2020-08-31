@@ -617,7 +617,7 @@ def get_tile(tile, tile_keys=None):
                         n_clicks=0,
                         children=get_label('Save Graph'),
                         style={'display': 'inline-block'},
-                        className='tile-save-button'),
+                        className='tile-save-button-{}'.format(str(tile))),
                     html.Div(
                         [],
                         id={'type': 'tile-save-status-symbols', 'index': tile},

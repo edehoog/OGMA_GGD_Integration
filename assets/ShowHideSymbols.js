@@ -33,9 +33,12 @@ $(document).click(function() {
   showHideSaveSymbols(dashboardContainer, dashboardButton);
 
   // tile overwrite controls
-  var tileContainer = $(".save-symbols-showHide-wrapper");
-  var tileButton = $(".tile-save-button");
-  showHideSaveSymbols(tileContainer, tileButton);
+  var i
+  for (i = 0; i < 4; i++) {
+    var tileContainer = $(".save-symbols-showHide-wrapper-" + i.toString());
+    var tileButton = $(".tile-save-button-" + i.toString());
+    showHideSaveSymbols(tileContainer, tileButton);
+  }
 
   // dashboard reset controls
   var dashboardResetContainer = $("#dashboard-reset-symbols");
