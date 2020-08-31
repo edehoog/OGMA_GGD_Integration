@@ -35,11 +35,10 @@ import apps.OPG001.saving_loading_callbacks
 # TODO list
 
 # FRIDAY:
-# 4) dashboard reset button
-# 5) dont save button path
-# 6) make alternative to 'graph all siblings' ***
-# 7) save tabs/create tabs like dashboards ***
-# 8) stop using global variables
+# 5) don't save button path ***
+# 6) make alternative to 'graph all siblings'
+# 7) save tabs/create tabs like dashboards
+# 8) stop using global variables ***
 # 9) js for TabContentWrapperResizer does not work if the window is loaded while small
 # 11) style 'Graphs' Tab to match customize menu and look good
 # 10) compact triggers

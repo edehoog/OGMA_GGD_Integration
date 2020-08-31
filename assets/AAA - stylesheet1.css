@@ -325,7 +325,7 @@ input[type="number"]:invalid {
     height: 35px !important;
     width: 170px;
     display: inline-block;
-    margin: 0 0 0 10px;
+    margin: 0 0 0 20px;
     border: 0 !important;
     font-size: 13px !important;
     text-align: center;
@@ -503,7 +503,7 @@ there.
 
 .master-nav {
     border: 0;
-    margin: 0 20px 0 20px;
+    margin: 0 0 0 20px;
     padding: 0;
     width: 51px;
     height: 35px;
@@ -685,6 +685,7 @@ tile-nav:hover {
 
 .fa-ban .save-symbols-tooltip,
 .fa-floppy-o .save-symbols-tooltip,
+.fa-undo .save-symbols-tooltip,
 .save-overwrite-symbols .save-symbols-tooltip {
     visibility: hidden;
     position: absolute;
@@ -702,11 +703,13 @@ tile-nav:hover {
 }
 .fa-ban:hover .save-symbols-tooltip,
 .fa-floppy-o:hover .save-symbols-tooltip,
+.fa-undo:hover .save-symbols-tooltip,
 .save-overwrite-symbols:hover .save-symbols-tooltip {
     visibility: visible;
 }
 .fa-ban .save-symbols-tooltip::after,
 .fa-floppy-o .save-symbols-tooltip::after,
+.fa-undo .save-symbols-tooltip::after,
 .save-overwrite-symbols .save-symbols-tooltip::after {
   content: "";
   position: absolute;

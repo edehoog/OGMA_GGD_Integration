@@ -87,14 +87,16 @@ app.clientside_callback(
     [Output('div-body', 'children'),
      Output('button-new-wrapper', 'children'),
      Output('tile-closed-trigger', 'data-'),
-     Output('num-tiles-2', 'data-num-tiles')],
+     Output('num-tiles-2', 'data-num-tiles'),
+     Output('dashboard-reset-trigger', 'data-')],
     [Input('button-new', 'n_clicks'),
-     Input({'type': 'tile-close', 'index': ALL}, 'n_clicks')],
+     Input({'type': 'tile-close', 'index': ALL}, 'n_clicks'),
+     Input('confirm-dashboard-reset', 'n_clicks')],
     [State({'type': 'tile', 'index': ALL}, 'children'),
      State('num-tiles', 'data-num-tiles'),
      State('button-new', 'disabled')]
 )
-def _new_and_delete(new_clicks, _close_clicks, input_tiles, num_tiles, new_disabled):
+def _new_and_delete(new_clicks, _close_clicks, dashboard_reset, input_tiles, num_tiles, new_disabled):
     """
     :param new_clicks: Detects user clicking 'NEW' button in master navigation bar and encodes the number of tiles to
     display
@@ -110,6 +112,7 @@ def _new_and_delete(new_clicks, _close_clicks, input_tiles, num_tiles, new_disab
 
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
     deleted_tile = no_update
+    dashboard_reset_trigger = no_update
 
     # if DELETE button pressed: pop deleted input_tile index and shift following indices left and adjust main layout
     if 'tile-close' in changed_id and num_tiles != 0:
@@ -129,13 +132,18 @@ def _new_and_delete(new_clicks, _close_clicks, input_tiles, num_tiles, new_disab
             raise PreventUpdate
         num_tiles += 1
         children = get_tile_layout(num_tiles, input_tiles)
+    # if RESET dashboard requested, set dashboard to default appearance
+    elif 'dashboard-reset' in changed_id:
+        num_tiles = 1
+        children = get_tile_layout(num_tiles, [])
+        dashboard_reset_trigger = 'trigger'
     # else, a tab change was made, prevent update
     else:
         raise PreventUpdate
     # disable the NEW button
     new_button = html.Button(
         className='master-nav', n_clicks=0, children=get_label('New'), id='button-new', disabled=True)
-    return children, new_button, deleted_tile, num_tiles
+    return children, new_button, deleted_tile, num_tiles, dashboard_reset_trigger
 
 
 # unlock NEW button after end of callback chain
@@ -513,7 +521,8 @@ def _change_link(selected_layout, _link_clicks, link_state):
      Output({'type': 'graph-menu-trigger', 'index': 1}, 'data-'),
      Output({'type': 'graph-menu-trigger', 'index': 2}, 'data-'),
      Output({'type': 'graph-menu-trigger', 'index': 3}, 'data-')],
-    [Input('tile-closed-trigger', 'data-'),
+    [Input('dashboard-reset-trigger', 'data-'),
+     Input('tile-closed-trigger', 'data-'),
      Input('select-dashboard-dropdown', 'value'),
      Input({'type': 'tile-link', 'index': ALL}, 'className'),
      Input({'type': 'select-layout-dropdown', 'index': ALL}, 'value'),
@@ -527,8 +536,9 @@ def _change_link(selected_layout, _link_clicks, link_state):
     [State({'type': 'data-tile', 'index': ALL}, 'children'),
      State({'type': 'data-tile', 'index': ALL}, 'style')]
 )
-def _manage_data_sidemenus(closed_tile, loaded_dashboard, links_style, selected_layout, data_clicks, data_close_clicks,
-                           df_name_0, df_name_1, df_name_2, df_name_3, df_name_4, data_states, sidemenu_style_states):
+def _manage_data_sidemenus(dashboard_reset, closed_tile, loaded_dashboard, links_style, selected_layout, data_clicks,
+                           data_close_clicks, df_name_0, df_name_1, df_name_2, df_name_3, df_name_4, data_states,
+                           sidemenu_style_states):
     """
     :param closed_tile: Detects when a tile has been deleted and encodes the index of the deleted tile
     param links_style: State of all link/unlink icons and detects user clicking a link icon
@@ -607,6 +617,11 @@ def _manage_data_sidemenus(closed_tile, loaded_dashboard, links_style, selected_
                     graph_triggers[i] = df_name
         else:
             graph_triggers[changed_index] = df_name
+
+    # elif 'RESET' dashboard requested, hide and reset all data tiles
+    elif 'dashboard-reset-trigger' in changed_id:
+        for i in range(len(data)):
+            data[i] = get_data_menu(i)
 
     # else, 'data', 'tile-link', or 'select-layout' requested
     else:

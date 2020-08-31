@@ -245,3 +245,7 @@ Overwrite graph,en,Overwrite graph
 Overwrite graph,fr,Écraser le graphique
 Overwrite graphs,en,Overwrite graphs
 Overwrite graphs,fr,Écraser les graphiques
+Reset dashboard - all unsaved changes will be lost,en,Reset dashboard - all unsaved changes will be lost
+Reset dashboard - all unsaved changes will be lost,fr,Réinitialiser le tableau de bord - toutes les modifications non enregistrées seront perdues
+Cancel reset attempt,en,Cancel reset attempt
+Cancel reset attempt,fr,Annuler la tentative de réinitialisation

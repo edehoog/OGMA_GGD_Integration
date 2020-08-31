@@ -137,7 +137,7 @@ def get_data_set_picker(tile, df_name):
 
 
 # get DATA side-menu
-def get_data_menu(tile, df_name, mode='Default', hierarchy_toggle='Level Filter', level_value=None,
+def get_data_menu(tile, df_name=DATA_SETS[0], mode='Default', hierarchy_toggle='Level Filter', level_value=None,
                   hierarchy_button_path=None, graph_all_toggle=None, fiscal_toggle='Gregorian', input_method='all-time',
                   num_periods='5', period_type='last-years'):
 
@@ -313,6 +313,43 @@ def get_layout_dashboard():
                 ], style={'display': 'inline-block'},
                     id='button-new-wrapper'),
                 html.Button(
+                    "Reset",
+                    className='master-nav',
+                    id='dashboard-reset',
+                    style={'width': 'auto'}),
+                html.Div(
+                    html.Div([
+                        html.I(
+                            html.Span(
+                                get_label("Reset dashboard - all unsaved changes will be lost"),
+                                className='save-symbols-tooltip'),
+                            id='confirm-dashboard-reset',
+                            className='fa fa-undo',
+                            style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
+                                   'margin-right': '10px', 'margin-left': '7px', 'vertical-align': 'top'}),
+                        html.Span([
+                            html.I(
+                                [],
+                                className='fa fa-undo',
+                                style={'position': 'absolute', 'left': '0', 'width': '15px'}),
+                            html.I(
+                                [],
+                                className='fa fa-ban fa-2x',
+                                style={'position': 'absolute', 'top': '50%', 'margin-left': '-13px', 'width': '26px',
+                                       'margin-top': '-15px', 'color': CLR['background1']}),
+                            html.Span(
+                                get_label("Cancel reset attempt"),
+                                className='save-symbols-tooltip')],
+                            className='save-overwrite-symbols',
+                            style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
+                                   'margin-left': '10px', 'margin-right': '14px', 'display': 'inline-block',
+                                   'vertical-align': 'top'})],
+                        id='dashboard-reset-symbols',
+                        style={'width': '71px', 'border': '1px solid {}'.format(CLR['lightgray']), 'margin': '2px 0',
+                               'border-radius': '6px', 'display': 'none'}),
+                    style={'display': 'inline-block', 'height': '35px', 'margin-left': '20px', 'text-align': 'center',
+                           'position': 'relative', 'vertical-align': 'top'}),
+                html.Button(
                     className='master-nav',
                     n_clicks=1,
                     children=get_label('Confirm Delete'),
@@ -333,14 +370,14 @@ def get_layout_dashboard():
                     clearable=False,
                     style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box', 'height': '35px',
                            'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right',
-                           'border-radius': '0'},
+                           'border-radius': '0', 'margin-left': '20px'},
                     value='',
                     placeholder=get_label('Select a saved dashboard')),
                 html.Div(
                     [],
                     id='dashboard-save-status-symbols',
                     style={'float': 'right', 'display': 'inline-block', 'height': '35px',
-                           'margin-right': '20px', 'text-align': 'center'}),
+                           'margin-left': '20px', 'text-align': 'center'}),
                 html.Button(
                     className='master-nav',
                     n_clicks=1,
@@ -373,6 +410,10 @@ def get_layout_dashboard():
             # To hide footer: calc(100vh)
         ], style={'display': 'flex', 'flex-direction': 'column', 'height': 'calc(100vh - 15px)', 'overflow': 'hidden',
                   'border-bottom': '1px solid {}'.format(CLR['lightgray'])}),
+        # dashboard-reset-trigger is used by NEW/DELETE to trigger MANAGE DATA SIDEMENUS to reset the data menus
+        html.Div(
+            id='dashboard-reset-trigger',
+            style={'display': 'none'}),
         # select-range-trigger is used by the load callbacks to load the select range datepicker section
         html.Div(
             id={'type': 'select-range-trigger', 'index': 0},

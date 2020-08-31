@@ -13,6 +13,17 @@ function showHideSaveSymbols (container, button) {
 }
 
 
+function showHideResetSymbols (container, button) {
+  if (!button.is(event.target) && !button.has(event.target).length && $(container).is(':visible')) {
+      container.hide();
+  }
+
+  if (button.is(event.target) || button.has(event.target).length && !$(container).is(':visible')) {
+    container.show();
+  }
+}
+
+
 // if overwriting controls are visible, hide if a click is not on the overwriting controls or the 'save' button
 $(document).click(function() {
 
@@ -25,5 +36,10 @@ $(document).click(function() {
   var tileContainer = $(".save-symbols-showHide-wrapper");
   var tileButton = $(".tile-save-button");
   showHideSaveSymbols(tileContainer, tileButton);
+
+  // dashboard reset controls
+  var dashboardResetContainer = $("#dashboard-reset-symbols");
+  var dashboardResetButton = $("#dashboard-reset");
+  showHideResetSymbols(dashboardResetContainer, dashboardResetButton);
 
 });
