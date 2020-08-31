@@ -180,6 +180,17 @@ for x in range(5):
         if changed_id == '.':
             raise PreventUpdate
 
+        # create a comma delimited string for tree navigation
+        def get_nid_path(state_of_display=None, dropdown_value=None):
+            if state_of_display is None:
+                state_of_display = []
+            nid_path = "root"
+            for x in state_of_display:
+                nid_path += (', {}'.format(x['props']['children']))
+            if dropdown_value:
+                nid_path += (', {}'.format(dropdown_value))
+            return nid_path
+
         changed_index = None
 
         if 'button: ' in changed_id:
@@ -201,11 +212,13 @@ for x in range(5):
             # else, pop the top button and generate dropdown
             state_of_display.pop()
             display_button = state_of_display
-            dropdown = generate_dropdown(changed_index, df_name, state_of_display)
+            nid_path = get_nid_path(state_of_display=state_of_display)
+            dropdown = generate_dropdown(changed_index, df_name, nid_path)
 
         elif 'hierarchy_to_top' in changed_id or 'data-set' in changed_id:
             display_button = []
-            dropdown = generate_dropdown(changed_index, df_name)
+            nid_path = get_nid_path()
+            dropdown = generate_dropdown(changed_index, df_name, nid_path)
 
         elif 'hierarchy_specific_dropdown' in changed_id:
             # If dropdown has been remade, do not modify the history
@@ -215,12 +228,14 @@ for x in range(5):
             # If nothing in history return value
             elif not state_of_display:
                 display_button = generate_history_button(dropdown_val, 0, changed_index)
-                dropdown = generate_dropdown(changed_index, df_name, dropdown_value=dropdown_val)
+                nid_path = get_nid_path(dropdown_value=dropdown_val)
+                dropdown = generate_dropdown(changed_index, df_name, nid_path)
             # If something is in the history preserve it and add value to it
             else:
                 display_button = state_of_display + [
                     (generate_history_button(dropdown_val, len(state_of_display), changed_index))]
-                dropdown = generate_dropdown(changed_index, df_name, state_of_display, dropdown_val)
+                nid_path = get_nid_path(state_of_display=state_of_display, dropdown_value=dropdown_val)
+                dropdown = generate_dropdown(changed_index, df_name, nid_path)
 
         # If update triggered due to creation of a button do not update anything
         elif all(i == 0 for i in n_clicks_click_history):
@@ -233,7 +248,8 @@ for x in range(5):
             history = state_of_display[:index + 1]
             history[index]['props']['n_clicks'] = 0
             display_button = history
-            dropdown = generate_dropdown(changed_index, df_name, history)
+            nid_path = get_nid_path(state_of_display=history)
+            dropdown = generate_dropdown(changed_index, df_name, nid_path)
 
         # check if leaf node, if so say graph all siblings instead of graph all in dropdown
         if 'options=[]' not in str(dropdown):
@@ -611,11 +627,11 @@ for x in range(4):
 
         if hierarchy_toggle == 'Specific Item' and hierarchy_graph_children == ['graph_children']:
             # If at a leaf node then display it's parents data
-            string_of_names = "root"
+            nid_path = "root"
             for x in list_of_names:
-                string_of_names += (', {}'.format(x))
+                nid_path += (', {}'.format(x))
             # tree navigation logic
-            if not LOADED_DFS[df_name].TREE.get_node(string_of_names).data:
+            if not LOADED_DFS[df_name].TREE.get_node(nid_path).data:
                 list_of_names = list_of_names[0:-1]
 
         # If "Last ___ ____" is active and the num_periods is invalid (None), return an empty graph

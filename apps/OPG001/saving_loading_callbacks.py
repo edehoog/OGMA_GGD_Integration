@@ -195,6 +195,10 @@ for y in range(0, 4):
         if type(state_of_display) == dict:
             state_of_display = [state_of_display]
 
+        nid_path = "root"
+        for button in state_of_display:
+            nid_path += ', {}'.format(button['props']['children'])
+
         delete_dropdown_val = no_update
         update_options_trigger = no_update
 
@@ -269,7 +273,7 @@ for y in range(0, 4):
                                     'Level Value': hierarchy_level_dropdown,
                                     'Data Set': df_name,
                                     'Graph All Toggle': graph_children_toggle,
-                                    'State of Display': state_of_display}
+                                    'NID Path': nid_path}
                 # if input method is 'select-range', add the states of the select range inputs
                 if input_method == 'select-range':
                     elements_to_save['Date Tab'] = tab
@@ -581,6 +585,11 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs,
 
             # if any tiles are linked, save the master data menu
             if links.count('fa fa-link') > 0:
+
+                master_nid_path = "root"
+                for button in button_paths[4]:
+                    master_nid_path += ', {}'.format(button['props']['children'])
+
                 master_data = {
                     'Fiscal Toggle': fiscal_toggles[4],
                     'Timeframe': timeframes[4],
@@ -590,7 +599,7 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs,
                     'Level Value': level_values[4],
                     'Data Set': df_names[4],
                     'Graph All Toggle': graph_all_toggles[4],
-                    'State of Display': button_paths[4]}
+                    'NID Path': master_nid_path}
 
                 # if input method is 'select-range', add the states of the select range inputs
                 if timeframes[4] == 'select-range':
@@ -616,6 +625,10 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs,
                 if type(button_paths[i]) == dict:
                     button_paths[i] = [button_paths[i]]
 
+                nid_path = "root"
+                for button in button_paths[i]:
+                    nid_path += ', {}'.format(button['props']['children'])
+
                 # ---------- save dashboard reference to tile ----------
 
                 dashboard_saves['Tile ' + str(i)] = {
@@ -636,7 +649,7 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs,
                         'Level Value': level_values[i],
                         'Data Set': df_names[i],
                         'Graph All Toggle': graph_all_toggles[i],
-                        'State of Display': button_paths[i]
+                        'NID Path': nid_path
                     }
 
                     # if input method is 'select-range', add the states of the select range inputs
@@ -755,7 +768,7 @@ def _load_tile_layout(selected_layout):
     if changed_id == '.' or selected_layout == '' or selected_layout is None:
         raise PreventUpdate
 
-    changed_index = int(search(r'\d+', changed_id).group())
+    tile = int(search(r'\d+', changed_id).group())
 
     df_name = saved_layouts[selected_layout]['Data Set']
 
@@ -764,9 +777,9 @@ def _load_tile_layout(selected_layout):
     graph_type = saved_layouts[selected_layout]['Graph Type']
     args_list = saved_layouts[selected_layout]['Args List']
 
-    graph_menu = load_graph_menu(graph_type=graph_type, tile=changed_index, df_name=df_name, args_list=args_list)
+    graph_menu = load_graph_menu(graph_type=graph_type, tile=tile, df_name=df_name, args_list=args_list)
 
-    customize_content = get_customize_content(tile=changed_index, graph_type=graph_type, graph_menu=graph_menu)
+    customize_content = get_customize_content(tile=tile, graph_type=graph_type, graph_menu=graph_menu)
 
     #  --------- create data sidemenu ---------
 
@@ -774,8 +787,8 @@ def _load_tile_layout(selected_layout):
     hierarchy_toggle = saved_layouts[selected_layout]['Hierarchy Toggle']
     # set level value selection
     level_value = saved_layouts[selected_layout]['Level Value']
-    # set specific item hierarchy button path
-    hierarchy_button_path = saved_layouts[selected_layout]['State of Display']
+    # retrieve nid string
+    nid_path = saved_layouts[selected_layout]['NID Path']
     # set the value of "Graph All" checkbox
     graph_all_toggle = saved_layouts[selected_layout]['Graph All Toggle']
     # set gregorian/fiscal toggle value
@@ -787,9 +800,9 @@ def _load_tile_layout(selected_layout):
     # set period type
     period_type = saved_layouts[selected_layout]['Period Type']
 
-    data_content = get_data_menu(tile=changed_index, df_name=df_name, mode='tile-loading',
+    data_content = get_data_menu(tile=tile, df_name=df_name, mode='tile-loading',
                                  hierarchy_toggle=hierarchy_toggle, level_value=level_value,
-                                 hierarchy_button_path=hierarchy_button_path, graph_all_toggle=graph_all_toggle,
+                                 nid_path=nid_path, graph_all_toggle=graph_all_toggle,
                                  fiscal_toggle=fiscal_toggle, input_method=input_method, num_periods=num_periods,
                                  period_type=period_type)
 
@@ -931,7 +944,7 @@ def _load_dashboard_layout(selected_dashboard):
 
                 hierarchy_toggle = tile_data['Hierarchy Toggle']
                 level_value = tile_data['Level Value']
-                hierarchy_button_path = tile_data['State of Display']
+                nid_path = tile_data['NID Path']
                 graph_all_toggle = tile_data['Graph All Toggle']
                 fiscal_toggle = tile_data['Fiscal Toggle']
                 timeframe = tile_data['Timeframe']
@@ -940,7 +953,7 @@ def _load_dashboard_layout(selected_dashboard):
 
                 dms[data_index]['Content'] = get_data_menu(
                     tile=data_index, df_name=df_name, mode='dashboard-loading', hierarchy_toggle=hierarchy_toggle,
-                    level_value=level_value, hierarchy_button_path=hierarchy_button_path,
+                    level_value=level_value, nid_path=nid_path,
                     graph_all_toggle=graph_all_toggle, fiscal_toggle=fiscal_toggle, input_method=timeframe,
                     num_periods=num_periods, period_type=period_type)
 

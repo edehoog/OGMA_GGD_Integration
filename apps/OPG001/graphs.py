@@ -733,11 +733,11 @@ def __update_graph(df_name, graph_options, graph_type, graph_title, num_periods,
 
     if hierarchy_toggle == 'Specific Item' and hierarchy_graph_children == ['graph_children']:
         # If at a leaf node then display it's parents data
-        string_of_names = "root"
+        nid_path = "root"
         for x in list_of_names:
-            string_of_names += (', {}'.format(x))
+            nid_path += (', {}'.format(x))
         # tree navigation logic
-        if not LOADED_DFS[df_name].TREE.get_node(string_of_names).data:
+        if not LOADED_DFS[df_name].TREE.get_node(nid_path).data:
             list_of_names = list_of_names[0:-1]
 
     # hierarchy specific dropdown selection is last item in list_of_names, otherwise None
