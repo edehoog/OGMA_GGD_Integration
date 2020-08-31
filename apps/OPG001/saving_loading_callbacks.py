@@ -82,9 +82,11 @@ def _update_tile_loading_dropdown_options(tile_saving_trigger, dashboard_saving_
 @app.callback(
     Output('tile-save-trigger-wrapper', 'children'),
     [Input({'type': 'save-button', 'index': ALL}, 'n_clicks'),
-     Input({'type': 'confirm-delete-button', 'index': ALL}, 'n_clicks')]
+     Input({'type': 'confirm-delete-button', 'index': ALL}, 'n_clicks'),
+     Input({'type': 'confirm-tile-overwrite', 'index': ALL}, 'n_clicks'),
+     Input({'type': 'cancel-tile-overwrite', 'index': ALL}, 'n_clicks')]
 )
-def _manage_tile_saves_trigger(save_clicks, delete_clicks):
+def _manage_tile_saves_trigger(save_clicks, delete_clicks, confirm_tile_overwrite, cancel_tile_overwrite):
 
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
@@ -102,12 +104,17 @@ def _manage_tile_saves_trigger(save_clicks, delete_clicks):
         raise PreventUpdate
 
     if 'save-button' in changed_id:
-        text = "save"
+        mode = "save"
+    elif 'confirm-delete-button' in changed_id:
+        mode = "delete"
+    elif '"type":"confirm-tile-overwrite"}.n_clicks' in changed_id:
+        mode = "confirm-overwrite"
     else:
-        text = "delete"
+        mode = "cancel-overwrite"
+
     children = dcc.Dropdown(
         id={'type': 'tile-save-trigger', 'index': changed_index},
-        value=text)
+        value=mode)
 
     return children
 
@@ -116,7 +123,7 @@ def _manage_tile_saves_trigger(save_clicks, delete_clicks):
 for y in range(0, 4):
     @app.callback(
         # LAYOUT components
-        [Output({'type': 'save-message', 'index': y}, 'children'),
+        [Output({'type': 'tile-save-status-symbols', 'index': y}, 'children'),
          Output({'type': 'set-dropdown-options-trigger', 'index': y}, 'data-tile_saving'),
          Output({'type': 'delete-layout-dropdown', 'index': y}, 'value')],
         [Input({'type': 'tile-save-trigger', 'index': y}, 'value')],
@@ -166,7 +173,7 @@ for y in range(0, 4):
                            hierarchy_level_dropdown, state_of_display, graph_children_toggle, fiscal_toggle,
                            input_method, secondary_start, secondary_end, x_time_period, period_type, tab):
 
-        if 'save' not in trigger and 'delete' not in trigger:
+        if 'save' not in trigger and 'delete' not in trigger and 'overwrite' not in trigger:
             raise PreventUpdate
 
         if link_state == 'fa fa-link':
@@ -188,19 +195,67 @@ for y in range(0, 4):
         if type(state_of_display) == dict:
             state_of_display = [state_of_display]
 
-        if 'save' in trigger:
+        delete_dropdown_val = no_update
+        update_options_trigger = no_update
 
-            delete_dropdown_val = no_update
+        # if save requested or the overwrite was confirmed, check for exceptions and save
+        if 'save' == trigger or 'confirm-overwrite' == trigger:
+
+            tile = int(dash.callback_context.inputs_list[0]['id']['index'])
+
+            # get non-overwriting status symbol display (check-mark or ban symbol)
+            def get_status_symbol_display(save_error_tooltip, save_symbol):
+                return html.Div(
+                    html.I(
+                        html.Span(
+                            save_error_tooltip,
+                            className='save-symbols-tooltip'),
+                        className=save_symbol,
+                        style={'padding': '11px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
+                               'text-align': 'center'}),
+                    className='save-symbols-showHide-wrapper')
 
             # if tile is untitled, prevent updates but return save message
             if graph_title == '':
-                save_message = get_label('Graphs require a title to be saved')
-                update_options_trigger = no_update
+                save_error_tooltip = get_label('Graphs require a title to be saved')
+                save_symbol = 'fa fa-ban'
+                save_status_symbols = get_status_symbol_display(save_error_tooltip, save_symbol)
 
-            # if a saved layout with the selected title already exists, prevent updates but return save message
-            elif graph_title in saved_layouts:
-                save_message = get_label('A saved graph with this title already exists')
-                update_options_trigger = no_update
+            # if conflicting tiles and overwrite not requested, prompt overwrite
+            elif graph_title in saved_layouts and 'confirm-overwrite' != trigger:
+
+                overwrite_tooltip = "{} \'{}\'".format(get_label('Overwrite graph'), graph_title)
+
+                save_status_symbols = html.Div([
+                    html.I(
+                        html.Span(
+                            overwrite_tooltip,
+                            className='save-symbols-tooltip'),
+                        id={'type': 'confirm-tile-overwrite', 'index': tile},
+                        className='fa fa-floppy-o',
+                        style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
+                               'margin-right': '10px', 'margin-left': '7px', 'vertical-align': 'top'}),
+                    html.Span([
+                        html.I(
+                            [],
+                            className='fa fa-floppy-o',
+                            style={'position': 'absolute', 'left': '0', 'width': '15px'}),
+                        html.I(
+                            [],
+                            className='fa fa-ban fa-2x',
+                            style={'position': 'absolute', 'top': '50%', 'margin-left': '-13px', 'width': '26px',
+                                   'margin-top': '-15px', 'color': CLR['background1']}),
+                        html.Span(
+                            get_label("Cancel save attempt"),
+                            className='save-symbols-tooltip')],
+                        id={'type': 'cancel-tile-overwrite', 'index': tile},
+                        className='save-overwrite-symbols',
+                        style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
+                               'margin-left': '10px', 'margin-right': '14px', 'display': 'inline-block',
+                               'vertical-align': 'top'})],
+                    className='save-symbols-showHide-wrapper',
+                    style={'width': '71px', 'border': '1px solid {}'.format(CLR['lightgray']), 'border-radius': '6px',
+                           'position': 'relative', 'margin': '3.5px 0'})
 
             # else, title is valid to be saved
             else:
@@ -230,25 +285,26 @@ for y in range(0, 4):
                 # saves the graph layout to the database
                 save_layout_to_db(graph_title)
 
-                save_message = get_label('The graph has been saved')
+                save_error_tooltip = ''
+                save_symbol = 'fa fa-check'
+                save_status_symbols = get_status_symbol_display(save_error_tooltip, save_symbol)
                 update_options_trigger = 'trigger'
 
-        # If a layout has been selected to delete and the confirm delete button has been pressed, delete the layout
-        elif 'delete' in trigger and remove_layout != '':
-            # calls the delete_layout function that removes the selected layout from the saved layouts file
-            delete_layout(remove_layout, saved_layouts)
+        # if overwrite was cancelled, clear displayed symbols
+        elif 'cancel-overwrite' == trigger:
+            save_status_symbols = []
 
-            save_message = ''
-            update_options_trigger = 'trigger'
-            delete_dropdown_val = ''
-
-        # else, 'delete' in trigger while no layout to delete was selected, prevent updates, clear save message
+        # If confirm delete button has been pressed
         else:
-            save_message = ''
-            update_options_trigger = no_update
-            delete_dropdown_val = no_update
 
-        return save_message, update_options_trigger, delete_dropdown_val
+            if remove_layout != '':
+                delete_layout(remove_layout, saved_layouts)
+                update_options_trigger = 'trigger'
+                delete_dropdown_val = ''
+
+            save_status_symbols = []
+
+        return save_status_symbols, update_options_trigger, delete_dropdown_val
 
 
 # **********************************************DASHBOARD SAVING******************************************************
@@ -393,7 +449,7 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs,
     tile_title_returns = [no_update] * 4
     auto_named_titles = [no_update] * 4
 
-    # if save attempted for a unique dashboard title, or the overwrite was confirmed, check for exceptions and save
+    # if save requested or the overwrite was confirmed, check for exceptions and save
     if 'button-save-dashboard' in changed_id or '{"index":0,"type":"dashboard-overwrite"}.n_clicks' == changed_id:
 
         # get non-overwriting status symbol display (check-mark or ban symbol)
@@ -401,7 +457,7 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs,
             return html.I(
                 html.Span(
                     save_error_tooltip,
-                    className='dashboard-save-error-tooltip'),
+                    className='save-symbols-tooltip'),
                 className=save_symbol,
                 id='save-status-symbols-inner',
                 style={'padding': '10px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
@@ -460,7 +516,7 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs,
                 html.I(
                     html.Span(
                         overwrite_tooltip,
-                        className='dashboard-save-error-tooltip'),
+                        className='save-symbols-tooltip'),
                     id={'type': 'dashboard-overwrite', 'index': 0},
                     className='fa fa-floppy-o',
                     style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
@@ -477,9 +533,9 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs,
                                'margin-top': '-15px', 'color': CLR['background1']}),
                     html.Span(
                         get_label("Cancel save attempt"),
-                        className='dashboard-save-error-tooltip')],
+                        className='save-symbols-tooltip')],
                     id={'type': 'dashboard-overwrite', 'index': 1},
-                    className='dashboard-save-overwrite-symbols',
+                    className='save-overwrite-symbols',
                     style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
                            'margin-left': '10px', 'margin-right': '14px', 'display': 'inline-block',
                            'vertical-align': 'top'})],
@@ -610,7 +666,7 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs,
             options = [{'label': key, 'value': key} for key in saved_dashboards]
             save_status_symbols = get_status_symbol_display(save_error_tooltip, save_symbol)
 
-    # elif the overwrite was cancelled or a reset was requested, clear displayed symbols
+    # elif the overwrite was cancelled, clear displayed symbols
     elif '{"index":1,"type":"dashboard-overwrite"}.n_clicks' == changed_id:
         save_status_symbols = []
 
@@ -621,8 +677,8 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs,
             delete_dashboard(remove_dashboard, saved_dashboards)
             update_graph_options_trigger = 'trigger'
             options = [{'label': key, 'value': key} for key in saved_dashboards]
+            delete_dropdown_val = ''
 
-        delete_dropdown_val = ''
         save_status_symbols = []
 
     return save_status_symbols, options, options, delete_dropdown_val, update_graph_options_trigger,\

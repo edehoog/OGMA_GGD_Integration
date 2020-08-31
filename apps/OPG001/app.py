@@ -35,15 +35,16 @@ import apps.OPG001.saving_loading_callbacks
 # TODO list
 
 # FRIDAY:
-# 0.5) clear save status symbols on any change in the dashboard or stay as title changes?
-# 2) delete old meta data file ?
-# 3) tile save overwriting
 # 4) dashboard reset button
 # 5) dont save button path
-# 6) make alternative to 'graph all siblings'
-# 7) save tabs/create tabs like dashboards
+# 6) make alternative to 'graph all siblings' ***
+# 7) save tabs/create tabs like dashboards ***
 # 8) stop using global variables
 # 9) js for TabContentWrapperResizer does not work if the window is loaded while small
+# 11) style 'Graphs' Tab to match customize menu and look good
+# 10) compact triggers
+# 11) only display graphed variables that have data for them
+# 12) dashboard selection/deletion dropdowns appear weird ***
 
 # 1) 'reset' dashboard button
 # 2) fix/remove 'graph all siblings', including controls, titles, and filtering

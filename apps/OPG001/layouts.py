@@ -568,19 +568,21 @@ def get_tile(tile, tile_keys=None):
                 style=CUSTOMIZE_CONTENT_HIDE,
                 id={'type': 'tile-customize-content', 'index': tile},
                 className='customize-content'),
-            html.Div([
+            html.Div([  # TODO : style this to match customize menu and get rid of unnecessary divs
                 html.P(get_label('Save the graph'),
                        style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
-                html.Div(
-                    id={'type': 'save-div', 'index': tile},
-                    children=[
-                        html.Button(id={'type': 'save-button', 'index': tile},
-                                    n_clicks=0,
-                                    children=get_label('Save Graph'),
-                                    style={'display': 'center'}),
-                    ], style={'width': '400px'}),
-                # have this so it is always displaying a message, make sure nothing is preventing this in the callback
-                html.Div(id={'type': 'save-message', 'index': tile}),
+                html.Div([
+                    html.Button(
+                        id={'type': 'save-button', 'index': tile},
+                        n_clicks=0,
+                        children=get_label('Save Graph'),
+                        style={'display': 'inline-block'},
+                        className='tile-save-button'),
+                    html.Div(
+                        [],
+                        id={'type': 'tile-save-status-symbols', 'index': tile},
+                        style={'display': 'inline-block', 'height': '38px', 'text-align': 'center',
+                               'margin-left': '20px', 'position': 'relative', 'vertical-align': 'top'})]),
                 html.P(get_label('Select a saved graph'),
                        style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
                 html.Div(
