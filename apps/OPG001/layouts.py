@@ -746,7 +746,7 @@ def get_line_graph_menu(tile, x, y, measure_type, df_name):
                 html.Div([
                     dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
-                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].DATA_OPTIONS],
+                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].VARIABLE_TREE],  # DATA_OPTIONS
                         value=y,
                         multi=True,
                         clearable=False,
