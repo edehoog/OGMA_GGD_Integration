@@ -352,7 +352,7 @@ def get_layout_dashboard():
                     className='master-nav',
                     n_clicks=1,
                     children=get_label('Confirm Delete'),
-                    style={'display': 'inline-block', 'float': 'right', 'width': 'auto'},
+                    style={'display': 'inline-block', 'float': 'right', 'width': 'auto', 'margin-right': '20px'},
                     id='confirm-delete-dashboard'),
                 dcc.Dropdown(
                     id='delete-dashboard',
