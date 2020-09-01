@@ -747,8 +747,11 @@ def get_line_graph_menu(tile, x, y, measure_type, df_name):
                            'margin-right': '15px'}),
                 html.Div([
                     dcc.Dropdown(
+                        # ---------------------------------------------------------
+                        className='y-axis-options',
+                        # ---------------------------------------------------------
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
-                        options=[{'label': variable_tree[i]['label unselected'], 'value': i} for i in variable_tree.keys()],  # DATA_OPTIONS
+                        options=[{'label': variable_tree[i]['label'], 'value': i} for i in variable_tree.keys()],  # DATA_OPTIONS
                         value=y,
                         multi=True,
                         clearable=False,

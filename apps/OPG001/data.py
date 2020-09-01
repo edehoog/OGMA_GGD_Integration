@@ -294,9 +294,6 @@ class DataSet:
 
         # Creates map of all first level hierarchy item and their labels
         first_level = self.DF[hierarchy_names[0]].unique()
-        for item in first_level:
-            variable_hierarchy_map[item] = {'label selected': str(item), 'label unselected': str(item),
-                                            'hierararchy level': '1'}
 
         # print('first level:' + str(first_level))
         first_level_data = [{'label': i, 'value': i} for i in first_level]
@@ -319,12 +316,8 @@ class DataSet:
                     for this_member in members:
                         # Uses parent id to make id
                         new_node = this_member['value']
-                        selected = str(parent_id)
-                        selected_root = selected.replace('root, ', '')
-                        unselected_root = selected.replace('root, ', '')
-                        variable_hierarchy_map[str(new_node)] = {'label selected': selected_root + ', ' + str(new_node),
-                                                                 'label unselected': unselected_root + ', ' + str(
-                                                                     new_node),
+                        indentation = ' ' * 5 * (i-1)
+                        variable_hierarchy_map[str(new_node)] = {'label': indentation + str(new_node),
                                                                  'hierararchy level': str(i),
                                                                  'parent': str(parent_id)}
                         # print('new node:' + str(new_node))
