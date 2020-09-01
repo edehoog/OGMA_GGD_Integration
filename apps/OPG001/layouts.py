@@ -489,10 +489,10 @@ def get_tile(tile):
                         className='fill-container')]),
             html.Div(
                 get_customize_content(tile=tile, graph_type='Line',
-                                      graph_menu=get_line_graph_menu(tile, X_AXIS_OPTIONS[0],
-                                                                     LOADED_DFS[DATA_SETS[0]].DATA_OPTIONS[0],
-                                                                     LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0],
-                                                                     DATA_SETS[0])),
+                                      graph_menu=get_line_graph_menu(
+                                          tile, X_AXIS_OPTIONS[0],
+                                          [LOADED_DFS[DATA_SETS[0]].VARIABLE_OPTIONS[0]['value']],
+                                          LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0], DATA_SETS[0])),
                 style=CUSTOMIZE_CONTENT_HIDE,
                 id={'type': 'tile-customize-content', 'index': tile},
                 className='customize-content'),
@@ -701,8 +701,6 @@ def get_line_graph_menu(tile, x, y, measure_type, df_name):
     # (args-value: {})[1] = y-axis (measure type)
     # (args-value: {})[2] = graphed variables
 
-    variable_tree = LOADED_DFS[df_name].VARIABLE_TREE
-
     return [
         html.P(
             "{}:".format(get_label('Graph Options')),
@@ -747,11 +745,8 @@ def get_line_graph_menu(tile, x, y, measure_type, df_name):
                            'margin-right': '15px'}),
                 html.Div([
                     dcc.Dropdown(
-                        # ---------------------------------------------------------
-                        className='y-axis-options',
-                        # ---------------------------------------------------------
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
-                        options=[{'label': variable_tree[i]['label'], 'value': i} for i in variable_tree.keys()],  # DATA_OPTIONS
+                        options=LOADED_DFS[df_name].VARIABLE_OPTIONS,
                         value=y,
                         multi=True,
                         clearable=False,
