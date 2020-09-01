@@ -701,6 +701,8 @@ def get_line_graph_menu(tile, x, y, measure_type, df_name):
     # (args-value: {})[1] = y-axis (measure type)
     # (args-value: {})[2] = graphed variables
 
+    variable_tree = LOADED_DFS[df_name].VARIABLE_TREE
+
     return [
         html.P(
             "{}:".format(get_label('Graph Options')),
@@ -746,7 +748,7 @@ def get_line_graph_menu(tile, x, y, measure_type, df_name):
                 html.Div([
                     dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
-                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].VARIABLE_TREE],  # DATA_OPTIONS
+                        options=[{'label': variable_tree[i]['label unselected'], 'value': i} for i in variable_tree.keys()],  # DATA_OPTIONS
                         value=y,
                         multi=True,
                         clearable=False,
