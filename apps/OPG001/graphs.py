@@ -137,10 +137,7 @@ def get_line_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level
     # arg_value[2] = variable names selector
 
     # Specialty filtering
-    # filtered_df = customize_menu_filter(dff, arg_value[1], arg_value[2])
-    # ---------------------------------------------------------------------
     filtered_df = variable_hierarchy_filter(dff, arg_value[1], arg_value[2])
-    # ---------------------------------------------------------------------
 
     # if hierarchy type is "Level Filter", or "Specific Item" while "Graph all in Dropdown" is selected
     if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and

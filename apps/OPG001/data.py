@@ -113,20 +113,13 @@ class DataSet:
         # If we are dealing with links in the future we must format them as follows and edit the table drawer
         # dataframe_table.Link = list(map(lambda x: '[Link]({})'.format(x), dataframe_table.Link))
 
-        # -------------------------------------------------------------------------
-        self.VARIABLE_HIERARCHY = ['Variable Name', 'Variable Name Qualifier', 'Variable Name Sub Qualifier']
-        # -------------------------------------------------------------------------
+        # list of variable column names
+        self.VARIABLE_LEVELS = ['Variable Name', 'Variable Name Qualifier', 'Variable Name Sub Qualifier']
 
         # list of column names
         self.COLUMN_NAMES = df.columns.values
 
-        # Used in defining the graph menu items
-        self.DATA_OPTIONS = df['Variable Name'].unique().tolist()
-        # -------------------------------------------------------------------------
-        self.DATA_OPTIONS_QUALIFIERS = df['Variable Name Qualifier'].unique().tolist()
-        self.DATA_OPTIONS_SUB_QUALIFIERS = df['Variable Name Sub Qualifier'].unique().tolist()
-        # -------------------------------------------------------------------------
-
+        # list of measure type options
         self.MEASURE_TYPE_OPTIONS = df['Measure Type'].dropna().unique().tolist()
 
         # New date picker values
@@ -186,44 +179,25 @@ class DataSet:
 
         self.TREE = None
         self.VARIABLE_TREE = None
+        self.VARIABLE_OPTIONS = None
 
     # Helper function for the tree generator
-    def filter_list(self, hierarchy_path):
+    def filter_list(self, hierarchy_path, levels):
         # Filters out all rows that don't include path member at specific level
-        # print('filter_list')
-        # print('hierarchy path:' + str(hierarchy_path))
         filtered_df = self.DF
         for i in range(len(hierarchy_path)):
-            # print('self hierarchy:' + str(self.HIERARCHY_LEVELS[i]))
-            # print('hierarchy path i:' + str(hierarchy_path[i]))
-            filtered_df = filtered_df[filtered_df[self.HIERARCHY_LEVELS[i]] == hierarchy_path[i]]
+            filtered_df = filtered_df[filtered_df[levels[i]] == hierarchy_path[i]]
         return filtered_df
-
-    # -------------------------------------------------------------------------
-    # Helper function for the variable hierarchy tree generator
-    def filter_list_variable_hierarchy(self, hierarchy_path):
-        # Filters out all rows that don't include path member at specific level
-        # print('filter_list_variable_hierarchy')
-        # print('hierarchy path:' + str(hierarchy_path))
-        filtered_df = self.DF
-        for i in range(len(hierarchy_path)):
-            # print('self variable hierarchy:' + str(self.VARIABLE_HIERARCHY[i]))
-            # print('hierarchy path i:' + str(hierarchy_path[i]))
-            filtered_df = filtered_df[filtered_df[self.VARIABLE_HIERARCHY[i]] == hierarchy_path[i]]
-        return filtered_df
-
-    # -------------------------------------------------------------------------
 
     # Takes in a dataframe with the hierarchy structure and returns a tree
-    def generate_tree(self, hierarchy_levels_tree, first_col_index):
+    def generate_tree(self, hierarchy_levels_tree, first_col_index, levels):
         # Holds the headers of each of the hierarchy levels
         hierarchy_names = list(self.DF)[first_col_index:(hierarchy_levels_tree + first_col_index)]
-        # print('here')
+
         generated_tree = Tree()
 
         # Creates root node and its children
         first_level = self.DF[hierarchy_names[0]].unique()
-        # print(first_level)
         first_level_data = [{'label': i, 'value': i} for i in first_level]
         generated_tree.create_node('ROOT', 'root', data=first_level_data)
 
@@ -237,13 +211,11 @@ class DataSet:
             for parent_id in all_level_ids[i - 1]:
                 # Grabs node and its children
                 parent_node = generated_tree.get_node(parent_id)
-                # print('parent_id' + str(parent_id))
                 members = parent_node.data
                 if members is not None:
                     for this_member in members:
                         # Uses parent id to make id
                         new_node = this_member['value']
-                        # print('new node:' + str(new_node))
                         new_id = '{}, {}'.format(parent_id, new_node)
                         next_level_ids.append(new_id)
                         if i != len(hierarchy_names):
@@ -251,10 +223,8 @@ class DataSet:
                                 # Turns hierarchy path into list, uses that to get children
                                 hierarchy_path = new_id.split(", ")
                                 hierarchy_path.remove('root')
-                                # print('hierarchy path:' + str(hierarchy_path))
-                                filtered_df = self.filter_list(hierarchy_path)
+                                filtered_df = self.filter_list(hierarchy_path, levels)
                                 children = filtered_df[hierarchy_names[i]].dropna().unique()
-                                # print('children:' + str(children))
                             else:
                                 # For the first level no filtering is required
                                 children = self.DF[hierarchy_names[i]].dropna().unique()
@@ -270,100 +240,30 @@ class DataSet:
                                 tag=new_node,
                                 identifier=new_id,
                                 parent=parent_id)
-                        # print('next level id:' + str(next_level_ids))
             all_level_ids.append(next_level_ids)
-            # print('all levels:' + str(all_level_ids))
         for x in generated_tree.all_nodes_itr():
-            options = [{'label': i.tag, 'value': i.tag} for i in generated_tree.children(x.identifier)]
+            options = [{'label': i.tag, 'value': i.identifier} for i in generated_tree.children(x.identifier)]
             x.data = options
         return generated_tree
 
-        # Takes in a dataframe with the hierarchy structure and returns a tree
 
-    # -------------------------------------------------------------------------
-    # TODO: cut out the unnecessary code and then set the dropdown labels to the values in the dictionary
-    def generate_variable_tree_menu(self, hierarchy_levels_tree, first_col_index):
-        # Holds the headers of each of the hierarchy levels
-        hierarchy_names = list(self.DF)[first_col_index:(hierarchy_levels_tree + first_col_index)]
-        # print('here')
-        # print(hierarchy_names)
+    def get_visual_hierarchy(self):
 
-        generated_tree = Tree()
+        self.VARIABLE_TREE = self.generate_tree(len(LOADED_DFS[i].VARIABLE_LEVELS), 8, LOADED_DFS[i].VARIABLE_LEVELS)
+        options = []
+        tree = self.VARIABLE_TREE
+        head = tree.get_node("root").data
 
-        variable_hierarchy_map = {}
+        def _get_visual_hierarchy(node_list):
+            if len(node_list) > 0:
+                level = tree.depth(node_list[0]['value']) - 1
+                for node in node_list:
+                    node['label'] = "     " * level + node['label']
+                    options.append(node)
+                    _get_visual_hierarchy(tree.get_node(node['value']).data)
 
-        # Creates map of all first level hierarchy item and their labels
-        first_level = self.DF[hierarchy_names[0]].unique()
-        for item in first_level:
-            variable_hierarchy_map[item] = {'label selected': str(item), 'label unselected': str(item),
-                                            'hierararchy level': '1'}
-
-        # print('first level:' + str(first_level))
-        first_level_data = [{'label': i, 'value': i} for i in first_level]
-        # print('first level data:' + str(first_level_data))
-        generated_tree.create_node('ROOT', 'root', data=first_level_data)
-
-        # Stores full ids for each level
-        all_level_ids = [['root']]
-        # Iterate through each hierarchy column
-        for i in range(1, hierarchy_levels_tree):
-            # List of ids for new level
-            next_level_ids = []
-            for parent_id in all_level_ids[i - 1]:
-                # Grabs node and its children
-                parent_node = generated_tree.get_node(parent_id)
-                print('parent id:' + str(parent_id))
-                members = parent_node.data
-                print('members:' + str(members))
-                if members is not None:
-                    for this_member in members:
-                        # Uses parent id to make id
-                        new_node = this_member['value']
-                        selected = str(parent_id)
-                        selected_root = selected.replace('root, ', '')
-                        unselected_root = selected.replace('root, ', '')
-                        variable_hierarchy_map[str(new_node)] = {'label selected': selected_root + ', ' + str(new_node),
-                                                                 'label unselected': unselected_root + ', ' + str(
-                                                                     new_node),
-                                                                 'hierararchy level': str(i),
-                                                                 'parent': str(parent_id)}
-                        # print('new node:' + str(new_node))
-                        new_id = '{}, {}'.format(parent_id, new_node)
-                        # print('new id:' + str(new_id))
-                        next_level_ids.append(new_id)
-                        if i != len(hierarchy_names):
-                            if i != 1:
-                                # Turns hierarchy path into list, uses that to get children
-                                hierarchy_path = new_id.split(", ")
-                                hierarchy_path.remove('root')
-                                # print('hierarchy path: ' + str(hierarchy_path))
-                                filtered_df = self.filter_list_variable_hierarchy(hierarchy_path)
-                                children = filtered_df[hierarchy_names[i]].dropna().unique()
-                                # print('children:' + str(children))
-                            else:
-                                # For the first level no filtering is required
-                                children = self.DF[hierarchy_names[i]].dropna().unique()
-                            children_data = [{'label': j, 'value': j} for j in children]
-                            generated_tree.create_node(
-                                tag=new_node,
-                                identifier=new_id,
-                                parent=parent_id,
-                                data=children_data)
-                        else:
-                            # If leaf level, no children exist
-                            generated_tree.create_node(
-                                tag=new_node,
-                                identifier=new_id,
-                                parent=parent_id)
-                        # print('next level id:' + str(next_level_ids))
-            all_level_ids.append(next_level_ids)
-            # print('next level ids:' + str(next_level_ids))
-            # print('all levels:' + str(all_level_ids))
-        for x in generated_tree.all_nodes_itr():
-            options = [{'label': i.tag, 'value': i.tag} for i in generated_tree.children(x.identifier)]
-            x.data = options
-        return variable_hierarchy_map
-    # -------------------------------------------------------------------------
+        _get_visual_hierarchy(head)
+        self.VARIABLE_OPTIONS = options
 
 
 # **********************************************DATA MANIPULATION FUNCTIONS*******************************************
@@ -371,6 +271,7 @@ class DataSet:
 def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_secondary, start_year,
                 timeframe, fiscal_toggle, num_periods, period_type, hierarchy_toggle, hierarchy_level_dropdown,
                 hierarchy_graph_children, df_name):
+
     # NOTE: This assumes hierarchy path is a list of all previously selected levels
 
     if hierarchy_toggle == 'Level Filter' or (
@@ -539,17 +440,11 @@ def customize_menu_filter(dff, measure_type, variable_names):
     return filtered_df
 
 
-# ------------------------------------------------------------------------
 def variable_hierarchy_filter(dff, measure_type, variable_names):
-    print('df:')
-    print(dff)
     filtered_df = dff[dff['Measure Type'] == measure_type]
-    print('filtered df: ')
-    print(filtered_df)
     if type(variable_names) is not list:
         variable_names = [variable_names]
     temp_df = pd.DataFrame()
-    # loop this and check if in qualifier or sub qualifier
     for i in variable_names:
         if len(dff[dff['Variable Name'].astype(str).str.contains(str(i))]) > 0:
             temp_df = temp_df.append(filtered_df[filtered_df['Variable Name'] == i])
@@ -557,17 +452,9 @@ def variable_hierarchy_filter(dff, measure_type, variable_names):
             temp_df = temp_df.append(filtered_df[filtered_df['Variable Name Qualifier'] == i])
         elif len(dff[dff['Variable Name Sub Qualifier'].astype(str).str.contains(str(i))]) > 0:
             temp_df = temp_df.append(filtered_df[filtered_df['Variable Name Sub Qualifier'] == i])
-    print('temp df:')
-    print(temp_df)
-    # print('bool series:' + str(bool_series))
-    print('filtered:')
-    print(temp_df)
-    # print(temp_df)
     filtered_df = temp_df
     return filtered_df
 
-
-# --------------------------------------------------------------------------
 
 # This uses pandas categories to shrink the data
 def create_categories(dff, hierarchy_columns):
@@ -606,7 +493,7 @@ LANGUAGE = 'en'
 
 # *********************************************DATAFRAME OPERATIONS***************************************************
 
-DATA_SETS = ['OPG001_2016-17_Week_v3.xlsx']  # , 'OPG001_2016-17_Week_v2.xlsx'
+DATA_SETS = ['OPG001_2016-17_Week_v3.xlsx']  # 'OPG001_2016-17_Week_v2.xlsx'
 
 LOADED_DFS = {}
 
@@ -614,9 +501,6 @@ for i in DATA_SETS:
     # Load data frame and extract data
     LOADED_DFS[i] = DataSet(i)
     # Build hierarchy tree
-    LOADED_DFS[i].TREE = LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS), 2)
-
-    # -------------------------------------------------------------------------------------------------------
-    LOADED_DFS[i].VARIABLE_TREE = LOADED_DFS[i].generate_variable_tree_menu(len(LOADED_DFS[i].VARIABLE_HIERARCHY), 8)
-    print(LOADED_DFS[i].VARIABLE_TREE)
-    # -------------------------------------------------------------------------------------------------------
+    LOADED_DFS[i].TREE = LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS), 2, LOADED_DFS[i].HIERARCHY_LEVELS)
+    # Build variable tree
+    LOADED_DFS[i].get_visual_hierarchy()
