@@ -246,7 +246,6 @@ class DataSet:
             x.data = options
         return generated_tree
 
-
     def get_visual_hierarchy(self):
 
         self.VARIABLE_TREE = self.generate_tree(len(LOADED_DFS[i].VARIABLE_LEVELS), 8, LOADED_DFS[i].VARIABLE_LEVELS)
@@ -271,7 +270,6 @@ class DataSet:
 def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_secondary, start_year,
                 timeframe, fiscal_toggle, num_periods, period_type, hierarchy_toggle, hierarchy_level_dropdown,
                 hierarchy_graph_children, df_name):
-
     # NOTE: This assumes hierarchy path is a list of all previously selected levels
 
     if hierarchy_toggle == 'Level Filter' or (
@@ -414,46 +412,80 @@ def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_s
 
 
 # Filters data based on customize menu inputs
-def customize_menu_filter(dff, measure_type, variable_names):
-    # print('df:')
-    # print(dff)
+def customize_menu_filter(dff, df_name, measure_type, variable_names):
+    # filter based on measure type
     filtered_df = dff[dff['Measure Type'] == measure_type]
-    # print('filtered df: ')
-    # print(filtered_df)
+    print("df before:")
+    print(filtered_df)
+    # ensure variable_names is a list of variable values
+    if type(variable_names) is not list:
+        variable_names = [variable_names]
+    aggregate_df = pd.DataFrame()
+    # for each selection, add the rows containing the selection
+    for variable_name in variable_names:
+        variable_name = variable_name.split(', ')
+        print(variable_name)
+        # Filters out all rows that are less specific than given path length
+        aggregate_df = aggregate_df.append(
+            filtered_df[
+                (filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[0]] == variable_name[1]
+                 if 1 <= (len(variable_name) - 1) else
+                 filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[0]].isnull())
+                &
+                (filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[1]] == variable_name[2]
+                 if 2 <= (len(variable_name) - 1) else
+                 filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[1]].isnull())
+                &
+                (filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[2]] == variable_name[3]
+                 if 3 <= (len(variable_name) - 1) else
+                 filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[2]].isnull())
+                ])
+    print("df after:")
+    print(aggregate_df)
+    return aggregate_df
+
+
+"""
+def variable_hierarchy_filter(dff, measure_type, variable_names, df_name):
+    filtered_df = dff[dff['Measure Type'] == measure_type]
     if type(variable_names) is not list:
         variable_names = [variable_names]
     temp_df = pd.DataFrame()
-    # loop this and check if in qualifier or sub qualifier
-    for i in variable_names:
+    variable_names_updated = []
+    for option in variable_names:
+        new = str(option).replace('root, ', '')
+        new_list = new.split(', ')
+        variable_names_updated.append(new_list)
+    for hierarchy_path in variable_names_updated:
+        # Filters out all rows that are less specific than given path length
+        temp_df = temp_df.append(filtered_df[filtered_df['Variable Name'] == hierarchy_path[0]])
+        bool_series = pd.isnull(temp_df['Variable Name Qualifier'])
+        temp_df = temp_df[bool_series]
+        if len(hierarchy_path) > 0:
+            for i in range(1, len(hierarchy_path)):
+                filtered_df = filtered_df[filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[i]] == hierarchy_path[i]]
+                print(filtered_df)
+            # Filters out all rows that are more specific than given path length plus one to preserve the child column
+            for i in range(len(LOADED_DFS[df_name].VARIABLE_LEVELS) - (len(hierarchy_path) + 1)):
+                bool_series = pd.isnull(filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[
+                    len(LOADED_DFS[df_name].VARIABLE_LEVELS) - 1 - i]])
+                filtered_df = filtered_df[bool_series]
+            print(filtered_df)
+            filtered_df.dropna(subset=[LOADED_DFS[df_name].HIERARCHY_LEVELS[len(hierarchy_path)]], inplace=True)
+            temp_df = temp_df.append(filtered_df)
+            print(temp_df)
+
+    filtered_df = temp_df
+
+    return filtered_df
+
+for i in variable_names:
+    if len(dff[dff['Variable Name'].astype(str).str.contains(str(i))]) > 0:
         temp_df = temp_df.append(filtered_df[filtered_df['Variable Name'] == i])
-        # print('temp df:')
-        # print(temp_df)
-    bool_series = pd.isnull(temp_df['Variable Name Qualifier'])
-    # print('bool series:')
-    # print(bool_series)
-    # print('bool series:' + str(bool_series))
-    temp_df = temp_df[bool_series]
-    # print('filtered:')
-    # print(temp_df)
-    # print(temp_df)
-    filtered_df = temp_df
-    return filtered_df
-
-
-def variable_hierarchy_filter(dff, measure_type, variable_names):
-    filtered_df = dff[dff['Measure Type'] == measure_type]
-    if type(variable_names) is not list:
-        variable_names = [variable_names]
-    temp_df = pd.DataFrame()
-    for i in variable_names:
-        if len(dff[dff['Variable Name'].astype(str).str.contains(str(i))]) > 0:
-            temp_df = temp_df.append(filtered_df[filtered_df['Variable Name'] == i])
-        elif len(dff[dff['Variable Name Qualifier'].astype(str).str.contains(str(i))]) > 0:
-            temp_df = temp_df.append(filtered_df[filtered_df['Variable Name Qualifier'] == i])
-        elif len(dff[dff['Variable Name Sub Qualifier'].astype(str).str.contains(str(i))]) > 0:
-            temp_df = temp_df.append(filtered_df[filtered_df['Variable Name Sub Qualifier'] == i])
-    filtered_df = temp_df
-    return filtered_df
+    elif len(dff[dff['Variable Name Qualifier'].astype(str).str.contains(str(i))]) > 0:
+        temp_df = temp_df.append(filtered_df[filtered_df['Variable Name Qualifier'] == i])
+    elif len(dff[dff['Variable Name Sub Qualifier'].astype(str).str.contains(str(i))]) > 0:
+        temp_df = temp_df.append(filtered_df[filtered_df['Variable Name Sub Qualifier'] == i])"""
 
 
 # This uses pandas categories to shrink the data
@@ -501,6 +533,7 @@ for i in DATA_SETS:
     # Load data frame and extract data
     LOADED_DFS[i] = DataSet(i)
     # Build hierarchy tree
-    LOADED_DFS[i].TREE = LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS), 2, LOADED_DFS[i].HIERARCHY_LEVELS)
+    LOADED_DFS[i].TREE = LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS), 2,
+                                                     LOADED_DFS[i].HIERARCHY_LEVELS)
     # Build variable tree
     LOADED_DFS[i].get_visual_hierarchy()
