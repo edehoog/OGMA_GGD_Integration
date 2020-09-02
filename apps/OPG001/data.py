@@ -414,46 +414,46 @@ def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_s
 
 
 # Filters data based on customize menu inputs
-def customize_menu_filter(dff, measure_type, variable_names):
-    # print('df:')
-    # print(dff)
+def customize_menu_filter(dff, df_name, measure_type, variable_names):
+
+    # filter based on measure type
     filtered_df = dff[dff['Measure Type'] == measure_type]
-    # print('filtered df: ')
-    # print(filtered_df)
+
+    # ensure variable_names is a list of variable values
     if type(variable_names) is not list:
         variable_names = [variable_names]
-    temp_df = pd.DataFrame()
-    # loop this and check if in qualifier or sub qualifier
-    for i in variable_names:
-        temp_df = temp_df.append(filtered_df[filtered_df['Variable Name'] == i])
-        # print('temp df:')
-        # print(temp_df)
-    bool_series = pd.isnull(temp_df['Variable Name Qualifier'])
-    # print('bool series:')
-    # print(bool_series)
-    # print('bool series:' + str(bool_series))
-    temp_df = temp_df[bool_series]
-    # print('filtered:')
-    # print(temp_df)
-    # print(temp_df)
-    filtered_df = temp_df
-    return filtered_df
 
+    aggregate_df = pd.DataFrame()
 
-def variable_hierarchy_filter(dff, measure_type, variable_names):
-    filtered_df = dff[dff['Measure Type'] == measure_type]
-    if type(variable_names) is not list:
-        variable_names = [variable_names]
-    temp_df = pd.DataFrame()
-    for i in variable_names:
-        if len(dff[dff['Variable Name'].astype(str).str.contains(str(i))]) > 0:
-            temp_df = temp_df.append(filtered_df[filtered_df['Variable Name'] == i])
-        elif len(dff[dff['Variable Name Qualifier'].astype(str).str.contains(str(i))]) > 0:
-            temp_df = temp_df.append(filtered_df[filtered_df['Variable Name Qualifier'] == i])
-        elif len(dff[dff['Variable Name Sub Qualifier'].astype(str).str.contains(str(i))]) > 0:
-            temp_df = temp_df.append(filtered_df[filtered_df['Variable Name Sub Qualifier'] == i])
-    filtered_df = temp_df
-    return filtered_df
+    # for each selection, add the rows defined by the selection
+    for variable_name in variable_names:
+
+        variable_name = variable_name.split(', ')
+        variable_name.pop(0)
+
+        # Filters based on rows that match the variable name path
+        aggregate_df = aggregate_df.append(
+              filtered_df[
+
+                (filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[0]] == variable_name[0]
+                 if 1 <= len(variable_name) else
+                 filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[0]].isnull())
+
+                &
+
+                (filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[1]] == variable_name[1]
+                 if 2 <= len(variable_name) else
+                 filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[1]].isnull())
+
+                &
+
+                (filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[2]] == variable_name[2]
+                 if 3 <= len(variable_name) else
+                 filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[2]].isnull())
+
+            ])
+
+    return aggregate_df
 
 
 # This uses pandas categories to shrink the data
