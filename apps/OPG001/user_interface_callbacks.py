@@ -433,15 +433,15 @@ for x in range(4):
 
         # apply graph selection and generate menu
         if selected_graph_type == 'Line':
-            menu = get_line_graph_menu(tile=tile, x=X_AXIS_OPTIONS[0], y=LOADED_DFS[df_name].DATA_OPTIONS[0],
+            menu = get_line_graph_menu(tile=tile, x=X_AXIS_OPTIONS[0], y=LOADED_DFS[df_name].VARIABLE_OPTIONS[0],
                                        measure_type=LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0], df_name=df_name)
 
         elif selected_graph_type == 'Bar':
-            menu = get_bar_graph_menu(tile=tile, x=BAR_X_AXIS_OPTIONS[0], y=LOADED_DFS[df_name].DATA_OPTIONS[0],
+            menu = get_bar_graph_menu(tile=tile, x=BAR_X_AXIS_OPTIONS[0], y=LOADED_DFS[df_name].VARIABLE_OPTIONS[0],
                                       measure_type=LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0], df_name=df_name)
 
         elif selected_graph_type == 'Scatter':
-            menu = get_scatter_graph_menu(tile=tile, x=X_AXIS_OPTIONS[0], y=LOADED_DFS[df_name].DATA_OPTIONS[0],
+            menu = get_scatter_graph_menu(tile=tile, x=X_AXIS_OPTIONS[0], y=LOADED_DFS[df_name].VARIABLE_OPTIONS[0],
                                           measure_type=LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0], df_name=df_name)
 
         elif selected_graph_type == 'Table':
@@ -449,7 +449,7 @@ for x in range(4):
 
         elif selected_graph_type == 'Box Plot':
             menu = get_box_plot_menu(tile=tile, axis_measure=LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0],
-                                     graphed_variables=LOADED_DFS[df_name].DATA_OPTIONS[0],
+                                     graphed_variables=LOADED_DFS[df_name].VARIABLE_OPTIONS[0],
                                      graph_orientation='Horizontal', df_name=df_name, show_data_points=[])
 
         else:

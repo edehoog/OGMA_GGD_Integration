@@ -813,7 +813,7 @@ def get_bar_graph_menu(tile, x, y, measure_type, df_name):
                 html.Div([
                     dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
-                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].DATA_OPTIONS],
+                        options=LOADED_DFS[df_name].VARIABLE_OPTIONS,
                         value=y,
                         multi=True,
                         clearable=False,
@@ -881,7 +881,7 @@ def get_scatter_graph_menu(tile, x, y, measure_type, df_name):
                 html.Div([
                     dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
-                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].DATA_OPTIONS],
+                        options=LOADED_DFS[df_name].VARIABLE_OPTIONS,
                         value=y,
                         multi=True,
                         clearable=False,
@@ -927,7 +927,7 @@ def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation, 
                 html.Div([
                     dcc.Dropdown(
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 1},
-                        options=[{'label': i, 'value': i} for i in LOADED_DFS[df_name].DATA_OPTIONS],
+                        options=LOADED_DFS[df_name].VARIABLE_OPTIONS,
                         value=graphed_variables,
                         multi=True,
                         clearable=False,
