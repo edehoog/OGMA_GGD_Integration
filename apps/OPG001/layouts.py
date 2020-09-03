@@ -49,6 +49,7 @@ from apps.OPG001.graphs import __update_graph
 #       - get_bar_graph_menu()
 #       - get_scatter_graph_menu()
 #       - get_table_graph_menu()
+#       - get_sankey_menu()
 
 
 # ********************************************HELPER FUNCTION(S)******************************************************
@@ -140,15 +141,14 @@ def get_data_set_picker(tile, df_name):
 def get_data_menu(tile, df_name=DATA_SETS[0], mode='Default', hierarchy_toggle='Level Filter', level_value=None,
                   nid_path="root", graph_all_toggle=None, fiscal_toggle='Gregorian', input_method='all-time',
                   num_periods='5', period_type='last-years'):
-
     content = [
-            html.A(
-                className='boxclose',
-                style={'position': 'relative', 'left': '3px'},
-                id={'type': 'data-menu-close', 'index': tile}),
-            html.Div(get_data_set_picker(tile, df_name)),
-            html.Div(get_hierarchy_layout(tile, df_name, hierarchy_toggle, level_value, graph_all_toggle, nid_path)),
-            html.Div(get_date_picker(tile, df_name, fiscal_toggle, input_method, num_periods, period_type))]
+        html.A(
+            className='boxclose',
+            style={'position': 'relative', 'left': '3px'},
+            id={'type': 'data-menu-close', 'index': tile}),
+        html.Div(get_data_set_picker(tile, df_name)),
+        html.Div(get_hierarchy_layout(tile, df_name, hierarchy_toggle, level_value, graph_all_toggle, nid_path)),
+        html.Div(get_date_picker(tile, df_name, fiscal_toggle, input_method, num_periods, period_type))]
 
     dashboard_loading_wrapper = html.Div(
         content,
@@ -156,10 +156,10 @@ def get_data_menu(tile, df_name=DATA_SETS[0], mode='Default', hierarchy_toggle='
 
     if mode == 'Default':
         return html.Div(
-                dashboard_loading_wrapper,
-                id={'type': 'data-menu-dashboard-loading', 'index': tile},
-                style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px',
-                       'padding': '0'})
+            dashboard_loading_wrapper,
+            id={'type': 'data-menu-dashboard-loading', 'index': tile},
+            style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px',
+                   'padding': '0'})
 
     elif mode == 'tile-loading':
         return content
@@ -212,7 +212,6 @@ def get_layout():
 
 
 def get_layout_graph(report_name):
-
     if config.CONNECTION_STRING is None:
         return PreventUpdate
 
@@ -603,8 +602,11 @@ def get_tile(tile, tile_keys=None):
             html.Div(
                 tile_keys['Customize Content'] if tile_keys else get_customize_content(
                     tile=tile, graph_type='Line', graph_menu=get_line_graph_menu(
-                        tile, X_AXIS_OPTIONS[0], LOADED_DFS[DATA_SETS[0]].DATA_OPTIONS[0],
-                        LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0], DATA_SETS[0])),
+                        # tile, X_AXIS_OPTIONS[0], LOADED_DFS[DATA_SETS[0]].DATA_OPTIONS[0],
+                        # LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0], DATA_SETS[0])),
+                        # for now, since options may not exist in the data, just pass in blanks
+                        # this will be changed later to be more robust
+                        tile, '', '', '', DATA_SETS[0])),
                 style=CUSTOMIZE_CONTENT_HIDE,
                 id={'type': 'tile-customize-content', 'index': tile},
                 className='customize-content'),
@@ -1146,3 +1148,8 @@ def get_table_graph_menu(tile, number_of_columns):
                     ''')],
                 style={'margin-left': '15px'}),
         ], style={'font-size': '13px'})]
+
+
+# sankey menu layout
+def get_sankey_menu(tile):
+    return html.Div([])

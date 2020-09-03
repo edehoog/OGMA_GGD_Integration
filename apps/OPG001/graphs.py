@@ -16,8 +16,12 @@ import dash
 import pandas as pd
 from re import search
 
+import os
+import plotly.graph_objects as go
+
 # Internal Modules
 from apps.OPG001.data import get_label, data_filter, LANGUAGE, customize_menu_filter, LOADED_DFS
+
 
 # Contents:
 #   HELPER FUNCTIONS
@@ -106,6 +110,7 @@ def get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdow
         else:
             sub_title = "No Data Found"
     return sub_title
+
 
 # ************************************************GRAPH FUNCTIONS**************************************************
 
@@ -717,6 +722,109 @@ def get_table_figure(arg_value, dff, tile, hierarchy_specific_dropdown, hierarch
     return table
 
 
+# sankey graph layout
+def get_sankey_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_dropdown, hierarchy_path,
+                      hierarchy_type, hierarchy_graph_children, tile_title, df_name):
+    # arg_value[0] = xaxis selector
+    # arg_value[1] = measure type selector
+    # arg_value[2] = variable names selector
+
+    title = tile_title
+
+    # Specialty filtering
+    filtered_df = customize_menu_filter(dff, 'Link', None)
+
+    # if df is not empty, create graph
+    if filtered_df.empty:
+        return dcc.Graph(
+            id='graph-display',
+            className='fill-container',
+            responsive=True,
+            config=dict(locale=LANGUAGE),
+            figure=get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown,
+                                    hierarchy_path, hierarchy_graph_children))
+
+    title += ' - <sub>{} {} </sub>'.format(get_label('Data Accessed on'), datetime.date(datetime.now()))
+
+    dirname = os.path.dirname(__file__)
+
+    filename = os.path.join(dirname, 'test_data/OPG010 Node Metadata.csv')
+    node_df = pd.read_csv(filename)
+
+    # filename = os.path.join(dirname, 'test_data/OPG010 SanKey Series.csv')
+    # df = pd.read_csv(filename)
+
+    # link_df = df[df['Measure Type'] == 'Link']  # need to further filter!!!
+    # link_df = filtered_df[filtered_df['Measure Fcn'] == 'Link']
+
+    label_numpy = []
+    custom_numpy = []
+    x_numpy = []
+    y_numpy = []
+    node_colour_numpy = []
+
+    for index, row in node_df.iterrows():
+        label_numpy.append(get_label(row['Node']))
+        custom_numpy.append(get_label(row['Node'] + '_Long'))
+        x_numpy.append(row['X-Coord'])
+        y_numpy.append(row['Y-Coord'])
+        node_colour_numpy.append(row['Colour'])
+
+    source_numpy = []
+    target_numpy = []
+    value_numpy = []
+    link_colour_numpy = []
+
+    for index, row in filtered_df.iterrows():
+        source_numpy.append(row['Measure Id'])
+        target_numpy.append(row['MeasQual1'])
+        value_numpy.append(row['MeasQual2'])
+        link_colour_numpy.append(node_colour_numpy[int(row['Measure Id'])])
+
+    fig = go.Figure(data=[go.Sankey(
+        # arrangement
+        # valueformat
+        # valuesuffix
+        node=dict(
+            pad=15,
+            # thickness=20,
+            # line=dict(color="black", width=0.5),
+            label=label_numpy,  # label=["A1", "A2", "B1", "B2", "C1", "C2"],
+            x=x_numpy,
+            y=y_numpy,
+            customdata=custom_numpy,
+            hovertemplate='Node %{customdata} has total value %{value}',
+            color=node_colour_numpy
+        ),
+        link=dict(
+            source=source_numpy,  # source=[0, 1, 0, 2, 3, 3],  # indices correspond to labels, eg A1, A2, A2, B1, ...
+            target=target_numpy,  # target=[2, 3, 3, 4, 4, 5],
+            value=value_numpy,  # value=[8, 4, 2, 8, 4, 2]
+            # customdata
+            hovertemplate='Link from node %{source.customdata}<br />' +
+                          'to node %{target.customdata}<br />' +
+                          'has value %{value}',
+            color=link_colour_numpy
+            # label
+        )
+    )])
+
+    fig.update_layout(
+        # hovermode
+        # plot_bgcolor
+        # paper_bgcolor
+        title_text=title)  # ,
+    # font=dict(size=19, color='white'),
+    # font_size=10)
+
+    return dcc.Graph(
+        id='graph-display',
+        className='fill-container',
+        responsive=True,
+        config=dict(locale=LANGUAGE),
+        figure=fig)
+
+
 # update graph internal - can be called from callbacks or programatically
 def __update_graph(df_name, graph_options, graph_type, graph_title, num_periods,
                    period_type,
@@ -779,6 +887,12 @@ def __update_graph(df_name, graph_options, graph_type, graph_title, num_periods,
         return get_table_figure(graph_options, filtered_df, changed_index, hierarchy_specific_dropdown,
                                 hierarchy_level_dropdown,
                                 list_of_names, hierarchy_toggle, hierarchy_graph_children, graph_title)
+
+    # sankey creation
+    elif graph_type == 'Sankey':
+        return get_sankey_figure(graph_options, filtered_df, hierarchy_specific_dropdown, hierarchy_level_dropdown,
+                                 list_of_names, hierarchy_toggle, hierarchy_graph_children, graph_title, df_name)
+
     # catch all
     else:
         return None

@@ -19,7 +19,7 @@ from urllib.parse import parse_qsl
 # Internal Packages
 from apps.OPG001.layouts import get_line_graph_menu, get_bar_graph_menu, get_scatter_graph_menu, get_table_graph_menu, \
     get_tile_layout, change_index, get_box_plot_menu, get_default_tab_content, get_layout_dashboard, get_layout_graph,\
-    get_data_menu
+    get_data_menu, get_sankey_menu
 from apps.OPG001.app import app
 from apps.OPG001.data import VIEW_CONTENT_HIDE, VIEW_CONTENT_SHOW, CUSTOMIZE_CONTENT_HIDE, CUSTOMIZE_CONTENT_SHOW, \
     DATA_CONTENT_HIDE, DATA_CONTENT_SHOW, get_label, LAYOUT_CONTENT_SHOW, LAYOUT_CONTENT_HIDE, X_AXIS_OPTIONS,\
@@ -459,6 +459,9 @@ for x in range(4):
             menu = get_box_plot_menu(tile=tile, axis_measure=LOADED_DFS[df_name].MEASURE_TYPE_OPTIONS[0],
                                      graphed_variables=LOADED_DFS[df_name].DATA_OPTIONS[0],
                                      graph_orientation='Horizontal', df_name=df_name, show_data_points=[])
+
+        # elif selected_graph_type == 'Sankey':
+        #     menu = get_sankey_menu(tile=tile)
 
         else:
             raise PreventUpdate

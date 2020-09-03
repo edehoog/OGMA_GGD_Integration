@@ -9,6 +9,7 @@ contains arbitrary constants, data constants, and data manipulation functions
 # External Packages
 import pandas as pd
 import numpy as np
+import math
 from treelib import Tree
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
@@ -48,7 +49,7 @@ from dateutil.relativedelta import relativedelta
 
 # ***********************************************ARBITRARY CONSTANTS*************************************************
 
-GRAPH_OPTIONS = ['Line', 'Bar', 'Scatter', 'Box Plot', 'Table']
+GRAPH_OPTIONS = ['Line', 'Bar', 'Scatter', 'Box Plot', 'Table', 'Sankey']
 
 X_AXIS_OPTIONS = ['Time']
 
@@ -95,7 +96,12 @@ DATA_CONTENT_HIDE = {'display': 'none'}
 
 class DataSet:
     def __init__(self, df_name):
-        df = pd.read_csv('apps/OPG001/test_data/{}.csv'.format(df_name))
+        df = pd.read_csv('apps/OPG001/test_data/{}.csv'.format(df_name),
+                         dtype={
+                             "Variable Name": object,
+                             "Variable Name Qualifier": object,
+                             "Variable Name Sub Qualifier": object
+                         })
 
         self.HIERARCHY_LEVELS = ['H{}'.format(i + 1) for i in range(6)]
 
@@ -128,23 +134,41 @@ class DataSet:
         self.GREGORIAN_WEEK_FRINGE_MAX = 42
         # int(df['Week of Event'][df['Year of Event'] == GREGORIAN_WEEK_MAX_YEAR].max())
 
-        self.FISCAL_MIN_YEAR = int(df['Fiscal Year of Event'].min())
-        self.FISCAL_YEAR_MAX = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Fiscal Year'].max())
-        self.FISCAL_QUARTER_MAX_YEAR = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Quarter'].max())
-        self.FISCAL_QUARTER_FRINGE_MIN = \
-            int(df['Fiscal Quarter'][df['Fiscal Year of Event'] == self.FISCAL_MIN_YEAR].min())
-        self.FISCAL_QUARTER_FRINGE_MAX = int(
-            df['Fiscal Quarter'][df['Fiscal Year of Event'] == self.FISCAL_QUARTER_MAX_YEAR].max())
-        self.FISCAL_MONTH_MAX_YEAR = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Month'].max())
-        self.FISCAL_MONTH_FRINGE_MIN = \
-            int(df['Fiscal Month of Event'][df['Fiscal Year of Event'] == self.FISCAL_MIN_YEAR].min())
-        self.FISCAL_MONTH_FRINGE_MAX = int(
-            df['Fiscal Month of Event'][df['Fiscal Year of Event'] == self.FISCAL_MONTH_MAX_YEAR].max())
-        self.FISCAL_WEEK_MAX_YEAR = 2021  # int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Week'].max())
-        self.FISCAL_WEEK_FRINGE_MIN = 37
-        # int(df['Fiscal Week of Event'][df['Fiscal Year of Event'] == FISCAL_MIN_YEAR].min())
-        self.FISCAL_WEEK_FRINGE_MAX = 8
-        # int(df['Fiscal Week of Event'][df['Fiscal Year of Event'] == FISCAL_WEEK_MAX_YEAR].max())
+        # ==============================================================================================================
+        #
+        # for now, fiscal year data may not exist, so use the calendar year data in its place
+        #
+        # ==============================================================================================================
+        if math.isnan(df['Fiscal Year of Event'].min()):
+            self.FISCAL_MIN_YEAR = self.GREGORIAN_MIN_YEAR
+            self.FISCAL_YEAR_MAX = self.GREGORIAN_YEAR_MAX
+            self.FISCAL_QUARTER_MAX_YEAR = self.GREGORIAN_QUARTER_MAX_YEAR
+            self.FISCAL_QUARTER_FRINGE_MIN = self.GREGORIAN_QUARTER_FRINGE_MIN
+            self.FISCAL_QUARTER_FRINGE_MAX = self.GREGORIAN_QUARTER_FRINGE_MAX
+            self.FISCAL_MONTH_MAX_YEAR = self.GREGORIAN_MONTH_MAX_YEAR
+            self.FISCAL_MONTH_FRINGE_MIN = self.GREGORIAN_MONTH_FRINGE_MIN
+            self.FISCAL_MONTH_FRINGE_MAX = self.GREGORIAN_MONTH_FRINGE_MAX
+            self.FISCAL_WEEK_MAX_YEAR = self.GREGORIAN_WEEK_MAX_YEAR
+            self.FISCAL_WEEK_FRINGE_MIN = self.GREGORIAN_WEEK_FRINGE_MIN
+            self.FISCAL_WEEK_FRINGE_MAX = self.GREGORIAN_WEEK_FRINGE_MAX
+        else:
+            self.FISCAL_MIN_YEAR = int(df['Fiscal Year of Event'].min())
+            self.FISCAL_YEAR_MAX = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Fiscal Year'].max())
+            self.FISCAL_QUARTER_MAX_YEAR = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Quarter'].max())
+            self.FISCAL_QUARTER_FRINGE_MIN = \
+                int(df['Fiscal Quarter'][df['Fiscal Year of Event'] == self.FISCAL_MIN_YEAR].min())
+            self.FISCAL_QUARTER_FRINGE_MAX = int(
+                df['Fiscal Quarter'][df['Fiscal Year of Event'] == self.FISCAL_QUARTER_MAX_YEAR].max())
+            self.FISCAL_MONTH_MAX_YEAR = int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Month'].max())
+            self.FISCAL_MONTH_FRINGE_MIN = \
+                int(df['Fiscal Month of Event'][df['Fiscal Year of Event'] == self.FISCAL_MIN_YEAR].min())
+            self.FISCAL_MONTH_FRINGE_MAX = int(
+                df['Fiscal Month of Event'][df['Fiscal Year of Event'] == self.FISCAL_MONTH_MAX_YEAR].max())
+            self.FISCAL_WEEK_MAX_YEAR = 2021  # int(df['Fiscal Year of Event'][df['Calendar Entry Type'] == 'Week'].max())
+            self.FISCAL_WEEK_FRINGE_MIN = 37
+            # int(df['Fiscal Week of Event'][df['Fiscal Year of Event'] == FISCAL_MIN_YEAR].min())
+            self.FISCAL_WEEK_FRINGE_MAX = 8
+            # int(df['Fiscal Week of Event'][df['Fiscal Year of Event'] == FISCAL_WEEK_MAX_YEAR].max())
 
         self.MIN_DATE_UNF = datetime.strptime(str(df.loc[df['Date of Event'].idxmin(), 'Date of Event']), '%Y%m%d')
         self.MAX_DATE_UNF = datetime.strptime(str(df.loc[df['Date of Event'].idxmax(), 'Date of Event']), '%Y%m%d')
@@ -209,12 +233,14 @@ class DataSet:
                     for this_member in members:
                         # Uses parent id to make id
                         new_node = this_member['value']
-                        new_id = '{}, {}'.format(parent_id, new_node)
+                        # new_id = '{}, {}'.format(parent_id, new_node)
+                        new_id = '{}^||^{}'.format(parent_id, new_node)
                         next_level_ids.append(new_id)
                         if i != len(hierarchy_names):
                             if i != 1:
                                 # Turns hierarchy path into list, uses that to get children
-                                hierarchy_path = new_id.split(", ")
+                                # hierarchy_path = new_id.split(", ")
+                                hierarchy_path = new_id.split("^||^")
                                 hierarchy_path.remove('root')
                                 filtered_df = self.filter_list(hierarchy_path)
                                 children = filtered_df[hierarchy_names[i]].dropna().unique()
@@ -379,19 +405,30 @@ def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_s
 
 # Filters data based on customize menu inputs
 def customize_menu_filter(dff, measure_type, variable_names):
-    filtered_df = dff[dff['Measure Type'] == measure_type]
-    if type(variable_names) is not list:
-        variable_names = [variable_names]
-    temp_df = pd.DataFrame()
-    for i in variable_names:
-        temp_df = temp_df.append(filtered_df[filtered_df['Variable Name'] == i])
-    filtered_df = temp_df
+
+    if measure_type == 'Link':
+        filtered_df = dff[dff['Measure Fcn'] == 'Link']
+    else:
+        filtered_df = dff[dff['Measure Type'] == measure_type]
+
+    if variable_names is not None:
+
+        if type(variable_names) is not list:
+            variable_names = [variable_names]
+
+        temp_df = pd.DataFrame()
+
+        for i in variable_names:
+            temp_df = temp_df.append(filtered_df[filtered_df['Variable Name'] == i])
+
+        filtered_df = temp_df
+
     return filtered_df
 
 
 # This uses pandas categories to shrink the data
 def create_categories(dff, hierarchy_columns):
-    to_category = ['Calendar Entry Type', 'Measure Type', 'OPG 001 Time Series Measures']
+    to_category = ['Calendar Entry Type', 'Measure Type', 'OPG Data Set']  # 'OPG 001 Time Series Measures']
     to_category = hierarchy_columns + to_category
     for i in to_category:
         dff[i] = pd.Categorical(dff[i])
@@ -400,7 +437,8 @@ def create_categories(dff, hierarchy_columns):
 
 def get_table_columns(dff):
     df = dff.drop(
-        ['OPG 001 Time Series Measures', 'Calendar Entry Type', 'Year of Event',
+        # ['OPG 001 Time Series Measures', 'Calendar Entry Type', 'Year of Event',
+        ['OPG Data Set', 'Calendar Entry Type', 'Year of Event',
          'Month of Event'], axis=1)
     df = df.dropna(how='all', axis=1)
     return df.columns
@@ -426,7 +464,8 @@ LANGUAGE = 'en'
 
 # *********************************************DATAFRAME OPERATIONS***************************************************
 
-DATA_SETS = ['Graphics 1 example dataset V4', 'Other DF Test (V1)']
+DATA_SETS = ['Graphics 1 example dataset V4', 'Other DF Test (V1)', 'OPG010 example V1 JG']
+# DATA_SETS = ['OPG010 SanKey Series']  # 'OPG010 Pruned',
 
 LOADED_DFS = {}
 
