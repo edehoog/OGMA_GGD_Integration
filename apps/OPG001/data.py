@@ -92,6 +92,18 @@ class DataSet:
     def __init__(self, df_name):
         df = pd.read_excel('apps/OPG001/test_data/{}'.format(df_name))
 
+        col = pd.Series(df['Variable Name'][df['Variable Name Qualifier'].isna()])
+
+        # combine variable hierarchy columns into one
+        to_append = pd.Series(
+            df['Variable Name'][df['Variable Name Qualifier'].notna()]
+            + "|"
+            + df['Variable Name Qualifier'][df['Variable Name Qualifier'].notna()])
+
+        col = col.append(to_append)
+
+        df['Variable Name'] = col
+
         # replaces all strings that are just spaces with NaN
         df.replace(to_replace=r'^\s*$', value=np.NaN, regex=True, inplace=True)
 
@@ -102,13 +114,6 @@ class DataSet:
                                 'Hierarchy One -3': 'H4',
                                 'Hierarchy One -4': 'H5',
                                 'Hierarchy One Leaf': 'H6'})
-
-        # combine variable hierarchy columns into one
-        col = pd.Series(
-            df['Variable Name'][df['Variable Name Qualifier'].notna()]
-            + "|"
-            + df['Variable Name Qualifier'][df['Variable Name Qualifier'].notna()])
-        df['Variable Name'] = col
 
         self.HIERARCHY_LEVELS = ['H{}'.format(i + 1) for i in range(6)]
         # Include only levels with content
@@ -263,7 +268,7 @@ class DataSet:
         cleaned_list.sort()
 
         for unique_var in cleaned_list:
-            options.append({'label': "  " * unique_var.count("|") + unique_var, 'value': unique_var})
+            options.append({'label': "  " * unique_var.count("|") + str(unique_var).replace('|', ', '), 'value': unique_var})
 
         self.VARIABLE_OPTIONS = options
 
