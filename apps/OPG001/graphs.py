@@ -83,12 +83,12 @@ def set_partial_periods(fig, dataframe, graph_type):
 
 
 # get subtitle for empty graph
-def get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdown,
-                             hierarchy_path, hierarchy_graph_children):
+def get_empty_graph_subtitle(hierarchy_type, hierarchy_level_dropdown, hierarchy_path,
+                             hierarchy_graph_children, variable_names):
     # if hierarchy toggle set to "Level Filter"
     if hierarchy_type == 'Level Filter':
         # if df empty because no hierarchy level selected, leave titles blank unless a title is manually set
-        if not hierarchy_level_dropdown:
+        if not hierarchy_level_dropdown or len(variable_names) == 0:
             sub_title = "No Data Specified"
         # else, hierarchy level selected but df empty because no data was found
         else:
@@ -97,10 +97,10 @@ def get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdow
     else:
         # if a specific selection has been made while "All in Dropdown" is unselected
         if hierarchy_graph_children != ['graph_children']:
-            # if a specific selection has been made then no data was found
-            if len(hierarchy_path) != 0:
+            # if a specific selection has been made and variable names are selected then no data was found
+            if len(hierarchy_path) != 0 and len(variable_names) > 0:
                 sub_title = "No Data Found"
-            # else, no specific selection was made, leave blank unless title is specified
+            # else, no specific or variable name selection was made, leave blank unless title is specified
             else:
                 sub_title = "No Data Specified"
         # a specific selection has been made while "All in Dropdown" is selected, data was not found
@@ -113,9 +113,9 @@ def get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdow
 
 # create a blank graph with an appropriate sub-title
 def get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown,
-                     hierarchy_path, hierarchy_graph_children):
-    sub_title = get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdown,
-                                         hierarchy_path, hierarchy_graph_children)
+                     hierarchy_path, hierarchy_graph_children, variable_names):
+    sub_title = get_empty_graph_subtitle(hierarchy_type, hierarchy_level_dropdown,
+                                         hierarchy_path, hierarchy_graph_children, variable_names)
     if sub_title == 'No Data Specified' and not tile_title:
         title = '<br><sub>{} </sub>'.format(get_label(sub_title))
     else:
@@ -220,7 +220,7 @@ def get_line_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level
         fig = set_partial_periods(fig, filtered_df, 'Line')
     else:
         fig = get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown,
-                               hierarchy_path, hierarchy_graph_children)
+                               hierarchy_path, hierarchy_graph_children, arg_value[2])
 
     graph = dcc.Graph(
         id='graph-display',
@@ -322,7 +322,7 @@ def get_scatter_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_le
     # else, filtered is empty, create default empty graph
     else:
         fig = get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown,
-                               hierarchy_path, hierarchy_graph_children)
+                               hierarchy_path, hierarchy_graph_children, arg_value[2])
 
     graph = dcc.Graph(
         id='graph-display',
@@ -466,7 +466,7 @@ def get_bar_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
     # else, filtered is empty, create default empty graph
     else:
         fig = get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown,
-                               hierarchy_path, hierarchy_graph_children)
+                               hierarchy_path, hierarchy_graph_children, arg_value[2])
 
     graph = dcc.Graph(
         id='graph-display',
@@ -590,7 +590,7 @@ def get_box_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level_
     # else, filtered is empty, create default empty graph
     else:
         fig = get_blank_figure(tile_title, title, hierarchy_type, hierarchy_level_dropdown,
-                               hierarchy_path, hierarchy_graph_children)
+                               hierarchy_path, hierarchy_graph_children, arg_value[1])
 
     graph = dcc.Graph(
         id='graph-display',
@@ -699,8 +699,8 @@ def get_table_figure(arg_value, dff, tile, hierarchy_specific_dropdown, hierarch
 
     # else, create a blank table placeholder with an appropriate subtitle
     else:
-        sub_title = get_empty_graph_subtitle(tile_title, hierarchy_type, hierarchy_level_dropdown,
-                                             hierarchy_path, hierarchy_graph_children)
+        sub_title = get_empty_graph_subtitle(hierarchy_type, hierarchy_level_dropdown,
+                                             hierarchy_path, hierarchy_graph_children, ['filler'])
         if sub_title == 'No Data Specified' and not tile_title:
             title = " "
         table = html.Div([

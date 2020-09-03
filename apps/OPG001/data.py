@@ -103,6 +103,13 @@ class DataSet:
                                 'Hierarchy One -4': 'H5',
                                 'Hierarchy One Leaf': 'H6'})
 
+        # combine variable hierarchy columns into one
+        col = pd.Series(
+            df['Variable Name'][df['Variable Name Qualifier'].notna()]
+            + "|"
+            + df['Variable Name Qualifier'][df['Variable Name Qualifier'].notna()])
+        df['Variable Name'] = col
+
         self.HIERARCHY_LEVELS = ['H{}'.format(i + 1) for i in range(6)]
         # Include only levels with content
         # for j in range(6):
@@ -114,7 +121,7 @@ class DataSet:
         # dataframe_table.Link = list(map(lambda x: '[Link]({})'.format(x), dataframe_table.Link))
 
         # list of variable column names
-        self.VARIABLE_LEVELS = ['Variable Name', 'Variable Name Qualifier', 'Variable Name Sub Qualifier']
+        self.VARIABLE_LEVEL = 'Variable Name'
 
         # list of column names
         self.COLUMN_NAMES = df.columns.values
@@ -249,20 +256,15 @@ class DataSet:
 
     def get_visual_hierarchy(self):
 
-        self.VARIABLE_TREE = self.generate_tree(len(LOADED_DFS[i].VARIABLE_LEVELS), 8, LOADED_DFS[i].VARIABLE_LEVELS)
         options = []
-        tree = self.VARIABLE_TREE
-        head = tree.get_node("root").data
 
-        def _get_visual_hierarchy(node_list):
-            if len(node_list) > 0:
-                level = tree.depth(node_list[0]['value']) - 1
-                for node in node_list:
-                    node['label'] = "     " * level + node['label']
-                    options.append(node)
-                    _get_visual_hierarchy(tree.get_node(node['value']).data)
+        unique_vars = self.DF[self.VARIABLE_LEVEL].unique()
+        cleaned_list = [x for x in unique_vars if str(x) != 'nan']
+        cleaned_list.sort()
 
-        _get_visual_hierarchy(head)
+        for unique_var in cleaned_list:
+            options.append({'label': "  " * unique_var.count("|") + unique_var, 'value': unique_var})
+
         self.VARIABLE_OPTIONS = options
 
 
@@ -428,30 +430,9 @@ def customize_menu_filter(dff, df_name, measure_type, variable_names):
     # for each selection, add the rows defined by the selection
     for variable_name in variable_names:
 
-        variable_name = variable_name.split(', ')
-        variable_name.pop(0)
-
         # Filters based on rows that match the variable name path
         aggregate_df = aggregate_df.append(
-              filtered_df[
-
-                (filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[0]] == variable_name[0]
-                 if 1 <= len(variable_name) else
-                 filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[0]].isnull())
-
-                &
-
-                (filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[1]] == variable_name[1]
-                 if 2 <= len(variable_name) else
-                 filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[1]].isnull())
-
-                &
-
-                (filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[2]] == variable_name[2]
-                 if 3 <= len(variable_name) else
-                 filtered_df[LOADED_DFS[df_name].VARIABLE_LEVELS[2]].isnull())
-
-            ])
+              filtered_df[filtered_df[LOADED_DFS[df_name].VARIABLE_LEVEL] == variable_name])
 
     return aggregate_df
 
