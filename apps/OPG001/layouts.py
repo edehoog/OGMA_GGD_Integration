@@ -602,12 +602,11 @@ def get_tile(tile, tile_keys=None):
             html.Div(
                 tile_keys['Customize Content'] if tile_keys else get_customize_content(
                     tile=tile, graph_type='Line', graph_menu=get_line_graph_menu(
-                        # tile, X_AXIS_OPTIONS[0],
-                        # [LOADED_DFS[DATA_SETS[0]].VARIABLE_OPTIONS[0]['value']],
-                        # LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0], DATA_SETS[0])),
+                        tile, X_AXIS_OPTIONS[0], [LOADED_DFS[DATA_SETS[0]].VARIABLE_OPTIONS[0]['value']],
+                        LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0], DATA_SETS[0])),
                         # for now, since options may not exist in the data, just pass in blanks
                         # this will be changed later to be more robust
-                        tile, '', '', '', DATA_SETS[0])),
+                        # tile, '', '', '', DATA_SETS[0])),
                 style=CUSTOMIZE_CONTENT_HIDE,
                 id={'type': 'tile-customize-content', 'index': tile},
                 className='customize-content'),

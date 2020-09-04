@@ -305,8 +305,8 @@ def _update_tab_title(title, active_tab, list_of_children):
     if title == '':
         list_of_children[active_tab] = get_label('Tab')
     else:
-        if len(title) > 8:
-            title = title[:6] + '...'
+        if len(title) > 5:
+            title = title[:3] + '...'
         list_of_children[active_tab] = title
     return list_of_children
 
