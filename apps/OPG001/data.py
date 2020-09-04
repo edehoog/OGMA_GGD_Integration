@@ -190,19 +190,18 @@ class DataSet:
         self.DF = df
 
         self.TREE = None
-        self.VARIABLE_TREE = None
         self.VARIABLE_OPTIONS = None
 
     # Helper function for the tree generator
-    def filter_list(self, hierarchy_path, levels):
+    def filter_list(self, hierarchy_path):
         # Filters out all rows that don't include path member at specific level
         filtered_df = self.DF
         for i in range(len(hierarchy_path)):
-            filtered_df = filtered_df[filtered_df[levels[i]] == hierarchy_path[i]]
+            filtered_df = filtered_df[filtered_df[self.HIERARCHY_LEVELS[i]] == hierarchy_path[i]]
         return filtered_df
 
     # Takes in a dataframe with the hierarchy structure and returns a tree
-    def generate_tree(self, hierarchy_levels_tree, first_col_index, levels):
+    def generate_tree(self, hierarchy_levels_tree, first_col_index):
         # Holds the headers of each of the hierarchy levels
         hierarchy_names = list(self.DF)[first_col_index:(hierarchy_levels_tree + first_col_index)]
 
@@ -235,7 +234,7 @@ class DataSet:
                                 # Turns hierarchy path into list, uses that to get children
                                 hierarchy_path = new_id.split(", ")
                                 hierarchy_path.remove('root')
-                                filtered_df = self.filter_list(hierarchy_path, levels)
+                                filtered_df = self.filter_list(hierarchy_path)
                                 children = filtered_df[hierarchy_names[i]].dropna().unique()
                             else:
                                 # For the first level no filtering is required
@@ -258,9 +257,7 @@ class DataSet:
             x.data = options
         return generated_tree
 
-
     def get_visual_hierarchy(self):
-
         options = []
 
         unique_vars = self.DF[self.VARIABLE_LEVEL].unique()
@@ -268,7 +265,8 @@ class DataSet:
         cleaned_list.sort()
 
         for unique_var in cleaned_list:
-            options.append({'label': "  " * unique_var.count("|") + str(unique_var).replace('|', ', '), 'value': unique_var})
+            options.append(
+                {'label': "  " * unique_var.count("|") + str(unique_var).replace('|', ', '), 'value': unique_var})
 
         self.VARIABLE_OPTIONS = options
 
@@ -278,7 +276,6 @@ class DataSet:
 def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_secondary, start_year,
                 timeframe, fiscal_toggle, num_periods, period_type, hierarchy_toggle, hierarchy_level_dropdown,
                 hierarchy_graph_children, df_name):
-
     # NOTE: This assumes hierarchy path is a list of all previously selected levels
 
     if hierarchy_toggle == 'Level Filter' or (
@@ -422,7 +419,6 @@ def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_s
 
 # Filters data based on customize menu inputs
 def customize_menu_filter(dff, df_name, measure_type, variable_names):
-
     # filter based on measure type
     filtered_df = dff[dff['Measure Type'] == measure_type]
 
@@ -434,10 +430,9 @@ def customize_menu_filter(dff, df_name, measure_type, variable_names):
 
     # for each selection, add the rows defined by the selection
     for variable_name in variable_names:
-
         # Filters based on rows that match the variable name path
         aggregate_df = aggregate_df.append(
-              filtered_df[filtered_df[LOADED_DFS[df_name].VARIABLE_LEVEL] == variable_name])
+            filtered_df[filtered_df[LOADED_DFS[df_name].VARIABLE_LEVEL] == variable_name])
 
     return aggregate_df
 
@@ -487,6 +482,7 @@ for i in DATA_SETS:
     # Load data frame and extract data
     LOADED_DFS[i] = DataSet(i)
     # Build hierarchy tree
-    LOADED_DFS[i].TREE = LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS), 2, LOADED_DFS[i].HIERARCHY_LEVELS)
+    LOADED_DFS[i].TREE = LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS), 2)
+    print(LOADED_DFS[i].TREE)
     # Build variable tree
     LOADED_DFS[i].get_visual_hierarchy()
