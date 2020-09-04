@@ -137,8 +137,6 @@ def get_line_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level
 
     # Specialty filtering
     filtered_df = customize_menu_filter(dff, df_name, arg_value[1], arg_value[2])
-    print('line')
-    print(filtered_df)
 
     # if hierarchy type is "Level Filter", or "Specific Item" while "Graph all in Dropdown" is selected
     if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
@@ -242,12 +240,8 @@ def get_scatter_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_le
     # arg_value[1] = measure type selector
     # arg_value[2] = variable names selector
 
-    print('scatter 0')
-    print(dff)
     # Specialty filtering
     filtered_df = customize_menu_filter(dff, df_name, arg_value[1], arg_value[2])
-    print('scatter')
-    print(filtered_df)
 
     # if hierarchy type is "Level Filter", or "Specific Item" while "Graph all in Dropdown" is selected
     if hierarchy_type == 'Level Filter' or (hierarchy_type == 'Specific Item' and
