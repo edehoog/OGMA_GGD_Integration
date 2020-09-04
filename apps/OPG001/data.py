@@ -253,7 +253,7 @@ class DataSet:
                                 parent=parent_id)
             all_level_ids.append(next_level_ids)
         for x in generated_tree.all_nodes_itr():
-            options = [{'label': i.tag, 'value': i.identifier} for i in generated_tree.children(x.identifier)]
+            options = [{'label': i.tag, 'value': i.tag} for i in generated_tree.children(x.identifier)]
             x.data = options
         return generated_tree
 
