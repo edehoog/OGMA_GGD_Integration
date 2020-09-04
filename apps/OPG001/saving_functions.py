@@ -11,10 +11,14 @@ import os
 import json
 import pyodbc
 from flask import session
+from dash.exceptions import PreventUpdate
 
 # Internal Packages
 import config
 from server import get_conn
+from apps.OPG001.layouts import get_line_graph_menu, get_bar_graph_menu, get_scatter_graph_menu, get_table_graph_menu,\
+    get_box_plot_menu
+from apps.OPG001.data import saved_layouts, saved_dashboards
 
 # Contents:
 #   SAVING FUNCTIONS
@@ -28,13 +32,6 @@ from server import get_conn
 #       - save_dashboard_to_file()
 #       - delete_layout()
 #       - delete_dashboard()
-
-
-# dict to save all of the saved graphs
-saved_layouts = {}
-
-# dict to save all of the saved dashboards
-saved_dashboards = {}
 
 
 # maps the name of the graph to the attributes you want to store
@@ -55,40 +52,6 @@ def save_dashboard_state(name, attributes):
     """
     if attributes:
         saved_dashboards[name] = attributes
-
-
-# maps the tile with its attributes
-def get_dashboard_attributes(elements_to_save):
-    """
-    :param elements_to_save: list storing all of the meta data for each tile in the dashboard
-    :return: returns a dictionary with the meta data for each tile in the dashboard
-    """
-    if len(elements_to_save) == 1:
-        attributes = {'tile-0': elements_to_save[0],
-                      'tile-1': None,
-                      'tile-2': None,
-                      'tile-3': None}
-
-    elif len(elements_to_save) == 2:
-        attributes = {'tile-0': elements_to_save[0],
-                      'tile-1': elements_to_save[1],
-                      'tile-2': None,
-                      'tile-3': None}
-
-    elif len(elements_to_save) == 3:
-        attributes = {'tile-0': elements_to_save[0],
-                      'tile-1': elements_to_save[1],
-                      'tile-2': elements_to_save[2],
-                      'tile-3': None}
-
-    else:
-        attributes = {'tile-0': elements_to_save[0],
-                      'tile-1': elements_to_save[1],
-                      'tile-2': elements_to_save[2],
-                      'tile-3': elements_to_save[3]
-                      }
-
-    return attributes
 
 
 # loads the saved graphs into a dictionary
@@ -208,3 +171,31 @@ def delete_dashboard(key, dashboards):
             j = json.dumps(saved_dashboards_temp, sort_keys=True)
             file.write(j)
             file.close()
+
+
+def load_graph_menu(graph_type, tile, df_name, args_list):
+    if graph_type == 'Line' or graph_type == 'Scatter' or graph_type == 'Bar':
+        x = args_list[0]
+        measure_type = args_list[1]
+        y = args_list[2]
+        if graph_type == 'Line':
+            graph_menu = get_line_graph_menu(tile=tile, x=x, y=y, measure_type=measure_type, df_name=df_name)
+        elif graph_type == 'Scatter':
+            graph_menu = get_scatter_graph_menu(tile=tile, x=x, y=y, measure_type=measure_type, df_name=df_name)
+        else:
+            graph_menu = get_bar_graph_menu(tile=tile, x=x, y=y, measure_type=measure_type, df_name=df_name)
+    elif graph_type == 'Table':
+        number_of_columns = args_list[1]
+        graph_menu = get_table_graph_menu(tile=tile, number_of_columns=number_of_columns)
+    elif graph_type == 'Box Plot':
+        axis_measure = args_list[0]
+        graphed_variables = args_list[1]
+        graph_orientation = args_list[2]
+        show_data_points = args_list[3]
+        graph_menu = get_box_plot_menu(tile=tile, axis_measure=axis_measure,
+                                       graphed_variables=graphed_variables, graph_orientation=graph_orientation,
+                                       df_name=df_name, show_data_points=show_data_points)
+    else:
+        raise PreventUpdate
+
+    return graph_menu

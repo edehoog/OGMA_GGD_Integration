@@ -19,11 +19,11 @@ import config
 from server import get_conn
 from apps.OPG001.app import app
 from apps.OPG001.data import GRAPH_OPTIONS, CLR, DATA_CONTENT_HIDE, VIEW_CONTENT_SHOW, BAR_X_AXIS_OPTIONS, \
-    CUSTOMIZE_CONTENT_HIDE, X_AXIS_OPTIONS, get_label, LANGUAGE, LAYOUT_CONTENT_HIDE, LOADED_DFS, DATA_SETS
+    CUSTOMIZE_CONTENT_HIDE, X_AXIS_OPTIONS, get_label, LANGUAGE, LAYOUT_CONTENT_HIDE, LOADED_DFS, DATA_SETS, \
+    saved_layouts, saved_dashboards
 from apps.OPG001.hierarchy_filter import get_hierarchy_layout
 from apps.OPG001.datepicker import get_date_picker
 from apps.OPG001.graphs import __update_graph
-from apps.OPG001.saving_functions import saved_layouts, saved_dashboards
 
 
 # Contents:
@@ -49,6 +49,7 @@ from apps.OPG001.saving_functions import saved_layouts, saved_dashboards
 #       - get_bar_graph_menu()
 #       - get_scatter_graph_menu()
 #       - get_table_graph_menu()
+#       - get_sankey_menu()
 
 
 # ********************************************HELPER FUNCTION(S)******************************************************
@@ -137,32 +138,48 @@ def get_data_set_picker(tile, df_name):
 
 
 # get DATA side-menu
-def get_data_menu(tile, df_name, mode='Default', hierarchy_toggle='Level Filter', level_value=None,
-                  hierarchy_button_path=None, graph_all_toggle=None, fiscal_toggle='Gregorian', input_method='all-time',
+def get_data_menu(tile, df_name=DATA_SETS[0], mode='Default', hierarchy_toggle='Level Filter', level_value=None,
+                  nid_path="root", graph_all_toggle=None, fiscal_toggle='Gregorian', input_method='all-time',
                   num_periods='5', period_type='last-years'):
+    content = [
+        html.A(
+            className='boxclose',
+            style={'position': 'relative', 'left': '3px'},
+            id={'type': 'data-menu-close', 'index': tile}),
+        html.Div(get_data_set_picker(tile, df_name)),
+        html.Div(get_hierarchy_layout(tile, df_name, hierarchy_toggle, level_value, graph_all_toggle, nid_path)),
+        html.Div(get_date_picker(tile, df_name, fiscal_toggle, input_method, num_periods, period_type))]
 
-    tile_loading_wrapper = [
-            html.A(
-                className='boxclose',
-                style={'position': 'relative', 'left': '3px'},
-                id={'type': 'data-menu-close', 'index': tile}),
-            html.Div(get_data_set_picker(tile, df_name)),
-            html.Div(get_hierarchy_layout(tile, df_name, hierarchy_toggle, level_value, hierarchy_button_path,
-                     graph_all_toggle)),
-            html.Div(get_date_picker(tile, df_name, fiscal_toggle, input_method, num_periods, period_type))]
+    dashboard_loading_wrapper = html.Div(
+        content,
+        id={'type': 'data-menu-tile-loading', 'index': tile})
 
     if mode == 'Default':
         return html.Div(
-                tile_loading_wrapper,
-                id={'type': 'data-tile-inner', 'index': tile},
-                style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px',
-                       'padding': '0'})
+            dashboard_loading_wrapper,
+            id={'type': 'data-menu-dashboard-loading', 'index': tile},
+            style={'width': '260px', 'height': '100%', 'margin-left': '20px', 'margin-right': '20px',
+                   'padding': '0'})
 
     elif mode == 'tile-loading':
-        return tile_loading_wrapper
+        return content
+
+    elif mode == 'dashboard-loading':
+        return dashboard_loading_wrapper
 
 
 # ****************************************************TAB LAYOUT******************************************************
+
+# get div body
+def get_div_body(num_tiles=1, input_tiles=None, tile_keys=None):
+    return [
+        # body div
+        html.Div(
+            get_tile_layout(num_tiles, input_tiles, tile_keys),
+            id='div-body',
+            style={'overflow-x': 'hidden', 'overflow-y': 'hidden'},
+            className='graph-container')]
+
 
 # default tab layout
 def get_default_tab_content():
@@ -173,19 +190,14 @@ def get_default_tab_content():
             style={'display': 'none'},
             **{'data-num-tiles': 1}),
         # data side menu divs
-        html.Div(get_data_menu(0, DATA_SETS[0]), id={'type': 'data-tile', 'index': 0}, style=DATA_CONTENT_HIDE),
-        html.Div(get_data_menu(1, DATA_SETS[0]), id={'type': 'data-tile', 'index': 1}, style=DATA_CONTENT_HIDE),
-        html.Div(get_data_menu(2, DATA_SETS[0]), id={'type': 'data-tile', 'index': 2}, style=DATA_CONTENT_HIDE),
-        html.Div(get_data_menu(3, DATA_SETS[0]), id={'type': 'data-tile', 'index': 3}, style=DATA_CONTENT_HIDE),
-        html.Div(get_data_menu(4, DATA_SETS[0]), id={'type': 'data-tile', 'index': 4}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(0), id={'type': 'data-tile', 'index': 0}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(1), id={'type': 'data-tile', 'index': 1}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(2), id={'type': 'data-tile', 'index': 2}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(3), id={'type': 'data-tile', 'index': 3}, style=DATA_CONTENT_HIDE),
+        html.Div(get_data_menu(4), id={'type': 'data-tile', 'index': 4}, style=DATA_CONTENT_HIDE),
         # div wrapper for body content
-        html.Div([
-            # body div
-            html.Div(
-                get_tile_layout(1, []),
-                id='div-body',
-                style={'overflow-x': 'hidden', 'overflow-y': 'hidden'},
-                className='graph-container')],
+        html.Div(
+            get_div_body(),
             id='div-body-wrapper',
             className='flex-div-body-wrapper')]
 
@@ -200,7 +212,6 @@ def get_layout():
 
 
 def get_layout_graph(report_name):
-
     if config.CONNECTION_STRING is None:
         return PreventUpdate
 
@@ -238,19 +249,19 @@ def get_layout_graph(report_name):
                            j['Args List'],
                            j['Graph Type'],
                            graph_title,
-                           j['Time period'],
+                           j['Num Periods'],
                            j['Period Type'],
                            j['Hierarchy Toggle'],
-                           j['Hierarchy Level Value'],
+                           j['Level Value'],
                            [],  # hierarchy_graph_children,
                            [],  # state_of_display,
                            None,  # secondary_type,
-                           j['Input Method'],
+                           j['Timeframe'],
                            j['Fiscal Toggle'],
                            j['Start Year'],
                            j['End Year'],
-                           j['Secondary Start'],
-                           j['Secondary End'])
+                           j['Start Secondary'],
+                           j['End Secondary'])
 
     if graph is None:
         raise PreventUpdate
@@ -299,18 +310,72 @@ def get_layout_dashboard():
                         disabled=False)
                 ], style={'display': 'inline-block'},
                     id='button-new-wrapper'),
-                html.Div(id='save-message-dashboard',
-                         style={'display': 'inline-block', 'padding-left': '25px', 'float': 'right'}),
-                html.Div(id='delete-dashboard-div',
-                         children=[
-                             dcc.Dropdown(id='delete-dashboard',
-                                          options=[{'label': key, 'value': key} for key in saved_dashboards],
-                                          clearable=False,
-                                          style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box',
-                                                 'height': '35px'},
-                                          value='',
-                                          placeholder=get_label('Delete a dashboard layout...'))
-                         ], style={'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right'}),
+                html.Button(
+                    "Reset",
+                    className='master-nav',
+                    id='dashboard-reset',
+                    style={'width': 'auto'}),
+                html.Div(
+                    html.Div([
+                        html.I(
+                            html.Span(
+                                get_label("Reset dashboard - all unsaved changes will be lost"),
+                                className='save-symbols-tooltip'),
+                            id='confirm-dashboard-reset',
+                            className='fa fa-undo',
+                            style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
+                                   'margin-right': '10px', 'margin-left': '7px', 'vertical-align': 'top'}),
+                        html.Span([
+                            html.I(
+                                [],
+                                className='fa fa-undo',
+                                style={'position': 'absolute', 'left': '0', 'width': '15px'}),
+                            html.I(
+                                [],
+                                className='fa fa-ban fa-2x',
+                                style={'position': 'absolute', 'top': '50%', 'margin-left': '-13px', 'width': '26px',
+                                       'margin-top': '-15px', 'color': CLR['background1']}),
+                            html.Span(
+                                get_label("Cancel reset attempt"),
+                                className='save-symbols-tooltip')],
+                            className='save-overwrite-symbols',
+                            style={'padding': '7px 0', 'width': '15px', 'height': '15px', 'position': 'relative',
+                                   'margin-left': '10px', 'margin-right': '14px', 'display': 'inline-block',
+                                   'vertical-align': 'top'})],
+                        id='dashboard-reset-symbols',
+                        style={'width': '71px', 'border': '1px solid {}'.format(CLR['lightgray']), 'margin': '2px 0',
+                               'border-radius': '6px', 'display': 'none'}),
+                    style={'display': 'inline-block', 'height': '35px', 'margin-left': '20px', 'text-align': 'center',
+                           'position': 'relative', 'vertical-align': 'top'}),
+                html.Button(
+                    className='master-nav',
+                    n_clicks=1,
+                    children=get_label('Confirm Delete'),
+                    style={'display': 'inline-block', 'float': 'right', 'width': 'auto', 'margin-right': '20px'},
+                    id='confirm-delete-dashboard'),
+                dcc.Dropdown(
+                    id='delete-dashboard',
+                    options=[{'label': key, 'value': key} for key in saved_dashboards],
+                    clearable=False,
+                    style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box', 'height': '35px',
+                           'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right',
+                           'border-radius': '0'},
+                    value='',
+                    placeholder=get_label('Delete a saved dashboard')),
+                dcc.Dropdown(
+                    id='select-dashboard-dropdown',
+                    options=[{'label': key, 'value': key} for key in saved_dashboards],
+                    clearable=False,
+                    style={'width': '250px', 'font-size': '13px', 'box-sizing': 'border-box', 'height': '35px',
+                           'display': 'inline-block', 'vertical-align': 'bottom', 'float': 'right',
+                           'border-radius': '0', 'margin-left': '20px'},
+                    value='',
+                    placeholder=get_label('Select a saved dashboard')),
+                html.Div(
+                    [],
+                    id='dashboard-save-status-symbols',
+                    style={'float': 'right', 'display': 'inline-block', 'height': '35px',
+                           'margin-left': '20px', 'text-align': 'center'}),
                 html.Button(
                     className='master-nav',
                     n_clicks=1,
@@ -343,6 +408,26 @@ def get_layout_dashboard():
             # To hide footer: calc(100vh)
         ], style={'display': 'flex', 'flex-direction': 'column', 'height': 'calc(100vh - 15px)', 'overflow': 'hidden',
                   'border-bottom': '1px solid {}'.format(CLR['lightgray'])}),
+        # dashboard-reset-trigger is used by NEW/DELETE to trigger MANAGE DATA SIDEMENUS to reset the data menus
+        html.Div(
+            id='dashboard-reset-trigger',
+            style={'display': 'none'}),
+        # select-range-trigger is used by the load callbacks to load the select range datepicker section
+        html.Div(
+            id={'type': 'select-range-trigger', 'index': 0},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'select-range-trigger', 'index': 1},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'select-range-trigger', 'index': 2},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'select-range-trigger', 'index': 3},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'select-range-trigger', 'index': 4},
+            style={'display': 'none'}),
         # graph-menu-trigger is triggered by manage_sidemenus and triggers update_graph_menu. Represents a change in df.
         html.Div(
             id={'type': 'graph-menu-trigger', 'index': 0},
@@ -395,13 +480,43 @@ def get_layout_dashboard():
         html.Div(
             id={'type': 'reset-selected-layout', 'index': 3},
             style={'display': 'none'}),
-        # num-tile-2 and 3 temporarily store the number of tiles before they are inserted into the primary num-tiles
+        # set-dropdown-options-trigger is used to detect when to update all 'select layout' dropdown options
+        html.Div(
+            id={'type': 'set-dropdown-options-trigger', 'index': 0},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'set-dropdown-options-trigger', 'index': 1},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'set-dropdown-options-trigger', 'index': 2},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'set-dropdown-options-trigger', 'index': 3},
+            style={'display': 'none'}),
+        # set-tile-title-trigger is used by the tile load callback and dashboard save callbacks to load the tile title
+        html.Div(
+            id={'type': 'set-tile-title-trigger', 'index': 0},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'set-tile-title-trigger', 'index': 1},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'set-tile-title-trigger', 'index': 2},
+            style={'display': 'none'}),
+        html.Div(
+            id={'type': 'set-tile-title-trigger', 'index': 3},
+            style={'display': 'none'}),
+        # num-tile-2 / 3 / 4 temporarily store the number of tiles before they are inserted into the primary num-tiles
         html.Div(
             id='num-tiles-2',
             style={'display': 'none'},
             **{'data-num-tiles': 1}),
         html.Div(
             id='num-tiles-3',
+            style={'display': 'none'},
+            **{'data-num-tiles': 1}),
+        html.Div(
+            id='num-tiles-4',
             style={'display': 'none'},
             **{'data-num-tiles': 1}),
         # memory locations for tabs
@@ -434,7 +549,7 @@ def get_customize_content(tile, graph_type, graph_menu):
 
 
 # create default tile
-def get_tile(tile):
+def get_tile(tile, tile_keys=None):
     """
     :param tile: Index of the created tile.
     :return: New tile with index values matching the specified tile index.
@@ -442,14 +557,11 @@ def get_tile(tile):
     return [html.Div([
         # flex container
         html.Div([
-            html.Div(
-                id={'type': 'tile-index', 'index': tile},  # TODO: delete after swapping to using callback context
-                **{'data-tile-index': tile}),
             html.Header([
                 dcc.Input(
                     id={'type': 'tile-title', 'index': tile},
                     placeholder=get_label('Enter Graph Title'),
-                    value='',
+                    value=tile_keys['Tile Title'] if tile_keys else '',
                     className='tile-title'),
                 html.Button(
                     [get_label('View')],
@@ -462,7 +574,7 @@ def get_tile(tile):
                     id={'type': 'tile-customize', 'index': tile},
                     className='tile-nav tile-nav--customize'),
                 html.Button(
-                    [get_label('Layouts')],
+                    [get_label('Graphs')],
                     id={'type': 'tile-layouts', 'index': tile},
                     className='tile-nav tile-nav--layout'),
                 html.Button(
@@ -470,7 +582,7 @@ def get_tile(tile):
                     id={'type': 'tile-data', 'index': tile},
                     className='tile-nav tile-nav--data'),
                 html.I(
-                    className='fa fa-link',
+                    className=tile_keys['Link'] if tile_keys else 'fa fa-link',
                     id={'type': 'tile-link', 'index': tile},
                     style={'position': 'relative'})],
                 style={'margin-right': '25px'}),
@@ -488,28 +600,33 @@ def get_tile(tile):
                         id={'type': 'graph_display', 'index': tile},
                         className='fill-container')]),
             html.Div(
-                get_customize_content(tile=tile, graph_type='Line',
-                                      graph_menu=get_line_graph_menu(
-                                          tile, X_AXIS_OPTIONS[0],
-                                          [LOADED_DFS[DATA_SETS[0]].VARIABLE_OPTIONS[0]['value']],
-                                          LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0], DATA_SETS[0])),
+                tile_keys['Customize Content'] if tile_keys else get_customize_content(
+                    tile=tile, graph_type='Line', graph_menu=get_line_graph_menu(
+                        # tile, X_AXIS_OPTIONS[0],
+                        # [LOADED_DFS[DATA_SETS[0]].VARIABLE_OPTIONS[0]['value']],
+                        # LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0], DATA_SETS[0])),
+                        # for now, since options may not exist in the data, just pass in blanks
+                        # this will be changed later to be more robust
+                        tile, '', '', '', DATA_SETS[0])),
                 style=CUSTOMIZE_CONTENT_HIDE,
                 id={'type': 'tile-customize-content', 'index': tile},
                 className='customize-content'),
-            html.Div([
-                html.P(get_label('Save a layout'),
+            html.Div([  # TODO : style this to match customize menu and get rid of unnecessary divs
+                html.P(get_label('Save the graph'),
                        style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
-                html.Div(
-                    id={'type': 'save-div', 'index': tile},
-                    children=[
-                        html.Button(id={'type': 'save-button', 'index': tile},
-                                    n_clicks=0,
-                                    children=get_label('Save Selection'),
-                                    style={'display': 'center'}),
-                    ], style={'width': '400px'}),
-                # have this so it is always displaying a message, make sure nothing is preventing this in the callback
-                html.Div(id={'type': 'save-message', 'index': tile}),
-                html.P(get_label('Select a saved layout'),
+                html.Div([
+                    html.Button(
+                        id={'type': 'save-button', 'index': tile},
+                        n_clicks=0,
+                        children=get_label('Save Graph'),
+                        style={'display': 'inline-block'},
+                        className='tile-save-button-{}'.format(str(tile))),
+                    html.Div(
+                        [],
+                        id={'type': 'tile-save-status-symbols', 'index': tile},
+                        style={'display': 'inline-block', 'height': '38px', 'text-align': 'center',
+                               'margin-left': '20px', 'position': 'relative', 'vertical-align': 'top'})]),
+                html.P(get_label('Select a saved graph'),
                        style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
                 html.Div(
                     id={'type': 'select-layout-dropdown-div', 'index': tile},
@@ -521,7 +638,7 @@ def get_tile(tile):
                                      value='',
                                      placeholder='{}...'.format(get_label('Select')))
                     ], style={'width': '400px'}),
-                html.P(get_label('Delete a saved layout'),
+                html.P(get_label('Delete a saved graph'),
                        style={'color': CLR['text1'], 'margin-top': '10px', 'font-size': '15px'}),
                 html.Div([
                     html.Div(
@@ -541,18 +658,14 @@ def get_tile(tile):
             ], style=LAYOUT_CONTENT_HIDE, id={'type': 'tile-layouts-content', 'index': tile},
                 className='customize-content')
         ], style={'flex-direction': 'column'},
-            className='flex-container fill-container'),
-        html.Div(
-            id={'type': 'set-dropdown-options-trigger', 'index': tile},
-            style={'display': 'none'},
-        )
+            className='flex-container fill-container')
     ], className='tile-container',
         id={'type': 'tile', 'index': tile},
         style={'z-index': '{}'.replace("{}", str(tile))})]
 
 
 # arrange tiles on the page for 1-4 tiles
-def get_tile_layout(num_tiles, input_tiles):
+def get_tile_layout(num_tiles, input_tiles, tile_keys=None):
     """
     :param num_tiles: Desired number of tiles to display.
     :param input_tiles: List of children of existing tiles.
@@ -573,6 +686,8 @@ def get_tile_layout(num_tiles, input_tiles):
                     children=input_tiles[0],
                     className='tile-container',
                     id={'type': 'tile', 'index': 0}, style={'z-index': '0'})]
+        elif tile_keys:
+            tile[0] = get_tile(0, tile_keys[0])
         else:
             tile[0] = get_tile(0)
         children = [
@@ -595,6 +710,9 @@ def get_tile_layout(num_tiles, input_tiles):
                         style={'z-index': '{}'.replace("{}", str(i))})]
             for i in range(len(input_tiles), num_tiles):
                 tile[i] = get_tile(i)
+        elif tile_keys:
+            for i in range(num_tiles):
+                tile[i] = get_tile(i, tile_keys[i])
         else:
             for i in range(num_tiles):
                 tile[i] = get_tile(i)
@@ -622,6 +740,9 @@ def get_tile_layout(num_tiles, input_tiles):
                         style={'z-index': '{}'.replace("{}", str(i))})]
             for i in range(len(input_tiles), num_tiles):
                 tile[i] = get_tile(i)
+        elif tile_keys:
+            for i in range(num_tiles):
+                tile[i] = get_tile(i, tile_keys[i])
         else:
             for i in range(num_tiles):
                 tile[i] = get_tile(i)
@@ -654,6 +775,9 @@ def get_tile_layout(num_tiles, input_tiles):
                         style={'z-index': '{}'.replace("{}", str(i))})]
             for i in range(len(input_tiles), num_tiles):
                 tile[i] = get_tile(i)
+        elif tile_keys:
+            for i in range(num_tiles):
+                tile[i] = get_tile(i, tile_keys[i])
         else:
             for i in range(num_tiles):
                 tile[i] = get_tile(i)
@@ -1029,3 +1153,8 @@ def get_table_graph_menu(tile, number_of_columns):
                     ''')],
                 style={'margin-left': '15px'}),
         ], style={'font-size': '13px'})]
+
+
+# sankey menu layout
+def get_sankey_menu(tile):
+    return html.Div([])

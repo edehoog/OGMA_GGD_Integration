@@ -9,6 +9,7 @@ contains arbitrary constants, data constants, and data manipulation functions
 # External Packages
 import pandas as pd
 import numpy as np
+import math
 from treelib import Tree
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
@@ -48,7 +49,7 @@ from dateutil.relativedelta import relativedelta
 
 # ***********************************************ARBITRARY CONSTANTS*************************************************
 
-GRAPH_OPTIONS = ['Line', 'Bar', 'Scatter', 'Box Plot', 'Table']
+GRAPH_OPTIONS = ['Line', 'Bar', 'Scatter', 'Box Plot', 'Table', 'Sankey']
 
 X_AXIS_OPTIONS = ['Time']
 
@@ -67,6 +68,13 @@ CLR = {'text1': 'black',
        'sidebar-final': '#fffafa',
        'sidebar-initial': '#9B6072'}
 
+# TODO : replace with session memory
+# dict to save all of the saved graphs
+saved_layouts = {}
+
+# dict to save all of the saved dashboards
+saved_dashboards = {}
+
 # ******************************************STYLE RETURNS FOR CALLBACKS***********************************************
 
 VIEW_CONTENT_SHOW = {'min-height': '0', 'overflow': 'hidden'}
@@ -81,9 +89,7 @@ LAYOUT_CONTENT_HIDE = {'display': 'none'}
 DATA_CONTENT_SHOW = {'max-width': '300px', 'min-width': '300px', 'background-color': CLR['sidebar-final'],
                      'border-right': '1px solid {}'.format(CLR['lightgray']),
                      'flex-grow': '1', 'display': 'inline', 'overflow-y': 'auto'}
-DATA_CONTENT_HIDE = {'flex-grow': '0', 'background-color': CLR['sidebar-initial'],
-                     'border-right': '1px solid {}'.format(CLR['lightgray']),
-                     'display': 'none'}
+DATA_CONTENT_HIDE = {'display': 'none'}
 
 
 # ********************************************DATASET CLASS************************************************************
@@ -99,8 +105,7 @@ class DataSet:
             pd.Series(
                 df['Variable Name'][df['Variable Name Qualifier'].notna()]
                 + "|"
-                + df['Variable Name Qualifier'][df['Variable Name Qualifier'].notna()])
-        )
+                + df['Variable Name Qualifier'][df['Variable Name Qualifier'].notna()]))
         df['Variable Name'] = col
 
         # replaces all strings that are just spaces with NaN
@@ -115,11 +120,6 @@ class DataSet:
                                 'Hierarchy One Leaf': 'H6'})
 
         self.HIERARCHY_LEVELS = ['H{}'.format(i + 1) for i in range(6)]
-        # Include only levels with content
-        # for j in range(6):
-        #     hierarchy_level = 'H{}'.format(j + 1)
-        #     if len(df[hierarchy_level].unique()) != 1 and df[hierarchy_level].unique() is not None:
-        #         self.HIERARCHY_LEVELS.append(hierarchy_level)
 
         # If we are dealing with links in the future we must format them as follows and edit the table drawer
         # dataframe_table.Link = list(map(lambda x: '[Link]({})'.format(x), dataframe_table.Link))
@@ -226,12 +226,14 @@ class DataSet:
                     for this_member in members:
                         # Uses parent id to make id
                         new_node = this_member['value']
-                        new_id = '{}, {}'.format(parent_id, new_node)
+                        # new_id = '{}, {}'.format(parent_id, new_node)
+                        new_id = '{}^||^{}'.format(parent_id, new_node)
                         next_level_ids.append(new_id)
                         if i != len(hierarchy_names):
                             if i != 1:
                                 # Turns hierarchy path into list, uses that to get children
-                                hierarchy_path = new_id.split(", ")
+                                # hierarchy_path = new_id.split(", ")
+                                hierarchy_path = new_id.split("^||^")
                                 hierarchy_path.remove('root')
                                 filtered_df = self.filter_list(hierarchy_path)
                                 children = filtered_df[hierarchy_names[i]].dropna().unique()
@@ -421,28 +423,34 @@ def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_s
 # Filters data based on customize menu inputs
 def customize_menu_filter(dff, df_name, measure_type, variable_names):
 
-    # filter based on measure type
-    filtered_df = dff[dff['Measure Type'] == measure_type]
+    if measure_type == 'Link':
+        filtered_df = dff[dff['Measure Fcn'] == 'Link']
+    else:
+        filtered_df = dff[dff['Measure Type'] == measure_type]
 
-    # ensure variable_names is a list of variable values
-    if type(variable_names) is not list:
-        variable_names = [variable_names]
+    if variable_names is not None:
 
-    aggregate_df = pd.DataFrame()
+        # ensure variable_names is a list of variable values
+        if type(variable_names) is not list:
+            variable_names = [variable_names]
 
-    # for each selection, add the rows defined by the selection
-    for variable_name in variable_names:
+        aggregate_df = pd.DataFrame()
 
-        # Filters based on rows that match the variable name path
-        aggregate_df = aggregate_df.append(
-            filtered_df[filtered_df[LOADED_DFS[df_name].VARIABLE_LEVEL] == variable_name])
+        # for each selection, add the rows defined by the selection
+        for variable_name in variable_names:
 
-    return aggregate_df
+            # Filters based on rows that match the variable name path
+            aggregate_df = aggregate_df.append(
+                filtered_df[filtered_df[LOADED_DFS[df_name].VARIABLE_LEVEL] == variable_name])
+
+        filtered_df = aggregate_df
+
+    return filtered_df
 
 
 # This uses pandas categories to shrink the data
 def create_categories(dff, hierarchy_columns):
-    to_category = ['Calendar Entry Type', 'Measure Type', 'OPG 001 Time Series Measures']
+    to_category = ['Calendar Entry Type', 'Measure Type', 'OPG Data Set']  # 'OPG 001 Time Series Measures']
     to_category = hierarchy_columns + to_category
     for i in to_category:
         dff[i] = pd.Categorical(dff[i])
@@ -451,7 +459,8 @@ def create_categories(dff, hierarchy_columns):
 
 def get_table_columns(dff):
     df = dff.drop(
-        ['OPG 001 Time Series Measures', 'Calendar Entry Type', 'Year of Event',
+        # ['OPG 001 Time Series Measures', 'Calendar Entry Type', 'Year of Event',
+        ['OPG Data Set', 'Calendar Entry Type', 'Year of Event',
          'Month of Event'], axis=1)
     df = df.dropna(how='all', axis=1)
     return df.columns
@@ -478,6 +487,8 @@ LANGUAGE = 'en'
 # *********************************************DATAFRAME OPERATIONS***************************************************
 
 DATA_SETS = ['OPG001_2016-17_Week_v3.xlsx']  # 'OPG001_2016-17_Week_v2.xlsx'
+# DATA_SETS = ['Graphics 1 example dataset V4', 'Other DF Test (V1)', 'OPG010 example V1 JG']
+# DATA_SETS = ['OPG010 SanKey Series']  # 'OPG010 Pruned',
 
 LOADED_DFS = {}
 

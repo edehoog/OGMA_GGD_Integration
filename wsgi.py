@@ -22,4 +22,8 @@ app = DispatcherMiddleware(server, {
 })
 
 if __name__ == '__main__':
-    run_simple('127.0.0.1', 8080, app, use_debugger=config.DEBUG)
+    run_simple('127.0.0.1',
+               8080,
+               app,
+               use_debugger=config.DEBUG,
+               use_reloader=config.DEBUG)
