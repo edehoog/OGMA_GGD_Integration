@@ -269,6 +269,15 @@ def get_layout_graph(report_name):
     return html.Div([graph])
 
 
+# get the input box for the dashboard title
+def get_dashboard_title_input(title=''):
+    return dcc.Input(
+        id='dashboard-title',
+        placeholder=get_label('Enter Dashboard Title'),
+        value=title,
+        className='dashboard-title')
+
+
 # defines entire dashboard layout
 def get_layout_dashboard():
     """
@@ -382,11 +391,10 @@ def get_layout_dashboard():
                     children=get_label('Save Dashboard'),
                     style={'display': 'inline-block', 'float': 'right', 'width': 'auto'},
                     id='button-save-dashboard'),
-                dcc.Input(
-                    id='dashboard-title',
-                    placeholder=get_label('Enter Dashboard Title'),
-                    value='',
-                    className='dashboard-title'),
+                html.Div(
+                    get_dashboard_title_input(),
+                    id='dashboard-title-wrapper',
+                    style={'display': 'inline-block', 'float': 'right'})
             ], style={'border-bottom': '1px solid {}'.format(CLR['lightgray']),
                       'z-index': '99', 'width': '100%', 'top': '0',
                       'background-color': CLR['white']},
@@ -523,7 +531,7 @@ def get_layout_dashboard():
         dcc.Store(
             id='tab-storage',
             storage_type='memory',
-            data=[get_default_tab_content()])
+            data=[{'content': get_default_tab_content(), 'title': ''}])
     ], style={'background-color': CLR['lightpink']})
 
 
@@ -602,12 +610,11 @@ def get_tile(tile, tile_keys=None):
             html.Div(
                 tile_keys['Customize Content'] if tile_keys else get_customize_content(
                     tile=tile, graph_type='Line', graph_menu=get_line_graph_menu(
-                        # tile, X_AXIS_OPTIONS[0],
-                        # [LOADED_DFS[DATA_SETS[0]].VARIABLE_OPTIONS[0]['value']],
-                        # LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0], DATA_SETS[0])),
+                        tile, X_AXIS_OPTIONS[0], [LOADED_DFS[DATA_SETS[0]].VARIABLE_OPTIONS[0]['value']],
+                        LOADED_DFS[DATA_SETS[0]].MEASURE_TYPE_OPTIONS[0], DATA_SETS[0])),
                         # for now, since options may not exist in the data, just pass in blanks
                         # this will be changed later to be more robust
-                        tile, '', '', '', DATA_SETS[0])),
+                        # tile, '', '', '', DATA_SETS[0])),
                 style=CUSTOMIZE_CONTENT_HIDE,
                 id={'type': 'tile-customize-content', 'index': tile},
                 className='customize-content'),
@@ -872,7 +879,6 @@ def get_line_graph_menu(tile, x, y, measure_type, df_name):
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
                         options=LOADED_DFS[df_name].VARIABLE_OPTIONS,
                         value=y,
-                        className='y-axis-options',
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
@@ -941,7 +947,6 @@ def get_bar_graph_menu(tile, x, y, measure_type, df_name):
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
                         options=LOADED_DFS[df_name].VARIABLE_OPTIONS,
                         value=y,
-                        className='y-axis-options',
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
@@ -1010,7 +1015,6 @@ def get_scatter_graph_menu(tile, x, y, measure_type, df_name):
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
                         options=LOADED_DFS[df_name].VARIABLE_OPTIONS,
                         value=y,
-                        className='y-axis-options',
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
@@ -1057,7 +1061,6 @@ def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation, 
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 1},
                         options=LOADED_DFS[df_name].VARIABLE_OPTIONS,
                         value=graphed_variables,
-                        className='y-axis-options',
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],

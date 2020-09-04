@@ -197,7 +197,7 @@ for y in range(0, 4):
 
         nid_path = "root"
         for button in state_of_display:
-            nid_path += ', {}'.format(button['props']['children'])
+            nid_path += '^||^{}'.format(button['props']['children'])
 
         delete_dropdown_val = no_update
         update_options_trigger = no_update
@@ -588,7 +588,7 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs,
 
                 master_nid_path = "root"
                 for button in button_paths[4]:
-                    master_nid_path += ', {}'.format(button['props']['children'])
+                    master_nid_path += '^||^{}'.format(button['props']['children'])
 
                 master_data = {
                     'Fiscal Toggle': fiscal_toggles[4],
@@ -627,7 +627,7 @@ def save_dashboard(save_clicks, delete_clicks, dashboard_overwrite_inputs,
 
                 nid_path = "root"
                 for button in button_paths[i]:
-                    nid_path += ', {}'.format(button['props']['children'])
+                    nid_path += '^||^{}'.format(button['props']['children'])
 
                 # ---------- save dashboard reference to tile ----------
 

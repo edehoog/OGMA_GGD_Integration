@@ -48,7 +48,7 @@ def generate_history_button(name, index, tile):
 
 # get hierarchy layout
 def get_hierarchy_layout(tile, df_name, hierarchy_toggle, level_value, graph_all_toggle, nid_path):
-    hierarchy_nid_list = nid_path.split(", ")
+    hierarchy_nid_list = nid_path.split("^||^")
     hierarchy_button_path = []
     for nid in hierarchy_nid_list:
         if nid == "root":

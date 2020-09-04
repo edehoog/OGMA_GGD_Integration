@@ -96,7 +96,12 @@ DATA_CONTENT_HIDE = {'display': 'none'}
 
 class DataSet:
     def __init__(self, df_name):
-        df = pd.read_excel('apps/OPG001/test_data/{}'.format(df_name))
+        df = pd.read_excel('apps/OPG001/test_data/{}'.format(df_name),
+                           dtype={
+                               "Variable Name": object,
+                               "Variable Name Qualifier": object,
+                               "Variable Name Sub Qualifier": object
+                           })
 
         # add all variable names without qualifiers to col
         col = pd.Series(df['Variable Name'][df['Variable Name Qualifier'].isna()])
@@ -338,10 +343,9 @@ def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_s
             start_secondary = LOADED_DFS[df_name].GREGORIAN_MONTH_FRINGE_MIN
             end_secondary = LOADED_DFS[df_name].GREGORIAN_MONTH_FRINGE_MAX + 1
 
-    num_periods = int(num_periods)
-
     # account for special timeframe case 'to-current'
     if timeframe == 'to-current':
+        num_periods = int(num_periods)
         end_date = datetime.today()
         if period_type == 'last-years':
             if num_periods > int(end_date.year) - start_year:

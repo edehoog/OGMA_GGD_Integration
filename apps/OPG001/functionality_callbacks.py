@@ -186,9 +186,9 @@ for x in range(5):
                 state_of_display = []
             nid_path = "root"
             for x in state_of_display:
-                nid_path += (', {}'.format(x['props']['children']))
+                nid_path += ('^||^{}'.format(x['props']['children']))
             if dropdown_value:
-                nid_path += (', {}'.format(dropdown_value))
+                nid_path += ('^||^{}'.format(dropdown_value))
             return nid_path
 
         changed_index = None
@@ -629,7 +629,7 @@ for x in range(4):
             # If at a leaf node then display it's parents data
             nid_path = "root"
             for x in list_of_names:
-                nid_path += (', {}'.format(x))
+                nid_path += ('^||^{}'.format(x))
             # tree navigation logic
             if not LOADED_DFS[df_name].TREE.get_node(nid_path).data:
                 list_of_names = list_of_names[0:-1]
