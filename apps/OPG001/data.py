@@ -450,7 +450,7 @@ def customize_menu_filter(dff, df_name, measure_type, variable_names):
 
 # This uses pandas categories to shrink the data
 def create_categories(dff, hierarchy_columns):
-    to_category = ['Calendar Entry Type', 'Measure Type', 'OPG Data Set']  # 'OPG 001 Time Series Measures']
+    to_category = ['Calendar Entry Type', 'Measure Type', 'OPG 001 Time Series Measures']  # 'OPG Data Set']
     to_category = hierarchy_columns + to_category
     for i in to_category:
         dff[i] = pd.Categorical(dff[i])
