@@ -192,12 +192,7 @@ def get_line_figure(arg_value, dff, hierarchy_specific_dropdown, hierarchy_level
         else:
             color = 'Variable Name'
             line_group = None
-            # ---------------------------------------------
-            legend_text_variable = get_label('Variable Names')
-            if '|' in legend_text_variable:
-                legend_text_variable = legend_text_variable.replace('|', ', ')
-            legend_title_text = legend_text_variable
-            # ---------------------------------------------
+            legend_title_text = get_label('Variable Names')
 
         hover_data = [get_label('Variable Name'), get_label('Partial Period')]
 
