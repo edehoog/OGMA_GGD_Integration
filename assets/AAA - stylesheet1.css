@@ -390,9 +390,6 @@ td:last-child:not(.CalendarDay) {
 
 .ReactVirtualized__Grid__innerScrollContainer {
     overflow: visible !important;
-}
-
-.y-axis-options .ReactVirtualized__Grid__innerScrollContainer {
     white-space: pre;
 }
 
