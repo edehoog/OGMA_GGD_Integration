@@ -324,14 +324,12 @@ input[type="number"]:invalid {
 .dashboard-title {
     height: 35px !important;
     width: 170px;
-    display: inline-block;
     margin: 0 0 0 20px;
     border: 0 !important;
     font-size: 13px !important;
     text-align: center;
     background-color: transparent !important;
     padding: 0 !important;
-    float: right;
 }
 
 
@@ -391,8 +389,7 @@ td:last-child:not(.CalendarDay) {
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
 
 .ReactVirtualized__Grid__innerScrollContainer {
-    overflow-x: visible !important;
-    overflow-y: visible !important;
+    overflow: visible !important;
 }
 
 .y-axis-options .ReactVirtualized__Grid__innerScrollContainer {

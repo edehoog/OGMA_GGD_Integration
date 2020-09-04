@@ -19,7 +19,7 @@ from urllib.parse import parse_qsl
 # Internal Packages
 from apps.OPG001.layouts import get_line_graph_menu, get_bar_graph_menu, get_scatter_graph_menu, get_table_graph_menu, \
     get_tile_layout, change_index, get_box_plot_menu, get_default_tab_content, get_layout_dashboard, get_layout_graph,\
-    get_data_menu, get_sankey_menu
+    get_data_menu, get_sankey_menu, get_dashboard_title_input
 from apps.OPG001.app import app
 from apps.OPG001.data import VIEW_CONTENT_HIDE, VIEW_CONTENT_SHOW, CUSTOMIZE_CONTENT_HIDE, CUSTOMIZE_CONTENT_SHOW, \
     DATA_CONTENT_HIDE, DATA_CONTENT_SHOW, get_label, LAYOUT_CONTENT_SHOW, LAYOUT_CONTENT_HIDE, X_AXIS_OPTIONS,\
@@ -172,7 +172,8 @@ def _unlock_new_button(graph_options, disabled):
      Output('tab-content-wrapper', 'data-active-tab'),
      Output('tab-header', 'children'),
      Output('tab-content', 'children'),
-     Output('num-tiles-3', 'data-num-tiles')],
+     Output('num-tiles-3', 'data-num-tiles'),
+     Output('dashboard-title-wrapper', 'children')],
     [Input({'type': 'dashboard-tab', 'index': ALL}, 'n_clicks'),
      Input({'type': 'dashboard-tab-close', 'index': ALL}, 'n_clicks'),
      Input('tab-add', 'n_clicks')],
@@ -180,10 +181,11 @@ def _unlock_new_button(graph_options, disabled):
      State('tab-content-wrapper', 'data-active-tab'),
      State('tab-storage', 'data'),
      State('tab-header', 'children'),
-     State('button-new', 'disabled')]
+     State('button-new', 'disabled'),
+     State('dashboard-title', 'value')]
 )
 def _change_tab(tab_clicks, tab_close_clicks, _tab_add_nclicks,
-                tab_content, active_tab, data, tab_toggle_children, new_disabled):
+                tab_content, active_tab, data, tab_toggle_children, new_disabled, dashboard_title):
 
     changed_id = [p['prop_id'] for p in dash.callback_context.triggered][0]
 
@@ -204,8 +206,8 @@ def _change_tab(tab_clicks, tab_close_clicks, _tab_add_nclicks,
                     id={'type': 'dashboard-tab-close', 'index': len(tab_toggle_children)},
                     className='dashboard-tab-close')],
                 className='dashboard-tab')]
-        data.append(get_default_tab_content())
-        return data, active_tab, tab_toggle_children, no_update, no_update
+        data.append({'content': get_default_tab_content(), 'title': ''})
+        return data, active_tab, tab_toggle_children, no_update, no_update, no_update
 
     # if user requested to delete a tab
     if '"type":"dashboard-tab-close"}.n_clicks' in changed_id:
@@ -241,8 +243,9 @@ def _change_tab(tab_clicks, tab_close_clicks, _tab_add_nclicks,
         tab_toggle_children[new_tab]['props']['children'][1]['props']['className'] = 'dashboard-tab-close-selected'
         # force a load if required else return new tab that's been shifted
         if deleted_tab_index == active_tab:
-            return data, new_tab, tab_toggle_children, data[new_tab], no_update
-        return data, new_tab, tab_toggle_children, no_update, no_update
+            title_wrapper = get_dashboard_title_input(data[new_tab]['title'])
+            return data, new_tab, tab_toggle_children, data[new_tab]['content'], no_update, title_wrapper
+        return data, new_tab, tab_toggle_children, no_update, no_update, no_update
 
     # else, user requested a tab change
     new_tab = int(search(r'\d+', changed_id).group())
@@ -250,7 +253,8 @@ def _change_tab(tab_clicks, tab_close_clicks, _tab_add_nclicks,
     if new_tab == active_tab:
         raise PreventUpdate
     # else, user requested a different tab. Save the current tab content to the appropriate save location and swap tabs
-    data[active_tab] = tab_content
+    data[active_tab]['content'] = tab_content
+    data[active_tab]['title'] = dashboard_title
     # set old active tab style as unselected
     tab_toggle_children[active_tab]['props']['className'] = 'dashboard-tab'
     # enable old active tab button
@@ -264,8 +268,10 @@ def _change_tab(tab_clicks, tab_close_clicks, _tab_add_nclicks,
     # set new tab close button style as selected
     tab_toggle_children[new_tab]['props']['children'][1]['props']['className'] = 'dashboard-tab-close-selected'
     # set the number of tiles to the number of tiles in the new tab
-    num_tiles = data[new_tab][0]['props']['data-num-tiles']
-    return data, new_tab, tab_toggle_children, data[new_tab], num_tiles
+    num_tiles = data[new_tab]['content'][0]['props']['data-num-tiles']
+    # create dashboard title wrapper
+    title_wrapper = get_dashboard_title_input(data[new_tab]['title'])
+    return data, new_tab, tab_toggle_children, data[new_tab]['content'], num_tiles, title_wrapper
 
 
 # update num-tiles
