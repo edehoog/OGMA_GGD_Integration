@@ -1,6 +1,7 @@
 ######################################################################################################################
 """
 layouts.py
+
 stores all layouts excluding hierarchy filter layout
 """
 ######################################################################################################################
@@ -747,6 +748,7 @@ def get_line_graph_menu(tile, x, y, measure_type, df_name):
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
                         options=LOADED_DFS[df_name].VARIABLE_OPTIONS,
                         value=y,
+                        className='y-axis-options',
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
@@ -815,6 +817,7 @@ def get_bar_graph_menu(tile, x, y, measure_type, df_name):
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
                         options=LOADED_DFS[df_name].VARIABLE_OPTIONS,
                         value=y,
+                        className='y-axis-options',
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
@@ -883,6 +886,7 @@ def get_scatter_graph_menu(tile, x, y, measure_type, df_name):
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 2},
                         options=LOADED_DFS[df_name].VARIABLE_OPTIONS,
                         value=y,
+                        className='y-axis-options',
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],
@@ -929,6 +933,7 @@ def get_box_plot_menu(tile, axis_measure, graphed_variables, graph_orientation, 
                         id={'type': 'args-value: {}'.replace("{}", str(tile)), 'index': 1},
                         options=LOADED_DFS[df_name].VARIABLE_OPTIONS,
                         value=graphed_variables,
+                        className='y-axis-options',
                         multi=True,
                         clearable=False,
                         style={'font-size': '13px'})],

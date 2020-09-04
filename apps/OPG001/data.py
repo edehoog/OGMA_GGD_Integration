@@ -92,16 +92,15 @@ class DataSet:
     def __init__(self, df_name):
         df = pd.read_excel('apps/OPG001/test_data/{}'.format(df_name))
 
+        # add all variable names without qualifiers to col
         col = pd.Series(df['Variable Name'][df['Variable Name Qualifier'].isna()])
-
-        # combine variable hierarchy columns into one
-        to_append = pd.Series(
-            df['Variable Name'][df['Variable Name Qualifier'].notna()]
-            + "|"
-            + df['Variable Name Qualifier'][df['Variable Name Qualifier'].notna()])
-
-        col = col.append(to_append)
-
+        # combine variable hierarchy columns into col for rows with qualifiers
+        col = col.append(
+            pd.Series(
+                df['Variable Name'][df['Variable Name Qualifier'].notna()]
+                + "|"
+                + df['Variable Name Qualifier'][df['Variable Name Qualifier'].notna()])
+        )
         df['Variable Name'] = col
 
         # replaces all strings that are just spaces with NaN
@@ -258,6 +257,7 @@ class DataSet:
         return generated_tree
 
     def get_visual_hierarchy(self):
+
         options = []
 
         unique_vars = self.DF[self.VARIABLE_LEVEL].unique()
@@ -276,6 +276,7 @@ class DataSet:
 def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_secondary, start_year,
                 timeframe, fiscal_toggle, num_periods, period_type, hierarchy_toggle, hierarchy_level_dropdown,
                 hierarchy_graph_children, df_name):
+
     # NOTE: This assumes hierarchy path is a list of all previously selected levels
 
     if hierarchy_toggle == 'Level Filter' or (
@@ -419,6 +420,7 @@ def data_filter(hierarchy_path, secondary_type, end_secondary, end_year, start_s
 
 # Filters data based on customize menu inputs
 def customize_menu_filter(dff, df_name, measure_type, variable_names):
+
     # filter based on measure type
     filtered_df = dff[dff['Measure Type'] == measure_type]
 
@@ -430,6 +432,7 @@ def customize_menu_filter(dff, df_name, measure_type, variable_names):
 
     # for each selection, add the rows defined by the selection
     for variable_name in variable_names:
+
         # Filters based on rows that match the variable name path
         aggregate_df = aggregate_df.append(
             filtered_df[filtered_df[LOADED_DFS[df_name].VARIABLE_LEVEL] == variable_name])
@@ -483,6 +486,5 @@ for i in DATA_SETS:
     LOADED_DFS[i] = DataSet(i)
     # Build hierarchy tree
     LOADED_DFS[i].TREE = LOADED_DFS[i].generate_tree(len(LOADED_DFS[i].HIERARCHY_LEVELS), 2)
-    print(LOADED_DFS[i].TREE)
     # Build variable tree
     LOADED_DFS[i].get_visual_hierarchy()
