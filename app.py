@@ -4,7 +4,8 @@ import config
 import dash
 
 external_stylesheets = ["https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"]
-external_scripts = ["https://cdn.plot.ly/plotly-locale-fr-latest.js"]
+external_scripts = ["https://cdn.plot.ly/plotly-locale-fr-latest.js",
+                    "https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"]
 
 
 def get_app(prefix=''):

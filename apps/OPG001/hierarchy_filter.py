@@ -24,17 +24,9 @@ from apps.OPG001.data import get_label, LOADED_DFS, CLR
 # ***********************************************HELPER FUNCTIONS****************************************************
 
 # helper function to generate hierarchy dropdown
-def generate_dropdown(tile, df_name, state_of_display=None, dropdown_value=None):
-    # create a comma delimited string for tree navigation
-    if state_of_display is None:
-        state_of_display = []
-    string_of_names = "root"
-    for x in state_of_display:
-        string_of_names += (', {}'.format(x['props']['children']))
-    if dropdown_value:
-        string_of_names += (', {}'.format(dropdown_value))
+def generate_dropdown(tile, df_name, nid_path):
     # tree navigation logic
-    options = LOADED_DFS[df_name].TREE.get_node(string_of_names).data
+    options = LOADED_DFS[df_name].TREE.get_node(nid_path).data
     return dcc.Dropdown(
         id={'type': 'hierarchy_specific_dropdown', 'index': tile},
         options=options,
@@ -55,13 +47,15 @@ def generate_history_button(name, index, tile):
 # ***********************************************LAYOUT***************************************************************
 
 # get hierarchy layout
-def get_hierarchy_layout(tile, df_name, hierarchy_toggle, level_value, hierarchy_button_path,
-                         graph_all_toggle):
-    string_of_names = "root"
-    if hierarchy_button_path:
-        for x in hierarchy_button_path:
-            string_of_names += (', {}'.format(x['props']['children']))
-    if LOADED_DFS[df_name].TREE.get_node(string_of_names).is_leaf():
+def get_hierarchy_layout(tile, df_name, hierarchy_toggle, level_value, graph_all_toggle, nid_path):
+    hierarchy_nid_list = nid_path.split(", ")
+    hierarchy_button_path = []
+    for nid in hierarchy_nid_list:
+        if nid == "root":
+            continue
+        button = generate_history_button(nid, len(hierarchy_button_path), tile)
+        hierarchy_button_path.append(button)
+    if LOADED_DFS[df_name].TREE.get_node(nid_path).is_leaf():
         graph_children = False
     else:
         graph_children = True
@@ -115,7 +109,7 @@ def get_hierarchy_layout(tile, df_name, hierarchy_toggle, level_value, hierarchy
                             style={'min-width': '45px', 'display': 'inline-block', 'padding': '0 0 0 0'})],
                         style={'height': '0px', 'display': 'inline-block'}),
                     html.Div(
-                        children=generate_dropdown(tile, df_name, hierarchy_button_path),
+                        children=generate_dropdown(tile, df_name, nid_path),
                         id={'type': 'hierarchy_specific_dropdown_container', 'index': tile},
                         style={'color': 'black', 'flex-grow': '1', 'textAlign': 'center', 'display': 'inline-block'})],
                     style={'display': 'flex'})],

@@ -187,36 +187,26 @@ Children of,en,Children of
 Children of,fr,Les Enfants de
 Tab,en,Tab
 Tab,fr,Onglet
-Layouts,en,Layouts
-Layouts,fr,Dispositions
-Save a layout,en,Save a layout:
-Save a layout,fr,Enregistrer une mise en page:
-Select a saved layout,en,Select a saved layout:
-Select a saved layout,fr,Sélectionnez une mise en page enregistrée:
-Delete a saved layout,en,Delete a saved layout:
-Delete a saved layout,fr,Supprimer une mise en page enregistrée:
-A graph already has this title please enter a different title,en,A graph already has this title please enter a different title.
-A graph already has this title please enter a different title,fr,Un graphique a déjà ce titre veuillez saisir un autre titre.
-You have saved the state.,en,You have saved the state.
-You have saved the state.,fr,Vous avez sauvé l'état.
-Please enter a title.,en,Please enter a title.
-Please enter a title.,fr,Veuillez saisir un titre.
-The state has not been saved.,en,The state has not been saved.
-The state has not been saved.,fr,L'état n'a pas été sauvegardé.
-Save Selection,en,Save Selection
-Save Selection,fr,Enregistrer la Sélection
+Graphs,en,Graphs
+Graphs,fr,Graphiques
+Save the graph,en,Save the graph:
+Save the graph,fr,Enregistrer le graphique:
+Select a saved graph,en,Select a saved graph:
+Select a saved graph,fr,Sélectionnez un graphique enregistré:
+Delete a saved graph,en,Delete a saved graph:
+Delete a saved graph,fr,Supprimer un graphique enregistré:
+Save Graph,en,Save Graph
+Save Graph,fr,Enregistrer le graphique
 Confirm Delete,en,Confirm Delete
 Confirm Delete,fr,Confirmation de la Suppression
 Enter Dashboard Title,en,Enter Dashboard Title
 Enter Dashboard Title,fr,Entrez le titre du tableau de bord
 Save Dashboard,en,Save Dashboard
 Save Dashboard,fr,Enregistrez le tableau de bord
-Delete a dashboard layout...,en,Delete a dashboard
-Delete a dashboard layout...,fr,Supprimer un tableau de bord
-The following tiles have no title:,en,The following tiles have no title:
-The following tiles have no title:,fr,Les tuiles suivantes n'ont pas de titre:
-Please enter a dashboard title.,en,Please enter a dashboard title.
-Please enter a dashboard title.,fr,Veuillez saisir un titre de tableau de bord.
+Delete a saved dashboard,en,Delete a saved dashboard
+Delete a saved dashboard,fr,Supprimer un tableau de bord enregistré
+Dashboards require a title to be saved,en,Dashboards require a title to be saved
+Dashboards require a title to be saved,fr,Les tableaux de bord nécessitent un titre pour être enregistrés
 Graph All Siblings,en,Graph All Siblings
 Graph All Siblings,fr,Graphique de Tous les Fratries
 No Data Found,en,No Data Found
@@ -227,9 +217,93 @@ Data Accessed on,en,Data Accessed on
 Data Accessed on,fr,Données Consultées le 
 Data Set,en,Data Set
 Data Set,fr,Base de Données
-Layouts require a title to be saved,en,Layouts require a title to be saved
-Layouts require a title to be saved,fr,Les mises en page nécessitent un titre pour être enregistrées
-You have saved the layout,en,You have saved the layout
-You have saved the layout,fr,Vous avez enregistré la mise en page
-A saved layout already has this title,en,A saved layout already has this title
-A saved layout already has this title,fr,Une mise en page enregistrée a déjà ce titre
+Graphs require a title to be saved,en,Graphs require a title to be saved
+Graphs require a title to be saved,fr,Les graphiques nécessitent un titre pour être enregistrés
+The graph has been saved,en,The graph has been saved
+The graph has been saved,fr,Le graphique a été enregistré
+A saved graph with this title already exists,en,A saved graph with this title already exists
+A saved graph with this title already exists,fr,Un graphique enregistré avec ce titre existe déjà
+The dashboard has been saved,en,The dashboard has been saved
+The dashboard has been saved,fr,Le tableau de bord a été enregistré
+Dashboard must not be empty,en,Dashboard must not be empty
+Dashboard must not be empty,fr,Le tableau de bord ne doit pas être vide
+A saved dashboard with this title already exists,en,A saved dashboard with this title already exists
+A saved dashboard with this title already exists,fr,Un tableau de bord enregistré avec ce titre existe déjà
+Saved graphs already exist for,en,Saved graphs already exist for
+Saved graphs already exist for,fr,Des graphiques enregistrés existent déjà pour
+Select a saved dashboard,en,Select a saved dashboard
+Select a saved dashboard,fr,Sélectionnez un tableau de bord enregistré
+Cancel save attempt,en,Cancel save attempt
+Cancel save attempt,fr,Annuler la tentative de sauvegarde
+Overwrite dashboard,en,Overwrite dashboard
+Overwrite dashboard,fr,Écraser le tableau de bord
+and the graph,en,and the graph
+and the graph,fr,et le graphique
+and the graphs,en,and the graphs
+and the graphs,fr,et les graphiques
+Overwrite graph,en,Overwrite graph
+Overwrite graph,fr,Écraser le graphique
+Overwrite graphs,en,Overwrite graphs
+Overwrite graphs,fr,Écraser les graphiques
+Reset dashboard - all unsaved changes will be lost,en,Reset dashboard - all unsaved changes will be lost
+Reset dashboard - all unsaved changes will be lost,fr,Réinitialiser le tableau de bord - toutes les modifications non enregistrées seront perdues
+Cancel reset attempt,en,Cancel reset attempt
+Cancel reset attempt,fr,Annuler la tentative de réinitialisation
+Sankey,en,Sankey
+Sankey,fr,Fr: Sankey
+In6,en,150+
+In5,en,121-150
+In4,en,91-120
+In3,en,61-90
+In2,en,31-60
+In1,en,LT 31
+End6,en,Cpltd 150+
+End5,en,Cpltd 121-150
+End4,en,Cpltd 91-120
+End3,en,Cpltd 61-90
+End2,en,Cpltd 31-60
+End1,en,Cpltd LT 31
+Out6,en,Cont 150+
+Out5,en,Cont 121-150
+Out4,en,Cont 91-120
+Out3,en,Cont 61-90
+Out2,en,Cont 31-60
+Out1,en,Cont LT 31
+In6_Long,en,Outstanding > 150 days
+In6_Long,fr,Fr: Outstanding > 150 days
+In5_Long,en,Outstanding 121 - 150 days
+In5_Long,fr,Fr: Outstanding 121 - 150 days
+In4_Long,en,Outstanding 91 - 120 days
+In4_Long,fr,Fr: Outstanding 91 - 120 days
+In3_Long,en,Outstanding 61 - 90 days
+In3_Long,fr,Fr: Outstanding 61 - 90 days
+In2_Long,en,Outstanding 31 - 60 days
+In2_Long,fr,Fr: Outstanding 31 - 60 days
+In1_Long,en,Outstanding < 31 days
+In1_Long,fr,Fr: Outstanding < 31 days
+End6_Long,en,Completed > 150 days
+End6_Long,fr,Fr: Completed > 150 days
+End5_Long,en,Completed 121 - 150 days
+End5_Long,fr,Fr: Completed 121 - 150 days
+End4_Long,en,Completed 91 - 120 days
+End4_Long,fr,Fr: Completed 91 - 120 days
+End3_Long,en,Completed 61 - 90 days
+End3_Long,fr,Fr: Completed 61 - 90 days
+End2_Long,en,Completed 31 - 60 days
+End2_Long,fr,Fr: Completed 31 - 60 days
+End1_Long,en,Completed < 31 days
+End1_Long,fr,Fr: Completed < 31 days
+New_Long,en,New in last 30 days
+New_Long,fr,Fr: New in last 30 days
+Out6_Long,en,Continued In-Process > 150 days
+Out6_Long,fr,Fr: Continued In-Process > 150 days
+Out5_Long,en,Continued In-Process 121 - 150 days
+Out5_Long,fr,Fr: Continued In-Process 121 - 150 days
+Out4_Long,en,Continued In-Process 91 - 120 days
+Out4_Long,fr,Fr: Continued In-Process 91 - 120 days
+Out3_Long,en,Continued In-Process 61 - 90 days
+Out3_Long,fr,Fr: Continued In-Process 61 - 90 days
+Out2_Long,en,Continued In-Process 31 - 60 days
+Out2_Long,fr,Fr: Continued In-Process 31 - 60 days
+Out1_Long,en,Continued In-Process < 31 days
+Out1_Long,fr,Fr: Continued In-Process < 31 days

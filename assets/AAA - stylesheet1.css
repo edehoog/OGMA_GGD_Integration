@@ -325,7 +325,7 @@ input[type="number"]:invalid {
     height: 35px !important;
     width: 170px;
     display: inline-block;
-    margin: 0 0 0 10px;
+    margin: 0 0 0 20px;
     border: 0 !important;
     font-size: 13px !important;
     text-align: center;
@@ -508,7 +508,7 @@ there.
 
 .master-nav {
     border: 0;
-    margin: 0 20px 0 20px;
+    margin: 0 0 0 20px;
     padding: 0;
     width: 51px;
     height: 35px;
@@ -549,7 +549,7 @@ tile-nav:hover {
 }
 
 .tile-nav--layout {
-    width: 73px;
+    width: 69px;
 }
 
 .tile-nav--data {
@@ -671,6 +671,7 @@ tile-nav:hover {
     color: #333;
 }
 
+
 .fa-unlink {
     color: #555;
     font-size: 13px;
@@ -686,6 +687,44 @@ tile-nav:hover {
     color: #333;
 }
 
+
+.fa-ban .save-symbols-tooltip,
+.fa-floppy-o .save-symbols-tooltip,
+.fa-undo .save-symbols-tooltip,
+.save-overwrite-symbols .save-symbols-tooltip {
+    visibility: hidden;
+    position: absolute;
+    padding: 5px;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+    border-radius: 6px;
+    top: 100%;
+    z-index: 1000;
+    width: 200px;
+    color: white;
+    background-color: #9B6072;
+    margin-left: -100px; /* Use half of the width (120/2 = 60), to center the tooltip */
+    left: 50%;
+}
+.fa-ban:hover .save-symbols-tooltip,
+.fa-floppy-o:hover .save-symbols-tooltip,
+.fa-undo:hover .save-symbols-tooltip,
+.save-overwrite-symbols:hover .save-symbols-tooltip {
+    visibility: visible;
+}
+.fa-ban .save-symbols-tooltip::after,
+.fa-floppy-o .save-symbols-tooltip::after,
+.fa-undo .save-symbols-tooltip::after,
+.save-overwrite-symbols .save-symbols-tooltip::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-left: -10px; /* border-width + padding */
+  border-width: 5px;
+  border-style: solid;
+  border-color: transparent transparent #9B6072 transparent;
+}
 
 /* Sidebar
 –––––––––––––––––––––––––––––––––––––––––––––––––– */
